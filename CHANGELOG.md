@@ -10,6 +10,31 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.26.0] — 2026-11-29
+
+### Neu — Streckenachse und Streckenform
+
+Streng additiv: jede Eingabe aus 0.25.0 rendert byte-gleich (Golden `tests/golden/0_23_0.json` gruen); der
+Loader des Verlauf-Charts behandelt eine Figur ohne `data-achse` wie bisher (Browser-Test mit einem
+Zeitreihen-Diagramm auf derselben Seite).
+
+- **Strecken-Verlauf** (`strecken_verlauf`): `StreckenVerlaufInput` mit `StreckenReihe` und `StreckenPunkt`
+  (`x` = km ab Beginn, `wert` endlich oder `None` = Luecke), 1–2 Reihen, `invertiert` (Werteachse umgekehrt,
+  fuer ein Tempo in min/km), `wertformat` `zahl` oder `min_sek` (Sekunden als „5:30“), `bis_km`, `hoehe` wie
+  beim Verlauf-Chart. `strecken_verlauf_option()` liefert reines JSON (Streckenachse `value` ab 0,
+  `connectNulls` aus), `render_strecken_verlauf_html()` die Figur mit `data-achse="strecke"`. Ohne einen
+  einzigen Wert steht die Achse mit „keine Werte“ und ohne Zoom.
+- **Loader** `render_verlauf_chart_js()`: erkennt `data-achse="strecke"` und setzt dort Beschriftung der
+  Streckenachse (deutsche Zahl), Tooltip („1,25 km“, eine Luecke ohne Zeile), Wertformat und die Farbe der
+  Streckenachse aus dem Theme. Dieselben Dateien und dasselbe CSS (`render_verlauf_chart_css()`) wie der
+  Verlauf-Chart — der Konsument bindet nichts Neues ein, liefert aber den Loader des neuen Release aus.
+- **Streckenform** (`streckenform`): `StreckenformInput` (2–600 Punkte auf dem Raster `0..raster`, Standard
+  1000, `beschreibung` als aria-label); `render_streckenform_svg()` zeichnet die Linie mit gefuelltem
+  Startpunkt und Zielring, `viewBox="0 0 raster raster"`, y gespiegelt (Norden oben), ohne Skript, ohne
+  `style=`, ohne Adresse. `render_streckenform_css()`: Groesse, Linie und Marken aus Tokens, hell und dunkel
+  (Wurzeln wie 0.24.0). Keine Karte, keine Kacheln: die Normierung leistet der Konsument.
+- Pattern-Specs `strecken_verlauf.md` und `streckenform.md`.
+
 ## [0.25.0] — 2026-11-15
 
 ### Neu — Statusflaeche (claudeAI, KT-1 2026-11-15; Herkunft mkn-desk #1972)

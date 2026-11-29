@@ -27,6 +27,7 @@ from mn_design_system.components._patterns._zahl import (
     delta_de,
     rundet_auf_null,
     zahl_de,
+    zahl_de_kurz,
 )
 
 # ---------------------------------------------------------------------------
@@ -961,3 +962,141 @@ class VerlaufChartInput(BaseModel):
             f"{kopf}: zuletzt {mit_einheit} am {datum_de(letzter.t)}, "
             f"Zeitraum {zeitraum}."
         )
+
+
+# ---------------------------------------------------------------------------
+# Strecken-Verlauf (0.26.0) — Diagramm mit Streckenachse (km) auf Apache ECharts
+# ---------------------------------------------------------------------------
+
+#: Hoechstens so viele Punkte je Reihe (eine Reihe im 50-m-Schritt reicht so bis 250 km).
+STRECKEN_PUNKTE_MAX = 5000
+
+
+class StreckenPunkt(BaseModel):
+    """Ein Wert an einer Stelle der Strecke.
+
+    x: Strecke ab Beginn in km (>= 0, endlich).
+    wert: endliche Zahl oder ``None`` — ``None`` ist eine Luecke (z. B. eine Pause) und wird
+       nie als Wert gezeichnet.
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    x: float = Field(ge=0, allow_inf_nan=False)
+    wert: float | None = Field(allow_inf_nan=False)
+
+
+class StreckenReihe(BaseModel):
+    """Eine Linie ueber die Strecke.
+
+    label: Name in Legende und Tooltip (1..40 Zeichen).
+    punkte: nach ``x`` aufsteigend (gleiche Stelle erlaubt); darf leer sein.
+    art: "messung" = durchgezogen, "gleitend" = gestrichelte Glaettung.
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    label: str = Field(min_length=1, max_length=40)
+    punkte: list[StreckenPunkt] = Field(max_length=STRECKEN_PUNKTE_MAX)
+    art: Literal["messung", "gleitend"] = "messung"
+
+    @model_validator(mode="after")
+    def _aufsteigend(self) -> StreckenReihe:
+        if any(b.x < a.x for a, b in zip(self.punkte, self.punkte[1:])):
+            raise ValueError("punkte muessen nach x aufsteigend sein")
+        return self
+
+
+class StreckenVerlaufInput(BaseModel):
+    """API-Contract fuer render_strecken_verlauf_html() / strecken_verlauf_option().
+
+    Wie ``VerlaufChartInput``, aber die waagerechte Achse ist eine Strecke in km (Zahl ab 0),
+    keine Zeit — eine Pause erscheint so nicht als Strecke.
+
+    titel / einheit: Ueberschrift (1..80) und Einheit der Werteachse (0..16).
+    reihen: 1..2 Linien auf derselben Werteachse.
+    invertiert: Werteachse umgekehrt (kleiner Wert oben) — fuer ein Tempo in min/km, bei
+       dem weniger schneller ist.
+    wertformat: "zahl" (deutsch, ``dezimalstellen``) oder "min_sek" (Wert in Sekunden,
+       angezeigt als Minuten:Sekunden, z. B. 330 -> „5:30“).
+    dezimalstellen: Nachkommastellen fuer "zahl" (0..3).
+    bis_km: Ende der Streckenachse (> 0); ohne Angabe der groesste ``x`` (ohne Punkte 1 km).
+       Kein Punkt darf dahinter liegen.
+    hoehe: Flaechenhoehe in px, nur feste Stufen (CSS-Klasse je Stufe, nie ``style=``).
+    beschreibung: aria-label der Flaeche; ohne Angabe ``beschreibung_text()``.
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    titel: str = Field(min_length=1, max_length=80)
+    einheit: str = Field(max_length=16)
+    reihen: list[StreckenReihe] = Field(min_length=1, max_length=2)
+    invertiert: bool = False
+    wertformat: Literal["zahl", "min_sek"] = "zahl"
+    dezimalstellen: int = Field(default=1, ge=0, le=3)
+    bis_km: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    hoehe: Literal[180, 220, 260, 320, 400, 600] = 260
+    beschreibung: str | None = None
+
+    @model_validator(mode="after")
+    def _achsenende(self) -> StreckenVerlaufInput:
+        if self.bis_km is not None and self.letzte_stelle() > self.bis_km:
+            raise ValueError("bis_km liegt vor dem letzten Punkt")
+        return self
+
+    def letzte_stelle(self) -> float:
+        """Groesster ``x`` ueber alle Reihen (0 ohne Punkte)."""
+        return max((p.x for r in self.reihen for p in r.punkte), default=0.0)
+
+    def achsenende(self) -> float:
+        """Ende der Streckenachse: ``bis_km``, sonst der letzte Punkt, ohne Punkte 1 km."""
+        if self.bis_km is not None:
+            return self.bis_km
+        return self.letzte_stelle() or 1.0
+
+    def hat_werte(self) -> bool:
+        """Ob mindestens ein Punkt einen Wert traegt (nur Luecken zaehlen nicht)."""
+        return any(p.wert is not None for r in self.reihen for p in r.punkte)
+
+    def beschreibung_text(self) -> str:
+        """aria-label: die explizite ``beschreibung``, sonst Titel, Einheit und Laenge."""
+        if self.beschreibung is not None:
+            return self.beschreibung
+        kopf = f"{self.titel} ({self.einheit})" if self.einheit else self.titel
+        if not self.hat_werte():
+            return f"{kopf}: keine Werte."
+        return f"{kopf}, {zahl_de_kurz(self.achsenende(), 2)} km."
+
+
+# ---------------------------------------------------------------------------
+# Streckenform (0.26.0) — Linie einer Strecke als Server-SVG
+# ---------------------------------------------------------------------------
+
+#: Hoechstens so viele Punkte je Form.
+STRECKENFORM_PUNKTE_MAX = 600
+
+
+class StreckenformInput(BaseModel):
+    """API-Contract fuer render_streckenform_svg().
+
+    punkte: (x, y) auf dem Raster ``0..raster``, y nach oben (Norden oben), in der
+       Reihenfolge der Strecke; 2..600 Punkte. Die Form ist vorab normiert — die Komponente
+       kennt keine Lage und keinen Massstab und zeichnet keine Karte.
+    raster: Kantenlaenge des Rasters (10..10000, Standard 1000) = ``viewBox``.
+    beschreibung: aria-label (1..200 Zeichen).
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    punkte: list[tuple[int, int]] = Field(
+        min_length=2, max_length=STRECKENFORM_PUNKTE_MAX
+    )
+    raster: int = Field(default=1000, ge=10, le=10000)
+    beschreibung: str = Field(min_length=1, max_length=200)
+
+    @model_validator(mode="after")
+    def _im_raster(self) -> StreckenformInput:
+        for nr, (x, y) in enumerate(self.punkte):
+            if not (0 <= x <= self.raster and 0 <= y <= self.raster):
+                raise ValueError(f"Punkt {nr} liegt ausserhalb des Rasters")
+        return self

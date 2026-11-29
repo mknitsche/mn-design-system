@@ -111,6 +111,8 @@ vor Zurueckbauen — `archiv` entfaellt in einer spaeteren Version, sobald die K
 | `wetter_strip` | Wetter-Tabelle mit Phosphor-Icons |
 | `zeitraum_leiste` | Segment-Leiste aus Links (`?tage=30\|90\|365`), ohne Skript |
 | `verlauf_chart` | Zeitreihen-Diagramm auf Apache ECharts: `verlauf_chart_option()` liefert die Option als reines JSON, das Rendern uebernimmt die vendorte Bibliothek |
+| `strecken_verlauf` | Diagramm ueber die Strecke (0.26.0): waagerechte Achse in km, Luecke statt Wert, Werteachse umkehrbar, Wertformat Minuten:Sekunden; Loader und CSS des Verlauf-Charts (`data-achse="strecke"`) |
+| `streckenform` | Streckenform (0.26.0): Linie aus normierten Rasterpunkten als Server-SVG mit Start- und Zielmarke, ohne Karte und ohne Skript |
 | `chat_composer`, `chat_stream`, `status_banner`, `stream_cursor` | Bausteine des Twin-Chats (`/kabinett/chat`); Contracts in `chat_contracts.py`, Nachrichten werden clientseitig eingehaengt |
 
 ECharts 6.1.0 liegt im Paket (`mn_design_system/vendor/echarts/`, Pin und Hash in
