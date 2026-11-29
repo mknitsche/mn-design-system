@@ -23,6 +23,8 @@ Implementierungen.
 | KPI-Card | `kpi_card.md` | `KpiCardInput`, `KpiTrendDirection`, `KpiWertung` | `pdf/kpi_card.py` |
 | Zeitraum-Leiste | `zeitraum_leiste.md` | `ZeitraumLeisteInput`, `ZeitraumOption` | — (nur Web: `web/zeitraum_leiste.py`) |
 | Verlauf-Chart | `verlauf_chart.md` | `VerlaufChartInput`, `VerlaufReihe`, `VerlaufPunkt`, `VerlaufMarkierung` | — (nur Web: `web/verlauf_chart.py`) |
+| Strecken-Verlauf (0.26.0) | `strecken_verlauf.md` | `StreckenVerlaufInput`, `StreckenReihe`, `StreckenPunkt` | — (nur Web: `web/strecken_verlauf.py`) |
+| Streckenform (0.26.0) | `streckenform.md` | `StreckenformInput` | — (nur Web: `web/streckenform.py`) |
 
 ## Workflow fuer neue Patterns
 

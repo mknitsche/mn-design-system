@@ -447,6 +447,48 @@ _LOADER = """
     return zeilen.join("\\n");
   }
 
+  // Streckenachse (0.26.0, data-achse="strecke"): x ist eine Strecke in km.
+  function minSek(wert) {
+    var s = Math.round(Number(wert));
+    var m = Math.floor(s / 60);
+    var rest = s - m * 60;
+    return m + ":" + (rest < 10 ? "0" : "") + rest;
+  }
+
+  function streckenTooltip(params, einheit, wertText) {
+    if (!params.length) return "";
+    var zeilen = [zahl(params[0].axisValue, 0, 2) + " km"];
+    params.forEach(function (p) {
+      var w = p.value[1];
+      if (w === null || w === undefined || w === "-") return;  // Luecke: kein Wert
+      zeilen.push(
+        p.marker + " " + p.seriesName + ": " + wertText(w) +
+        (einheit ? " " + einheit : "")
+      );
+    });
+    return zeilen.join("\\n");
+  }
+
+  function streckeStarten(option, figur, schema) {
+    var dezimalstellen = parseInt(figur.getAttribute("data-dezimalstellen"), 10);
+    var format = figur.getAttribute("data-wertformat");
+    var wertText = format === "min_sek"
+      ? minSek
+      : function (w) { return zahl(w, 0, dezimalstellen); };
+    var einheit = option.yAxis.name || "";
+    var rand = THEMES[schema].timeAxis.axisLine.lineStyle.color;
+    option.yAxis.axisLabel = {formatter: wertText};
+    option.xAxis.axisLabel = {
+      hideOverlap: true,
+      formatter: function (wert) { return zahl(wert, 0, 2); }
+    };
+    option.xAxis.axisLine = {show: true, lineStyle: {color: rand}};
+    option.xAxis.axisTick = {show: true, lineStyle: {color: rand}};
+    option.tooltip.formatter = function (params) {
+      return streckenTooltip(params, einheit, wertText);
+    };
+  }
+
   function start(figur) {
     var flaeche = figur.querySelector(".verlauf-chart__flaeche");
     var daten = document.getElementById(
@@ -460,14 +502,18 @@ _LOADER = """
     var dunkel = document.documentElement.dataset.schema === 'dunkel';
     var schema = dunkel ? "mn-dunkel" : "mn-hell";
 
-    achsen.forEach(function (achse) {
-      achse.axisLabel = {
-        formatter: function (wert) { return zahl(wert, 0, dezimalstellen); }
+    if (figur.getAttribute("data-achse") === "strecke") {
+      streckeStarten(option, figur, schema);
+    } else {
+      achsen.forEach(function (achse) {
+        achse.axisLabel = {
+          formatter: function (wert) { return zahl(wert, 0, dezimalstellen); }
+        };
+      });
+      option.tooltip.formatter = function (params) {
+        return tooltipText(params, einheit, dezimalstellen);
       };
-    });
-    option.tooltip.formatter = function (params) {
-      return tooltipText(params, einheit, dezimalstellen);
-    };
+    }
     if (option.graphic) {
       option.graphic.style.fill = THEMES[schema].textStyle.color;
       option.graphic.style.fontFamily = THEMES[schema].textStyle.fontFamily;
@@ -517,6 +563,13 @@ def render_verlauf_chart_js() -> str:
     Canvas, folgt der Containerbreite per ``ResizeObserver`` und schaltet bei
     ``prefers-reduced-motion`` die Animation ab. Fehlt ``window.echarts``, tut der Loader
     nichts. Kein ``eval``, kein ``innerHTML``, keine URL.
+
+    Streckenachse (0.26.0): eine Figur mit ``data-achse="strecke"``
+    (``render_strecken_verlauf_html``) bekommt eine deutsch beschriftete Streckenachse in
+    km, einen Tooltip mit „<km> km“ in der ersten Zeile (eine Luecke ohne Zeile), das
+    Wertformat aus ``data-wertformat`` (``min_sek``: Sekunden als Minuten:Sekunden) und
+    Achslinie und Striche der Streckenachse in der Randfarbe des Themes. Jede andere Figur
+    verhaelt sich wie zuvor.
     """
     loader = _LOADER.replace(
         "__THEME_HELL__", json.dumps(echarts_theme("hell"), ensure_ascii=False)
