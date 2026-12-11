@@ -1,0 +1,56 @@
+{
+  "app": {
+    "_meta": {
+      "value": "App-Schicht (0.27.0, KT-1 2026-12-11): Werte fuer native Apps (SwiftUI, mkn-mac-apps). Foto-Apps arbeiten auf neutralem Grau — ein Bild braucht eine Flaeche ohne Farbstich; Farbe kommt nur als Akzent (Indigo), in Diagrammen (Palette diagram) und als Status. Erzeugt: Sources/MKNDesignTokens/MKNTokens.swift (Swift-Paket MKNDesignTokens, Package.swift im Wurzelordner). Die Bausteine (Kachel, Tafel, Filterzeile) baut mkn-mac-apps im Paket MKNStil aus diesen Werten."
+    },
+    "flaeche": {
+      "grund":   { "value": "#121212", "comment": "Arbeitsflaeche hinter Bildern (neutral, wie PickPix bis 0.23)" },
+      "leiste":  { "value": "#1a1a1a", "comment": "Leisten, Kopfzeilen" },
+      "tafel":   { "value": "#1c1c1e", "comment": "Tafeln und Kacheln auf dem Grund" },
+      "tafel-hoch": { "value": "#242427", "comment": "gewaehlte Kachel, Hover, Klappfenster" },
+      "linie":   { "value": "#2c2c30", "comment": "Trennlinie, Rand einer Tafel" }
+    },
+    "text": {
+      "haupt":   { "value": "#ececee", "comment": "Kennzahlen, Titel" },
+      "normal":  { "value": "#c7c7c7", "comment": "Fliesstext (PickPix Ton.text)" },
+      "leise":   { "value": "#8a8a90", "comment": "Beschriftung, Achsen, Hinweise (PickPix Ton.leise heller gezogen: AA gegen tafel)" }
+    },
+    "akzent":       { "value": "{color.indigo.400.value}", "comment": "Aktion, gewaehlter Raum, aktiver Filter (AA gegen Dunkel)" },
+    "akzent-weich": { "value": "{color.dark.accent-soft.value}", "comment": "Grund eines gewaehlten Elements" },
+    "stern":        { "value": "#facc4d", "comment": "Bewertungssterne (PickPix seit 0.1)" },
+    "status": {
+      "gut":     { "value": "{color.dark.status-success.value}" },
+      "warnung": { "value": "{color.dark.status-warning.value}" },
+      "fehler":  { "value": "{color.dark.status-error.value}" }
+    },
+    "reihe": {
+      "_meta": { "value": "Geordnete Farbreihe fuer Diagramme auf dunkler Flaeche: erste Reihe Akzent, dann gut unterscheidbare Toene der Palette diagram (vivid, Grundton)." },
+      "1": { "value": "{color.indigo.400.value}" },
+      "2": { "value": "{color.diagram.azure.base.value}" },
+      "3": { "value": "{color.diagram.teal.base.value}" },
+      "4": { "value": "{color.diagram.amber.base.value}" },
+      "5": { "value": "{color.diagram.crimson.base.value}" },
+      "6": { "value": "{color.diagram.violet.base.value}" },
+      "7": { "value": "{color.diagram.green.base.value}" },
+      "8": { "value": "{color.diagram.copper.base.value}" }
+    },
+    "schrift": {
+      "_meta": { "value": "Vier Stufen fuer alles (KT-1 2026-11-29/0.16.0, Brillentraeger: je einen Punkt groesser als macOS); die App multipliziert mit ihrer Schriftstufe (1,0 / 1,15 / 1,22)." },
+      "titel":  { "value": 18 },
+      "text":   { "value": 15 },
+      "klein":  { "value": 13 },
+      "winzig": { "value": 10 },
+      "kennzahl": { "value": 28, "comment": "grosse Zahl auf einer Kennzahl-Kachel" }
+    },
+    "radius": {
+      "klein": { "value": 4 },
+      "tafel": { "value": 8 }
+    },
+    "abstand": {
+      "eng":   { "value": 4 },
+      "normal": { "value": 8 },
+      "tafel": { "value": 14, "comment": "Innenabstand einer Tafel" },
+      "raster": { "value": 16, "comment": "Abstand zwischen Tafeln" }
+    }
+  }
+}

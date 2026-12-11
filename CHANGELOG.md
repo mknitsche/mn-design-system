@@ -10,6 +10,19 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.27.0] — 2026-12-11
+
+### Neu — App-Schicht fuer native Apps (Swift)
+
+- `tokens/app.json` (Gruppe `app`): Flaechen (grund, leiste, tafel, tafel-hoch, linie), Text (haupt, normal, leise),
+  Akzent und Akzent weich (Indigo), Stern, Status (gut, warnung, fehler aus `dark.status-*`), Diagrammreihe 1–8
+  (Indigo 400, dann Palette `diagram`), Schriftstufen 18/15/13/10 und Kennzahl 28, Radien, Abstaende. Anlass
+  KT-1 2026-12-11: einheitliche Design- und Farbsprache fuer alle Apps, eine Quelle mit Web und PDF.
+- `build.js`: Format `swift/app` erzeugt `Sources/MKNDesignTokens/MKNTokens.swift` (Farben als `MKNFarbe`,
+  sRGB 0…1, `.farbe` als SwiftUI-Color; Reihe als Array).
+- `Package.swift`: Swift-Paket `MKNDesignTokens` (macOS 14, iOS 17); Test `LesbarkeitTests` (WCAG-Kontrast).
+- CSS, JSON und Python tragen die App-Werte mit (`--app-*`, `app.*`), ohne Wirkung auf bestehende Konsumenten.
+
 ## [0.26.0] — 2026-11-29
 
 ### Neu — Streckenachse und Streckenform
