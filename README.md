@@ -246,6 +246,7 @@ bei alten Pointern.
 | **Foto-Homepage** (mkn-fotografie.de) | Geplant (PRJ-9) | TBD |
 | **KI-News** | Aktiv (innerhalb claudeAI) | Indirekt |
 | **Paper / Newsletter** | Geplant | TBD |
+| **mkn-mac-apps** (PickPix und weitere Mac-Apps) | Aktiv ab 0.27.0 | Swift-Paket `MKNDesignTokens` per Swift Package Manager, festgelegt auf eine Version (Tag) |
 
 ## Aenderungsweg
 
@@ -273,6 +274,24 @@ Zwei weitere Schichten **vorbereitet, YAGNI-deferred** bis erster externer Konsu
 - **PyPI public** — oeffentliche Paket-Distribution falls Drittnutzer auftreten (die Lizenz bleibt source-available, siehe Abschnitt Rechte)
 
 Aktivierung pro Schicht: GitHub Action `release.yml` (Tag-Trigger) liefert Wheel.
+
+## App-Schicht (Swift, ab 0.27.0)
+
+Native Apps (SwiftUI) lesen dieselben Werte wie Web und PDF. Die Werte stehen in `tokens/app.json`
+(Gruppe `app`): neutrale Arbeitsflaechen fuer Foto-Apps (ein Bild braucht eine Flaeche ohne Farbstich),
+Text, Akzent aus der Indigo-Familie, Status, eine geordnete Diagrammreihe aus der Palette `diagram`,
+vier Schriftstufen, Radien und Abstaende. `npm run build` erzeugt daraus
+`Sources/MKNDesignTokens/MKNTokens.swift` — nie von Hand aendern. `Package.swift` im Wurzelordner macht
+das Repo zum Swift-Paket:
+
+```swift
+.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.27.0")
+// Ziel: .product(name: "MKNDesignTokens", package: "mn-design-system")
+```
+
+Die Bausteine (Kachel, Tafel, Filterzeile, Raumzeile) baut nicht dieses Repo, sondern `mkn-mac-apps`
+im Paket `MKNStil` aus diesen Werten. Ein Test (`swift test`) haelt die Lesbarkeit: Text auf jeder
+App-Flaeche mindestens 4,5:1, Akzent, Status und Diagrammreihe auf der Tafel mindestens 3:1.
 
 ## Verwandte Dokumente (im claudeAI-Repo)
 

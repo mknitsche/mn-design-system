@@ -221,6 +221,91 @@ StyleDictionary.registerTransform({
 });
 
 // ---------------------------------------------------------------------------
+// Custom Format: Swift fuer native Apps (0.27.0, App-Schicht tokens/app.json)
+// ---------------------------------------------------------------------------
+// Nur die Gruppe app.*: Farben als MKNFarbe (sRGB, 0…1), Zahlen als Double. Die Reihe
+// app.reihe.<n> wird ein Array in Reihenfolge der Nummer. Erzeugt
+// Sources/MKNDesignTokens/MKNTokens.swift — das Swift-Paket im Wurzelordner (Package.swift).
+function swiftName(teil) {
+  return teil.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+}
+function swiftTyp(teil) {
+  const n = swiftName(teil);
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+function swiftWert(wert, token) {
+  if (typeof wert === "number") return { typ: "Double", text: String(wert) };
+  const s = String(wert).trim();
+  let m = s.match(/^#([0-9a-fA-F]{6})$/);
+  if (m) {
+    const n = parseInt(m[1], 16);
+    const k = (v) => (v / 255).toFixed(4);
+    return { typ: "MKNFarbe", text: `MKNFarbe(${k((n >> 16) & 255)}, ${k((n >> 8) & 255)}, ${k(n & 255)})` };
+  }
+  m = s.match(/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)$/);
+  if (m) {
+    const k = (v) => (Number(v) / 255).toFixed(4);
+    return { typ: "MKNFarbe", text: `MKNFarbe(${k(m[1])}, ${k(m[2])}, ${k(m[3])}, ${Number(m[4])})` };
+  }
+  throw new Error(`swift/app: Wert von ${token.path.join(".")} nicht umsetzbar: ${s}`);
+}
+StyleDictionary.registerFormat({
+  name: "swift/app",
+  format: ({ dictionary }) => {
+    const tokens = dictionary.allTokens.filter((t) => t.path[0] === "app");
+    const oben = [];
+    const gruppen = new Map();
+    for (const t of tokens) {
+      const w = swiftWert(t.value ?? t.$value, t);
+      if (t.path.length === 2) oben.push({ name: swiftName(t.path[1]), ...w, t });
+      else if (t.path.length === 3) {
+        if (!gruppen.has(t.path[1])) gruppen.set(t.path[1], []);
+        gruppen.get(t.path[1]).push({ name: t.path[2], ...w, t });
+      } else throw new Error(`swift/app: zu tief geschachtelt: ${t.path.join(".")}`);
+    }
+    const zeilen = [
+      "// Erzeugt von mn-design-system/build.js aus tokens/app.json — nicht von Hand aendern.",
+      "// © Matthias Nitsche. Lizenz: LICENSE im Wurzelordner von mn-design-system.",
+      "",
+      "import SwiftUI",
+      "",
+      "/// Eine Farbe der App-Schicht (sRGB, Anteile 0…1).",
+      "public struct MKNFarbe: Sendable, Equatable {",
+      "    public let rot: Double, gruen: Double, blau: Double, deckkraft: Double",
+      "    public init(_ rot: Double, _ gruen: Double, _ blau: Double, _ deckkraft: Double = 1) {",
+      "        self.rot = rot; self.gruen = gruen; self.blau = blau; self.deckkraft = deckkraft",
+      "    }",
+      "    public var farbe: Color { Color(.sRGB, red: rot, green: gruen, blue: blau, opacity: deckkraft) }",
+      "}",
+      "",
+      "/// Die Werte der App-Schicht von mn-design-system (tokens/app.json).",
+      "public enum MKNTokens {",
+    ];
+    for (const o of oben) {
+      if (o.t.comment) zeilen.push(`    /// ${o.t.comment}`);
+      zeilen.push(`    public static let ${o.name}: ${o.typ} = ${o.text}`);
+    }
+    for (const [gruppe, eintraege] of gruppen) {
+      if (eintraege.every((e) => /^\d+$/.test(e.name))) {
+        eintraege.sort((a, b) => Number(a.name) - Number(b.name));
+        zeilen.push(`    public static let ${swiftName(gruppe)}: [${eintraege[0].typ}] = [`);
+        for (const e of eintraege) zeilen.push(`        ${e.text},`);
+        zeilen.push("    ]");
+        continue;
+      }
+      zeilen.push(`    public enum ${swiftTyp(gruppe)} {`);
+      for (const e of eintraege) {
+        if (e.t.comment) zeilen.push(`        /// ${e.t.comment}`);
+        zeilen.push(`        public static let ${swiftName(e.name)}: ${e.typ} = ${e.text}`);
+      }
+      zeilen.push("    }");
+    }
+    zeilen.push("}", "");
+    return zeilen.join("\n");
+  },
+});
+
+// ---------------------------------------------------------------------------
 // Custom Filter: nur "echte" Tokens (kein _meta)
 // ---------------------------------------------------------------------------
 StyleDictionary.registerFilter({
@@ -275,6 +360,18 @@ const sd = new StyleDictionary({
         },
       ],
     },
+    // v0.27.0: App-Schicht als Swift-Paket (Package.swift im Wurzelordner).
+    swift: {
+      transformGroup: "js",
+      buildPath: "Sources/MKNDesignTokens/",
+      files: [
+        {
+          destination: "MKNTokens.swift",
+          format: "swift/app",
+          filter: "no-meta",
+        },
+      ],
+    },
     // v0.21.0: Druckschicht im Paket (wie tokens.py) — dist/ liegt nicht im Wheel.
     latexsty: {
       transformGroup: "css",
@@ -297,3 +394,4 @@ console.log("  dist/css/tokens.css");
 console.log("  dist/python/tokens.py");
 console.log("  dist/json/tokens.json");
 console.log("  mn_design_system/latex/mn-design.sty");
+console.log("  Sources/MKNDesignTokens/MKNTokens.swift");

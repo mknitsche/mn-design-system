@@ -3,6 +3,39 @@
  */
 
 :root {
+  --app-flaeche-grund: #121212; /** Arbeitsflaeche hinter Bildern (neutral, wie PickPix bis 0.23) */
+  --app-flaeche-leiste: #1a1a1a; /** Leisten, Kopfzeilen */
+  --app-flaeche-tafel: #1c1c1e; /** Tafeln und Kacheln auf dem Grund */
+  --app-flaeche-tafel-hoch: #242427; /** gewaehlte Kachel, Hover, Klappfenster */
+  --app-flaeche-linie: #2c2c30; /** Trennlinie, Rand einer Tafel */
+  --app-text-haupt: #ececee; /** Kennzahlen, Titel */
+  --app-text-normal: #c7c7c7; /** Fliesstext (PickPix Ton.text) */
+  --app-text-leise: #8a8a90; /** Beschriftung, Achsen, Hinweise (PickPix Ton.leise heller gezogen: AA gegen tafel) */
+  --app-akzent: #818cf8; /** Aktion, gewaehlter Raum, aktiver Filter (AA gegen Dunkel) */
+  --app-akzent-weich: rgba(99,102,241,0.16); /** Grund eines gewaehlten Elements */
+  --app-stern: #facc4d; /** Bewertungssterne (PickPix seit 0.1) */
+  --app-status-gut: #5cb68d;
+  --app-status-warnung: #e19d4e;
+  --app-status-fehler: #f15f97;
+  --app-reihe-1: #818cf8;
+  --app-reihe-2: #1b95af;
+  --app-reihe-3: #1b9a90;
+  --app-reihe-4: #b97417;
+  --app-reihe-5: #ef1e6e;
+  --app-reihe-6: #af47f9;
+  --app-reihe-7: #6d9617;
+  --app-reihe-8: #e34b16;
+  --app-schrift-titel: 18;
+  --app-schrift-text: 15;
+  --app-schrift-klein: 13;
+  --app-schrift-winzig: 10;
+  --app-schrift-kennzahl: 28; /** grosse Zahl auf einer Kennzahl-Kachel */
+  --app-radius-klein: 4;
+  --app-radius-tafel: 8;
+  --app-abstand-eng: 4;
+  --app-abstand-normal: 8;
+  --app-abstand-tafel: 14; /** Innenabstand einer Tafel */
+  --app-abstand-raster: 16; /** Abstand zwischen Tafeln */
   --color-indigo-50: #eef2ff; /** Layer Tint */
   --color-indigo-100: #e0e7ff; /** Soft Surface, Hover */
   --color-indigo-300: #a5b4fc; /** Highlight (Dark) */
