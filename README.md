@@ -150,13 +150,13 @@ nichts.
 
 ## Python-Setup (claudeAI als Konsument)
 
-Das Repo liefert ein installierbares Python-Package `mn_design_system`. Konsumenten
-binden es als Submodul ein und installieren editable:
+Das Repo liefert ein installierbares Python-Package `mn_design_system`. Jeder Release
+(Tag `vX.Y.Z`) haengt das Wheel an; Konsumenten legen es mit Version und Pruefsumme in
+ihrer `requirements.txt` fest:
 
-```bash
-# Im Konsumenten-Repo (z.B. claudeAI)
-git submodule add https://github.com/mknitsche/mn-design-system.git system/design-system
-.venv/bin/pip install -e ./system/design-system/
+```text
+# Im Konsumenten-Repo (z.B. claudeAI), requirements.txt
+mn-design-system @ https://github.com/mknitsche/mn-design-system/releases/download/vX.Y.Z/mn_design_system-X.Y.Z-py3-none-any.whl#sha256=<pruefsumme>
 ```
 
 Konsumieren:
@@ -234,16 +234,16 @@ Path("static/mn-sub-nav.css").write_text(render_sub_nav_css())
 - `0.x.y` — Bugfix, Doku, kleine Token-Erweiterung
 - `1.0.0` — erst wenn zwei stabile externe Konsumenten leben (Foto-Homepage + Paper o.ae.)
 
-Tags werden im Submodul gesetzt. Konsumenten ziehen den Submodul-Pointer im selben
-Sprint per Commit nach. Drift-Schutz: Pre-Commit-Hook im Konsumenten-Repo warnt
-bei alten Pointern.
+Tags werden auf dem gemergten Commit gesetzt. Konsumenten heben ihre Festlegung
+(Wheel-Version samt Pruefsumme, Swift-Paket-Version) per Commit an; ein Drift-Check
+im Konsumenten-Repo vergleicht die Festlegung mit der installierten Fassung.
 
 ## Konsumenten-Liste
 
 | Konsument | Status | Bindung |
 |---|---|---|
-| **claudeAI** | Aktiv (wesentlichster Konsument) | Submodul + `pip install -e` |
-| **Foto-Homepage** (mkn-fotografie.de) | Geplant (PRJ-9) | TBD |
+| **claudeAI** | Aktiv (wesentlichster Konsument) | Wheel aus dem Release, in `requirements.txt` mit Pruefsumme festgelegt |
+| **Foto-Homepage** (mkn-fotografie.de) | Geplant (pausiert) | TBD |
 | **KI-News** | Aktiv (innerhalb claudeAI) | Indirekt |
 | **Paper / Newsletter** | Geplant | TBD |
 | **mkn-mac-apps** (PickPix und weitere Mac-Apps) | Aktiv ab 0.27.0 | Swift-Paket `MKNDesignTokens` per Swift Package Manager, festgelegt auf eine Version (Tag) |
@@ -266,11 +266,11 @@ entscheidet**. Rechtemodell: ADR-074 (Stufe II) im claudeAI-Repo.
 
 ## Distributions-Schichten
 
-Heute aktiv: **Submodul-Live-Edit** (siehe Python-Setup oben).
+Heute aktiv: **Wheel je Release** (GitHub Release, siehe Python-Setup oben) und das
+**Swift-Paket je Tag** (siehe App-Schicht).
 
-Zwei weitere Schichten **vorbereitet, YAGNI-deferred** bis erster externer Konsument:
+Eine weitere Schicht ist **vorbereitet, YAGNI-deferred** bis zum ersten externen Konsumenten:
 
-- **GitHub Packages** — versionierte Wheel-Distribution fuer Konsumenten ohne Submodul-Setup
 - **PyPI public** — oeffentliche Paket-Distribution falls Drittnutzer auftreten (die Lizenz bleibt source-available, siehe Abschnitt Rechte)
 
 Aktivierung pro Schicht: GitHub Action `release.yml` (Tag-Trigger) liefert Wheel.
