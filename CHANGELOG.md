@@ -10,6 +10,25 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.29.0] — 2026-12-16
+
+### Neu — Unterseiten-Schicht und Rand der Statusflaeche im Dunkeln
+
+- `tokens/unterseite.json` (Gruppe `unterseite`): die Werte der Unterseiten hinter der Tuer von claudeAI —
+  Lernseite, Schreibdienst Reflexion, Tuer und Seitenrahmen —, die das System noch nicht hatte: Ecken
+  (`ecke-*`), Striche (`strich-zitat`, `rand-links`, `rand-links-breit`, `fokus-abstand`), Hoehen und Innenraender
+  der Bedienelemente, Kippschalter, Satzspiegel und Spaltenbreiten (`breite-*`, `spalte-*`), Mindesthoehen,
+  zwei Zeilenhoehen und der Textmarker `marker-gelb`. `rand-links` verweist auf `web.stroke.status-edge`.
+  Alles andere (Farben, Schriften, Schriftstufen, Abstaende, Linien, Tippflaeche, Pillen-Ecke, Schnitte) nehmen
+  die Seiten aus `color.*`, `web.*`, `space.*`, `radius.*`, `font.weight.*`. Anlass KT-1 2026-12-16: die
+  Unterseiten sollen ihre Werte aus dem Design-System nehmen; claudeAI erzeugt daraus den `:root`-Block der
+  gemeinsamen `tokens.css`. Werte unveraendert, ohne Wirkung auf andere Konsumenten.
+- `web.stroke.status-edge-dark` (2px): der schmale Rand links der Statusflaeche im Dunkeln (keine Toenung,
+  KT-1 2026-11-15, siehe 0.25.0). Bisher stand er nur als Kommentar an `web.stroke.status-edge` und als Zahl
+  im Code von claudeAI (TODO-1336); `web.stroke.status-edge` (4px) bleibt der helle Rand.
+- Test `tests/test_tokens_unterseite.py`: jeder Wert ist eine gueltige Laenge, Zahl oder Farbe; `rand-links`
+  folgt `web.stroke.status-edge`; der dunkle Rand ist schmaler als der helle.
+
 ## [0.28.0] — 2026-12-16
 
 ### Neu — Foto-Schicht fuer Fotoseite und Alben
