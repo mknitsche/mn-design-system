@@ -413,6 +413,52 @@
   --font-hyphenation-min-word-length: 6;
   --font-hyphenation-min-chars-before: 3;
   --font-hyphenation-min-chars-after: 3;
+  --unterseite-ecke-gross: 0.8rem; /** Ecke der Marke (Lernseite) */
+  --unterseite-ecke-knopf: 0.6rem; /** Knoepfe, Felder, Karten, Tafeln */
+  --unterseite-ecke-klein: 0.5rem; /** kleine Knoepfe, Textfeld, Entwurf, Umschalter */
+  --unterseite-ecke-mini: 0.4rem; /** Meldung, Pflicht, Buchstaben, Raumkachel, Vorschaubild */
+  --unterseite-ecke-strich: 1px; /** Legendenzeichen des Netzes */
+  --unterseite-strich-zitat: 3px; /** Zitat- und Schichtrand links */
+  --unterseite-rand-links: 4px; /** farbiger Rand links einer Flaeche (Entwurf, Neu, Kurz, Meldung) — wie der Rand der Statusflaeche */
+  --unterseite-rand-links-breit: 0.4rem; /** Rand links von Meldung und Pflicht auf den Seiten der Tuer */
+  --unterseite-fokus-abstand: 2px; /** Abstand des Fokusrings (outline-offset) */
+  --unterseite-bedien-hoehe: 2.25rem; /** Bedienelement am Rechner (36px); am Telefon web.touch-target */
+  --unterseite-pille-hoehe: 2rem; /** Pille, Suchknopf, kleiner Weg */
+  --unterseite-zeile-hoehe: 2.5rem; /** Unterzeile, Weg in der Seitentafel */
+  --unterseite-bedien-klein: 1.75rem; /** Buchstabenleiste A-Z */
+  --unterseite-pille-innen: 0.85rem; /** Innenrand der Schalen-Pillen */
+  --unterseite-schalen-unten: 0.6rem; /** Luft unter der Schalenzeile im Kopf */
+  --unterseite-luft-haar: 1px; /** Innenrand oben und unten der Marken */
+  --unterseite-luft-eng: 0.4rem; /** Tabellenzelle, Abstand Profilmenue zum Knopf */
+  --unterseite-wahl-kaestchen: 18px; /** Ankreuzfeld */
+  --unterseite-punkt: 0.6rem; /** Statuspunkt */
+  --unterseite-legende-marke: 0.75rem; /** Legendenzeichen des Netzes */
+  --unterseite-vorschau-klein: 4rem; /** Vorschaubild in der Werkstatt */
+  --unterseite-schalter-breite: 3rem; /** Kippschalter: Bahn */
+  --unterseite-schalter-hoehe: 1.75rem; /** Kippschalter: Bahn */
+  --unterseite-schalter-knopf: 1.25rem; /** Kippschalter: Knopf und sein Weg */
+  --unterseite-schalter-luft: 0.2rem; /** Kippschalter: Lage des Knopfs in der Bahn */
+  --unterseite-breite-seite: 44rem; /** Satzspiegel mit 1rem Innenrand je Seite (Kopf, Inhalt, Fuss) */
+  --unterseite-breite-satz: 42rem; /** Satzspiegel ohne Innenrand, Suchtafel */
+  --unterseite-breite-text: 40rem; /** Aussage, Zitat, Definition */
+  --unterseite-breite-erklaerung: 46rem; /** Erklaerung im Netz */
+  --unterseite-breite-formular: 24rem; /** Anmelden, Passwort, Meldung, Seitentafel der Mindmap */
+  --unterseite-breite-karte: 26rem; /** Karte der Tuer */
+  --unterseite-breite-menue: 12rem; /** Profilmenue */
+  --unterseite-breite-netzmarke: 12rem; /** Beschriftung im Netz */
+  --unterseite-breite-mindmap: 90rem; /** Mindmap breiter als der Satzspiegel */
+  --unterseite-breite-netz: 72rem; /** Netzfeld breiter als der Satzspiegel */
+  --unterseite-spalte-kachel: 15rem; /** Mindestbreite einer Kachel (Module, Status) */
+  --unterseite-spalte-netz: 16rem; /** Mindestbreite einer Spalte im Netz (Reflexion) */
+  --unterseite-spalte-bild: 9rem; /** Mindestbreite eines Bilds in der Anhangliste */
+  --unterseite-spalte-name: 7.5rem; /** Namensspalte (Netzgruppe, Filterzeile) */
+  --unterseite-hoehe-mindmap: 26rem; /** Mindesthoehe der Mindmap-Buehne */
+  --unterseite-hoehe-netz: 20rem; /** Mindesthoehe des Netzfelds */
+  --unterseite-menue-oben: 3.75rem; /** Lage des Profilmenues ohne CSS-Anker */
+  --unterseite-leiste-vorgabe: 3.25rem; /** Vorgabe der Leistenhoehe fuer Sprungziele, solange das Skript sie nicht misst */
+  --unterseite-zeile-dicht: 1.2; /** Zeilenhoehe der Marken-Zusammenfassung */
+  --unterseite-zeile-tafel: 1.45; /** Zeilenhoehe der Seitentafel der Mindmap */
+  --unterseite-marker-gelb: rgba(250, 204, 21, 0.35); /** Textmarker der Vollansicht (Reflexion), halb durchsichtig fuer hell und dunkel */
   --web-text-caption: 12px; /** Chips, Feinzeile, Editions-Meta */
   --web-text-ui: 14px; /** Navigation, Footer, Bedien-Elemente */
   --web-text-body: 16px; /** Fliesstext — Anker der Skala */
@@ -438,7 +484,8 @@
   --web-stroke-line: 1px; /** Trennlinie auf hellem Grund — ganze Pixel, blurfrei */
   --web-stroke-line-strong: 2px; /** Trennlinie auf dunklem Grund (Masthead) */
   --web-stroke-focus: 2px; /** Tastatur-Fokus-Ring */
-  --web-stroke-status-edge: 4px; /** 0.25.0 Rand links der Statusflaeche (hell); dunkel schmal = line-strong 2px */
+  --web-stroke-status-edge: 4px; /** 0.25.0 Rand links der Statusflaeche (hell, auf der Toenung) */
+  --web-stroke-status-edge-dark: 2px; /** 0.29.0 Rand links der Statusflaeche im Dunkeln: keine Toenung, schmaler Rand (KT-1 2026-11-15). Eigene Rolle neben status-edge; claudeAI liest beide (statusfarbe.STATUS_CSS hell, farbschema dunkel, TODO-1336) */
   --web-color-separator: #b4bcc8; /** Trennlinien-Grau auf hellem Grund — kraeftiger als color.light.border, sichtbar bei 1px */
   --web-color-separator-on-dark: rgba(255,255,255,0.16); /** Trenner im dunklen Masthead (WCAG 1.4.11 >= 3:1 auf color.dark.surface pruefen) */
   --web-color-focus-ring: #4F46E5; /** Tastatur-Fokus-Ring — Akzent-Indigo */

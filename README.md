@@ -244,6 +244,7 @@ im Konsumenten-Repo vergleicht die Festlegung mit der installierten Fassung.
 |---|---|---|
 | **claudeAI** | Aktiv (wesentlichster Konsument) | Wheel aus dem Release, in `requirements.txt` mit Pruefsumme festgelegt |
 | **Fotoseite** (mkn-fotografie.de) und **Alben** (teilen.mkn-fotografie.de) | Aktiv ab 0.28.0 | ueber claudeAI: der `:root`-Block beider CSS-Dateien wird aus der Gruppe `foto` erzeugt (`tokens/foto.json`, `foto.seite.*`, `foto.alben.*`) |
+| **Unterseiten hinter der Tuer** (Lernseite, Reflexion, Tuer und Seitenrahmen auf potentialentfaltung.mkn-desk.com) | Aktiv ab 0.29.0 | ueber claudeAI: der `:root`-Block der gemeinsamen `tokens.css` wird aus `color.*`, `web.*`, `space.*`, `radius.*`, `font.weight.*` und der Gruppe `unterseite` erzeugt (`tokens/unterseite.json`) |
 | **KI-News** | Aktiv (innerhalb claudeAI) | Indirekt |
 | **Paper / Newsletter** | Geplant | TBD |
 | **mkn-mac-apps** (PickPix und weitere Mac-Apps) | Aktiv ab 0.27.0 | Swift-Paket `MKNDesignTokens` per Swift Package Manager, festgelegt auf eine Version (Tag) |
