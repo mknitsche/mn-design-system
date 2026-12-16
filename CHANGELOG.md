@@ -29,6 +29,14 @@ oder Doku.
 - Test `tests/test_tokens_unterseite.py`: jeder Wert ist eine gueltige Laenge, Zahl oder Farbe; `rand-links`
   folgt `web.stroke.status-edge`; der dunkle Rand ist schmaler als der helle.
 
+### Geaendert — Ueberschriftenleiter E der PDFs
+
+- KT-1 2026-12-16 hat die Leiter 16 · 14,5 · 13 · 11 (E) gewaehlt: `font.size.h2` 15pt -> 14.5pt
+  (`font.leading.h2` 19pt -> 18.5pt), `font.size.subsection` 10.5pt -> 11pt (`font.leading.subsection`
+  14pt -> 15pt); `rem` und `px` nachgezogen. `font.size.title-section` (16/20) und `font.size.h3` (13/17)
+  bleiben. Gelesen werden die Werte nur von den PDF-Erzeugern und dem Briefing von claudeAI (ueber
+  `tokens.py` und `mn-design.sty`), von keiner Webseite; die Web-Stufen `web.text.*` sind unberuehrt.
+
 ## [0.28.0] — 2026-12-16
 
 ### Neu — Foto-Schicht fuer Fotoseite und Alben

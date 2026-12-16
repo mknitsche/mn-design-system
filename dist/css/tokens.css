@@ -346,7 +346,7 @@
   --font-family-table-data: JetBrainsMono; /** v0.5.4 in JSON gehoben (war nur in tokens.py): Mono-Tabellen fuer Daten (KPI-Karten, numerische Spalten). */
   --font-size-h0: 26pt; /** Page-Title */
   --font-size-h1: 24pt;
-  --font-size-h2: 15pt;
+  --font-size-h2: 14.5pt; /** KT-1 2026-12-16: Leiter 16 · 14,5 · 13 · 11 (E); 15pt -> 14.5pt */
   --font-size-h3: 13pt;
   --font-size-body: 9.5pt; /** S242 KT-1: 10pt -> 9.5pt (Wetter/Marktlage zu gross) */
   --font-size-lead: 11pt;
@@ -364,7 +364,7 @@
   --font-size-title-section: 16pt; /** S253 KT-1: 18pt -> 16pt (Section-Title, 18pt war zu gross) */
   --font-size-news-headline: 11pt; /** S248 v0.5.0: News-Item-Headline (Bold) — egal welche Length */
   --font-size-cover-hero: 28pt; /** S253 KT-1: NEU Cover-Hauptueberschrift (System-Doku, war hardcoded fontSize=28 in system_doc_v2.py) */
-  --font-size-subsection: 10.5pt; /** S253 KT-1: NEU Subsection-Header (mehr Abstand zu body 9.5pt) */
+  --font-size-subsection: 11pt; /** KT-1 2026-12-16: Leiter 16 · 14,5 · 13 · 11 (E); 10.5pt -> 11pt. S253 KT-1: NEU Subsection-Header (mehr Abstand zu body 9.5pt) */
   --font-size-body-small: 8.5pt; /** S253 KT-1: NEU Body-Small fuer Annotationen/sekundaeren Kontext (gleiche Groesse wie caption, andere Semantik) */
   --font-size-stat-display: 20pt; /** S253 KT-1: NEU Statistik-Display fuer KPI-Tiles (war hardcoded fontSize=20 in stat_number) */
   --font-size-kachel-label: 7pt; /** v0.6.2 / S256 KT-1: Sparkline-Kachel Symbol-Label (oben links). Kachel-Familie. */
@@ -374,7 +374,7 @@
   --font-size-kachel-madiff: 8pt; /** v0.6.2 / S256 KT-1: Sparkline-Kachel MA50-Diff %-Wert. Wertgleich mit footer-page, eigene Semantik. */
   --font-leading-h0: 31pt;
   --font-leading-h1: 28pt;
-  --font-leading-h2: 19pt;
+  --font-leading-h2: 18.5pt; /** KT-1 2026-12-16: Leiter 16 · 14,5 · 13 · 11 (E); 19pt -> 18.5pt */
   --font-leading-h3: 17pt;
   --font-leading-body: 13.5pt; /** S242 KT-1: 15.5 -> 13.5pt (Body kompakter, Ratio wie h3/bibel) */
   --font-leading-lead: 17pt;
@@ -392,7 +392,7 @@
   --font-leading-title-section: 20pt; /** S253 KT-1: 22pt -> 20pt (proportional zu fs 18->16) */
   --font-leading-news-headline: 14pt; /** S248 v0.5.0: News-Headline-Leading */
   --font-leading-cover-hero: 34pt; /** S253 KT-1: NEU Cover-Hero-Leading */
-  --font-leading-subsection: 14pt; /** S253 KT-1: NEU Subsection-Leading */
+  --font-leading-subsection: 15pt; /** KT-1 2026-12-16: Leiter 16 · 14,5 · 13 · 11 (E); 14pt -> 15pt. S253 KT-1: NEU Subsection-Leading */
   --font-leading-body-small: 11pt; /** S253 KT-1: NEU Body-Small-Leading (= caption) */
   --font-leading-stat-display: 24pt; /** S253 KT-1: NEU Display-dichter fuer Stat-Tiles */
   --font-leading-kachel-label: 8.5pt; /** v0.6.2 / S256: leading fuer kachel-label */
