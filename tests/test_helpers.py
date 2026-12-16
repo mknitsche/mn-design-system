@@ -82,7 +82,7 @@ class TestSizeToken:
         assert size_token("icon-large") == 22.0
 
     def test_pt_default(self):
-        assert size_token("h2") == 15.0
+        assert size_token("h2") == 14.5  # Leiter E, KT-1 2026-12-16
 
     def test_mm_conversion(self):
         # 9.5pt -> ~3.351mm
