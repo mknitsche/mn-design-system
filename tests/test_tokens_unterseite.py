@@ -9,6 +9,7 @@ import re
 from mn_design_system.tokens import TOKENS
 
 _LAENGE = re.compile(r"^\d+(?:\.\d+)?(?:px|rem)$")
+_EM = re.compile(r"^\d+(?:\.\d+)?em$")
 _ZAHL = re.compile(r"^\d+(?:\.\d+)?$")
 _RGBA = re.compile(r"^rgba\(\d{1,3}, \d{1,3}, \d{1,3}, (?:0|1|0?\.\d+)\)$")
 
@@ -28,6 +29,11 @@ def test_jeder_wert_ist_laenge_zahl_oder_farbe():
             assert _ZAHL.match(wert), (name, wert)
         elif name == "marker-gelb":
             assert _RGBA.match(wert), (name, wert)
+        elif name == "breite-text":
+            assert _EM.match(wert), (
+                name,
+                wert,
+            )  # Lesebreite waechst mit der Schrift (0.30.0)
         else:
             assert _LAENGE.match(wert), (name, wert)
 

@@ -2,7 +2,8 @@
 
 Konsumiert ProfilMenueInput aus `_patterns.contracts`. Das Menue gehoert zum Profil-Knopf des
 Kopfes (`MastheadInput.profil`): „Darstellung“ mit drei Knoepfen (Automatisch · Hell · Dunkel,
-`data-schema-wahl`, `aria-pressed`) und der Link „Profil ansehen“. Bedient wird es vom
+`data-schema-wahl`, `aria-pressed`), seit 0.30.0 „Schriftgröße“ mit den Stufen des Schriftreglers
+(`data-schrift-wahl`, `SCHRIFT_STUFEN`) und der Link „Profil ansehen“. Bedient wird es vom
 Schema-Skript (`render_schema_js`); die Wahl liegt nur im Browser.
 
 Ohne Skript bedienbar, mit Rueckfall (wie der Raumplan):
@@ -23,6 +24,7 @@ from __future__ import annotations
 from html import escape
 
 from mn_design_system.components._patterns.contracts import ProfilMenueInput
+from mn_design_system.components.web.schrift import SCHRIFT_STUFEN
 from mn_design_system.tokens import get
 
 _WAHL = (("auto", "Automatisch"), ("hell", "Hell"), ("dunkel", "Dunkel"))
@@ -37,12 +39,20 @@ def render_profilmenue_html(
         f'aria-pressed="{"true" if wert == "auto" else "false"}">{label}</button>'
         for wert, label in _WAHL
     )
+    schrift = "".join(
+        f'<button type="button" class="mn-profilmenue__wahl" data-schrift-wahl="{wert}" '
+        f'aria-pressed="{"true" if wert == "normal" else "false"}">{label}</button>'
+        for wert, label, _ in SCHRIFT_STUFEN
+    )
     html = (
         '<div id="profilmenue" class="mn-profilmenue" popover '
         'aria-labelledby="profilmenue-titel">'
         f'<p id="profilmenue-titel" class="mn-profilmenue__titel">{escape(input.titel)}</p>'
         f'<div class="mn-profilmenue__wahlen" role="group" '
         f'aria-labelledby="profilmenue-titel">{knoepfe}</div>'
+        '<p id="profilmenue-schrift" class="mn-profilmenue__titel">Schriftgröße</p>'
+        '<div class="mn-profilmenue__wahlen" role="group" '
+        f'aria-labelledby="profilmenue-schrift">{schrift}</div>'
         f'<a class="mn-profilmenue__link" href="{escape(input.profil_href, quote=True)}">'
         "Profil ansehen</a>"
         "</div>"
@@ -110,6 +120,9 @@ def render_profilmenue_css() -> str:
   font-weight: 600;
   text-transform: uppercase;
   color: var(--color-light-text-muted, #6b7280);
+}}
+.mn-profilmenue__wahlen + .mn-profilmenue__titel {{
+  margin-top: var(--space-3, 12px);
 }}
 .mn-profilmenue__wahlen {{
   display: flex;

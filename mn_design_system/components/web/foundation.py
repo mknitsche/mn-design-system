@@ -157,6 +157,18 @@ def css_font_stack(art: str) -> str:
     return f'"{get(f"web.font.{art}")}", {get(f"web.font.stack.{art}")}'
 
 
+#: Mobil (<= bp-mobile) eine Stufe kleinere Display-Stufen; display = Desktop-Wert von h1 (`mobil_text()`).
+_MOBIL_TEXT = {"h1": "27px", "h2": "24px", "h3": "21px"}
+
+
+def mobil_text() -> dict[str, str]:
+    """Die Schriftstufen, die am Telefon (<= bp-mobile) kleiner stehen: display, h1, h2, h3.
+
+    Quelle fuer `render_foundation_css()` und die Schriftstufen (`render_schrift_css()`, 0.30.0).
+    """
+    return {"display": get("web.text.h1"), **_MOBIL_TEXT}
+
+
 def render_foundation_css() -> str:
     """Globale Responsive-Overrides der Web-Foundation-Tokens.
 
@@ -168,7 +180,7 @@ def render_foundation_css() -> str:
     """
     bp_mobile = get("web.layout.bp-mobile")
     bp_tablet = get("web.layout.bp-tablet")
-    display_mobil = get("web.text.h1")
+    mobil = mobil_text()
     return f"""
 @media (max-width: {bp_tablet}) {{
   :root {{ --web-layout-page-inset: 32px; }}
@@ -176,10 +188,10 @@ def render_foundation_css() -> str:
 @media (max-width: {bp_mobile}) {{
   :root {{
     --web-layout-page-inset: 16px;
-    --web-text-display: {display_mobil};
-    --web-text-h1: 27px;
-    --web-text-h2: 24px;
-    --web-text-h3: 21px;
+    --web-text-display: {mobil["display"]};
+    --web-text-h1: {mobil["h1"]};
+    --web-text-h2: {mobil["h2"]};
+    --web-text-h3: {mobil["h3"]};
   }}
 }}
 """.strip()

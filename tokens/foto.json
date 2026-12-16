@@ -34,7 +34,7 @@
       "t-karte":       { "value": "15px" },
       "t-basis":       { "value": "16px" },
       "t-lead":        { "value": "16.5px" },
-      "t-text":        { "value": "17px" },
+      "t-text":        { "value": "{web.text.body.value}", "comment": "0.30.0 Fliesstext der Beitraege = web.text.body" },
       "t-jahr":        { "value": "24px" },
       "t-sub":         { "value": "clamp(16px, 1.5vw, 18px)" },
       "t-h1":          { "value": "clamp(30px, 3.4vw, 40px)" },

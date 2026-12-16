@@ -6,8 +6,8 @@
     "text": {
       "caption": { "value": "12px", "comment": "Chips, Feinzeile, Editions-Meta" },
       "ui":      { "value": "14px", "comment": "Navigation, Footer, Bedien-Elemente" },
-      "body":    { "value": "16px", "comment": "Fliesstext — Anker der Skala" },
-      "lead":    { "value": "19px", "comment": "Intro-Absatz" },
+      "body":    { "value": "17px", "comment": "Fliesstext — Anker der Skala. 0.30.0: 16 -> 17 (KT-1 2026-12-16, Lesegroesse wie auf iPad und iPhone)" },
+      "lead":    { "value": "20px", "comment": "Intro-Absatz. 0.30.0: 19 -> 20 mit body" },
       "h3":      { "value": "23px", "comment": "Abschnitts-Ueberschrift" },
       "h2":      { "value": "28px", "comment": "Bereichs-Ueberschrift" },
       "h1":      { "value": "33px", "comment": "Seitentitel" },
@@ -49,10 +49,17 @@
       "focus-ring":        { "value": "{color.indigo.600.value}", "comment": "Tastatur-Fokus-Ring — Akzent-Indigo" }
     },
     "layout": {
+      "measure":       { "value": "32em",   "comment": "0.30.0 Lesebreite des Fliesstexts (KT-1 2026-12-16): rund 78 Zeichen in Geist, wie 65ch. In em, damit sie mit der Schriftstufe mitwaechst; ch rechnet in Geist unzuverlaessig." },
       "content-width": { "value": "1024px", "comment": "Maximale Inhalts-Spalte; alle Bahnen fluchten daran (Design §8)" },
       "page-inset":    { "value": "44px",   "comment": "Seiten-Einzug Desktop; responsiv 32px Tablet / 16px Mobil via render_foundation_css()" },
       "bp-mobile":     { "value": "640px",  "comment": "Breakpoint: < 640 = mobil" },
       "bp-tablet":     { "value": "1024px", "comment": "Breakpoint: 640-1024 = Tablet; >= 1024 = Desktop" }
+    },
+    "schrift": {
+      "_meta": { "comment": "0.30.0 Stufen des Schriftreglers im Profilmenue (KT-1 2026-12-16): Faktor auf alle web.text-Stufen; render_schrift_css() (components/web/schrift.py) setzt sie unter :root[data-schrift]." },
+      "normal":     { "value": 1 },
+      "gross":      { "value": 1.125 },
+      "sehr-gross": { "value": 1.25 }
     },
     "touch-target": { "value": "44px", "comment": "v0.17.1: kleinste Kantenlaenge eines Bedienelements fuer Finger (WCAG 2.5.5, Apple HIG 44pt) — Zeitraum-Leiste, Auf-/Zuklapp-Schalter" },
     "scroll-max-h": { "value": "22rem", "comment": "v0.17.1: Hoehe, ab der ein Tabellen-Bereich in sich scrollt statt die Seite zu dehnen (Messwert-Tabellen)" }
