@@ -10,6 +10,21 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.28.0] — 2026-12-16
+
+### Neu — Foto-Schicht fuer Fotoseite und Alben
+
+- `tokens/foto.json` (Gruppe `foto`): alle Werte der Fotoseite mkn-fotografie.de (`foto.seite.*`) und der Alben
+  auf teilen.mkn-fotografie.de (`foto.alben.*`) — Farben, Schriftfolgen, Schriftstufen `t-*`, Breite und
+  Innenabstand. Wo ein Wert schon im System steht, verweist die Gruppe darauf (`color.light.*`, `color.dark.*`);
+  eigen sind nur die graue Flaeche, der gedaempfte Text darauf, das Markenrot, die Lichtkasten-Toene und die
+  Schriftstufen. Die Alben verweisen auf die Seite, eigen sind Leiste, gedaempfte Schrift darauf und Spalte.
+  Anlass KT-1 2026-12-16: die Werte standen als Abschrift in zwei CSS-Dateien von claudeAI, eine davon wich ab;
+  claudeAI erzeugt deren `:root`-Block jetzt aus dieser Gruppe. Werte unveraendert, ohne Wirkung auf andere
+  Konsumenten.
+- Test `tests/test_tokens_foto.py`: jeder Wert ist eine gueltige Farbe, Groesse oder Schriftfolge; die Alben
+  folgen der Seite bis auf ihre eigenen Werte.
+
 ## [0.27.0] — 2026-12-11
 
 ### Neu — App-Schicht fuer native Apps (Swift)
