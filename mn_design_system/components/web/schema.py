@@ -11,6 +11,10 @@ so liest es der Diagramm-Loader), `hell` bei ausdruecklicher Wahl hell, sonst en
 Attribut. Es bedient die Knoepfe `[data-schema-wahl]` des Profil-Menues (`aria-pressed`). Eine
 Aenderung der Darstellung laedt die Seite neu, wenn Diagramme auf ihr stehen (sie zeichnen ihre
 Farben einmal beim Laden); sonst nicht.
+
+Seit 0.30.0 setzt es ebenso `data-schrift` auf `<html>` (Schluessel `schrift`: `normal`, `gross` oder
+`sehr-gross`; bei `normal` entfaellt das Attribut) und bedient die Knoepfe `[data-schrift-wahl]`. Die Werte je
+Stufe liefert `render_schrift_css()`.
 """
 
 from __future__ import annotations
@@ -56,6 +60,40 @@ _JS = """
       if (hatDiagramme()) window.location.reload();
     });
   }
+  var SCHRIFT = "schrift";
+  function schrift() {
+    var s = "normal";
+    try { s = window.localStorage.getItem(SCHRIFT) || "normal"; } catch (e) {}
+    return s === "gross" || s === "sehr-gross" ? s : "normal";
+  }
+  function schriftAnwenden() {
+    var s = schrift();
+    if (s === "normal") root.removeAttribute("data-schrift");
+    else root.setAttribute("data-schrift", s);
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-schrift-wahl]"),
+      function (knopf) {
+        knopf.setAttribute(
+          "aria-pressed",
+          String(knopf.getAttribute("data-schrift-wahl") === s)
+        );
+      }
+    );
+  }
+  schriftAnwenden();
+  document.addEventListener("click", function (ereignis) {
+    var ziel = ereignis.target;
+    var knopf = ziel && ziel.closest ? ziel.closest("[data-schrift-wahl]") : null;
+    if (!knopf) return;
+    var neu = knopf.getAttribute("data-schrift-wahl");
+    if (neu !== "normal" && neu !== "gross" && neu !== "sehr-gross") return;
+    try { window.localStorage.setItem(SCHRIFT, neu); } catch (e) {}
+    schriftAnwenden();
+  });
+  window.addEventListener("storage", function (ereignis) {
+    if (ereignis.key === SCHRIFT) schriftAnwenden();
+  });
+  document.addEventListener("DOMContentLoaded", schriftAnwenden);
   document.addEventListener("click", function (ereignis) {
     var ziel = ereignis.target;
     var knopf = ziel && ziel.closest ? ziel.closest("[data-schema-wahl]") : null;

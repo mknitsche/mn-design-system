@@ -232,7 +232,7 @@
   --foto-seite-t-karte: 15px;
   --foto-seite-t-basis: 16px;
   --foto-seite-t-lead: 16.5px;
-  --foto-seite-t-text: 17px;
+  --foto-seite-t-text: 17px; /** 0.30.0 Fliesstext der Beitraege = web.text.body */
   --foto-seite-t-jahr: 24px;
   --foto-seite-t-sub: clamp(16px, 1.5vw, 18px);
   --foto-seite-t-h1: clamp(30px, 3.4vw, 40px);
@@ -438,10 +438,10 @@
   --unterseite-schalter-hoehe: 1.75rem; /** Kippschalter: Bahn */
   --unterseite-schalter-knopf: 1.25rem; /** Kippschalter: Knopf und sein Weg */
   --unterseite-schalter-luft: 0.2rem; /** Kippschalter: Lage des Knopfs in der Bahn */
-  --unterseite-breite-seite: 44rem; /** Satzspiegel mit 1rem Innenrand je Seite (Kopf, Inhalt, Fuss) */
-  --unterseite-breite-satz: 42rem; /** Satzspiegel ohne Innenrand, Suchtafel */
-  --unterseite-breite-text: 40rem; /** Aussage, Zitat, Definition */
-  --unterseite-breite-erklaerung: 46rem; /** Erklaerung im Netz */
+  --unterseite-breite-seite: 54rem; /** Satzspiegel mit 1rem Innenrand je Seite (Kopf, Inhalt, Fuss) */
+  --unterseite-breite-satz: 52rem; /** Satzspiegel ohne Innenrand, Suchtafel */
+  --unterseite-breite-text: 32em; /** Fliesstext, Aussage, Zitat, Definition — die Lesebreite (0.30.0) */
+  --unterseite-breite-erklaerung: 52rem; /** Erklaerung im Netz */
   --unterseite-breite-formular: 24rem; /** Anmelden, Passwort, Meldung, Seitentafel der Mindmap */
   --unterseite-breite-karte: 26rem; /** Karte der Tuer */
   --unterseite-breite-menue: 12rem; /** Profilmenue */
@@ -461,8 +461,8 @@
   --unterseite-marker-gelb: rgba(250, 204, 21, 0.35); /** Textmarker der Vollansicht (Reflexion), halb durchsichtig fuer hell und dunkel */
   --web-text-caption: 12px; /** Chips, Feinzeile, Editions-Meta */
   --web-text-ui: 14px; /** Navigation, Footer, Bedien-Elemente */
-  --web-text-body: 16px; /** Fliesstext — Anker der Skala */
-  --web-text-lead: 19px; /** Intro-Absatz */
+  --web-text-body: 17px; /** Fliesstext — Anker der Skala. 0.30.0: 16 -> 17 (KT-1 2026-12-16, Lesegroesse wie auf iPad und iPhone) */
+  --web-text-lead: 20px; /** Intro-Absatz. 0.30.0: 19 -> 20 mit body */
   --web-text-h3: 23px; /** Abschnitts-Ueberschrift */
   --web-text-h2: 28px; /** Bereichs-Ueberschrift */
   --web-text-h1: 33px; /** Seitentitel */
@@ -489,10 +489,14 @@
   --web-color-separator: #b4bcc8; /** Trennlinien-Grau auf hellem Grund — kraeftiger als color.light.border, sichtbar bei 1px */
   --web-color-separator-on-dark: rgba(255,255,255,0.16); /** Trenner im dunklen Masthead (WCAG 1.4.11 >= 3:1 auf color.dark.surface pruefen) */
   --web-color-focus-ring: #4F46E5; /** Tastatur-Fokus-Ring — Akzent-Indigo */
+  --web-layout-measure: 32em; /** 0.30.0 Lesebreite des Fliesstexts (KT-1 2026-12-16): rund 78 Zeichen in Geist, wie 65ch. In em, damit sie mit der Schriftstufe mitwaechst; ch rechnet in Geist unzuverlaessig. */
   --web-layout-content-width: 1024px; /** Maximale Inhalts-Spalte; alle Bahnen fluchten daran (Design §8) */
   --web-layout-page-inset: 44px; /** Seiten-Einzug Desktop; responsiv 32px Tablet / 16px Mobil via render_foundation_css() */
   --web-layout-bp-mobile: 640px; /** Breakpoint: < 640 = mobil */
   --web-layout-bp-tablet: 1024px; /** Breakpoint: 640-1024 = Tablet; >= 1024 = Desktop */
+  --web-schrift-normal: 1;
+  --web-schrift-gross: 1.125;
+  --web-schrift-sehr-gross: 1.25;
   --web-touch-target: 44px; /** v0.17.1: kleinste Kantenlaenge eines Bedienelements fuer Finger (WCAG 2.5.5, Apple HIG 44pt) — Zeitraum-Leiste, Auf-/Zuklapp-Schalter */
   --web-scroll-max-h: 22rem; /** v0.17.1: Hoehe, ab der ein Tabellen-Bereich in sich scrollt statt die Seite zu dehnen (Messwert-Tabellen) */
 }

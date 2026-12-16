@@ -224,3 +224,47 @@ def test_schema_js_bedient_die_drei_knoepfe(browser, tmp_path):
             assert page.evaluate("localStorage.getItem('mn-schema')") == wahl
     finally:
         ctx.close()
+
+
+def test_schema_js_schrift_vor_dem_ersten_zeichnen_und_wahl(browser, tmp_path):
+    """0.30.0: gespeicherte Schriftstufe gilt vor dem ersten Zeichnen; die Knoepfe setzen sie und die Schrift
+    waechst sichtbar (Stufen-CSS aus render_schrift_css)."""
+    from mn_design_system.components.web import render_schrift_css
+    from mn_design_system.tokens import get
+
+    url = _schema_seite(tmp_path)
+    datei = tmp_path / "schema.html"
+    datei.write_text(
+        datei.read_text(encoding="utf-8").replace(
+            "</style></head>",
+            f":root {{ --web-text-body: {get('web.text.body')}; }}"
+            + render_schrift_css()
+            + "</style></head>",
+        ),
+        encoding="utf-8",
+    )
+    ctx = browser.new_context(viewport={"width": 1180, "height": 820})
+    ctx.add_init_script("window.localStorage.setItem('schrift', 'gross')")
+    page = ctx.new_page()
+    try:
+        page.goto(url)
+        assert page.evaluate("document.documentElement.dataset.schrift") == "gross"
+        pressed = (
+            "[...document.querySelectorAll('[data-schrift-wahl]')]"
+            ".map((b) => b.getAttribute('aria-pressed')).join()"
+        )
+        assert page.evaluate(pressed) == "false,true,false"
+        body = "getComputedStyle(document.documentElement).getPropertyValue('--web-text-body').trim()"
+        gross = page.evaluate(body)
+        page.click(".mn-masthead__profil")
+        page.click("[data-schrift-wahl=normal]")
+        assert page.evaluate("document.documentElement.dataset.schrift ?? null") is None
+        assert page.evaluate("localStorage.getItem('schrift')") == "normal"
+        assert page.evaluate(pressed) == "true,false,false"
+        assert float(page.evaluate(body).removesuffix("px")) < float(
+            gross.removesuffix("px")
+        )
+        page.click("[data-schrift-wahl=sehr-gross]")
+        assert page.evaluate("document.documentElement.dataset.schrift") == "sehr-gross"
+    finally:
+        ctx.close()

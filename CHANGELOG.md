@@ -10,6 +10,27 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.30.0] — 2026-12-16
+
+### Geaendert — Lesebreite, Schrift Normal 17 Pixel und Schriftregler (KT-1 2026-12-16)
+
+- `web.text.body` 16 -> 17px, `web.text.lead` 19 -> 20px: die Lesegroesse von iPad und iPhone, fuer alle
+  Webseiten. Ueberschriften und Bedienschrift bleiben.
+- Neu `web.layout.measure` (32em): die Lesebreite des Fliesstexts, rund 78 Zeichen in Geist (wie 65ch, das in
+  Geist unzuverlaessig rechnet). In em, damit sie mit der Schriftstufe mitwaechst.
+- `unterseite.breite-text` folgt `web.layout.measure`; der Satzspiegel der Unterseiten waechst auf 54rem
+  (`breite-seite`), `breite-satz` und `breite-erklaerung` auf 52rem.
+- `foto.seite.t-text` (und damit `foto.alben.t-text`) folgt `web.text.body`: der Fliesstext der Fotoseite
+  stand schon auf 17px und bleibt dort, jetzt aus der einen Quelle.
+- Neu `web.schrift.normal|gross|sehr-gross` (1 · 1.125 · 1.25) und `components/web/schrift.py`:
+  `SCHRIFT_STUFEN` und `render_schrift_css()` setzen alle `--web-text-*` je Stufe unter
+  `:root[data-schrift]`, am Telefon aus den Mobilwerten (`foundation.mobil_text()`, eine Quelle mit
+  `render_foundation_css()`, Ausgabe byte-gleich).
+- Profil-Menue: Gruppe „Schriftgröße“ (`data-schrift-wahl`) unter „Darstellung“; das Schema-Skript setzt
+  `data-schrift` aus `localStorage` (Schluessel `schrift`) vor dem ersten Zeichnen und bedient die Knoepfe.
+- Tests: `tests/test_tokens_lesebreite.py` (Kopplungen), `tests/components/web/test_schrift.py`, Browser-Test
+  der Schriftwahl in `test_profilmenue_browser.py`.
+
 ## [0.29.0] — 2026-12-16
 
 ### Neu — Unterseiten-Schicht und Rand der Statusflaeche im Dunkeln

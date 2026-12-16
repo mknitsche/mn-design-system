@@ -74,8 +74,10 @@ def test_profilmenue_knopf_und_drei_zustaende():
     assert re.match(r'<div id="profilmenue" class="mn-profilmenue" popover[ >]', menue)
     wahl = re.findall(r'<button[^>]*data-schema-wahl="([a-z]+)"[^>]*>', menue)
     assert wahl == ["auto", "hell", "dunkel"]
-    assert menue.count("aria-pressed=") == 3
-    assert menue.count('aria-pressed="true"') == 1  # genau ein Zustand gilt
+    schema = re.findall(r"<button[^>]*data-schema-wahl[^>]*>", menue)
+    assert (
+        sum('aria-pressed="true"' in k for k in schema) == 1
+    )  # genau ein Zustand gilt
     assert (
         '<a class="mn-profilmenue__link" href="/start/profil/">Profil ansehen</a>'
         in menue
