@@ -71,7 +71,7 @@ BREITE_JS = """  var BREITE = "breite";
 def render_breite_css() -> str:
     """Je Stufe ausser „normal“ `--web-satz-text` unter `:root[data-breite]`."""
     standard = str(get("web.satz.text"))
-    stufen = dict((w, b) for w, _, b in BREITE_STUFEN)
+    stufen = {w: b for w, _, b in BREITE_STUFEN}
     if stufen[BREITE_STANDARD] != standard:
         raise ValueError(
             f"web.satz.text-stufen.{BREITE_STANDARD} ({stufen[BREITE_STANDARD]}) "

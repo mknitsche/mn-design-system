@@ -11,7 +11,8 @@ Jede Seite steht in einem Raster mit drei Spuren und den benannten Linien `voll`
 
 Anker: `.mn-satz` stellt die Lesespalte in die Mitte der Werkbreite (Leseseiten); `.mn-satz--links` stellt sie
 an deren linken Rand und legt rechts daneben die Randspalte (Linie `rand`, Abstand `web.satz.spalt`;
-Arbeitsseiten). Die Randspalte ist ein Geschwister NACH dem Textblock (`.mn-satz__rand`); unter
+Arbeitsseiten). Die Randspalte ist ein Geschwister NACH dem Textblock (`.mn-satz__rand`) und hat die
+Mindestbreite `--mn-satz-randspalte` (12rem); reicht das Fenster nicht, wird die Lesespalte schmaler (0.31.2). Unter
 `web.satz.umbruch` steht sie unter der Lesespalte.
 
 Kleiner werden die Spuren von selbst (`min()`, `minmax()`): erst die Raender zwischen den Spuren, dann die Lesespalte,
@@ -36,6 +37,10 @@ def render_satzspiegel_css() -> str:
     spalt = f"var(--web-satz-spalt, {get('web.satz.spalt')})"
     werk = "var(--mn-satz-werk, 100%)"
     lese = f"min({text}, 100% - 2 * {rand})"
+    # Randspalte: Mindestbreite; reicht das Fenster nicht, gibt die Lesespalte nach (Review 0.31.1: sonst
+    # drueckte das Raster die Randspalte auf 0 px und die Seite lief seitlich ueber).
+    randmin = "var(--mn-satz-randspalte, 12rem)"
+    lese_links = f"min({text}, 100% - 2 * {rand} - {spalt} - {randmin})"
     umbruch = get("web.satz.umbruch")
     kinder = ".mn-satz > *,\n.mn-satz__gruppe > *"
     return f"""
@@ -52,9 +57,9 @@ def render_satzspiegel_css() -> str:
 .mn-satz--links {{
   grid-template-columns:
     [voll-start] minmax({rand}, 1fr)
-    [breit-start text-start] {lese}
-    [text-end] minmax(0, {spalt})
-    [rand-start] minmax(0, calc({werk} - {text} - {spalt}))
+    [breit-start text-start] {lese_links}
+    [text-end] {spalt}
+    [rand-start] minmax({randmin}, calc({werk} - {text} - {spalt}))
     [rand-end breit-end] minmax({rand}, 1fr)
     [voll-end];
 }}
@@ -81,6 +86,13 @@ def render_satzspiegel_css() -> str:
   grid-column: rand;
 }}
 @media (max-width: {umbruch}) {{
+  .mn-satz--links {{
+    grid-template-columns:
+      [voll-start] minmax({rand}, 1fr)
+      [breit-start text-start rand-start] {lese}
+      [text-end rand-end breit-end] minmax({rand}, 1fr)
+      [voll-end];
+  }}
   .mn-satz--links > .mn-satz__rand,
   .mn-satz--links .mn-satz__gruppe > .mn-satz__rand {{
     grid-column: text;
