@@ -497,6 +497,13 @@
   --web-schrift-normal: 1;
   --web-schrift-gross: 1.125;
   --web-schrift-sehr-gross: 1.25;
+  --web-satz-text: 36em; /** Standard der Lesespalte (rund 76 Zeichen in Geist bei 17px). In em: groessere Schrift macht sie in Pixeln breiter, die Zeichen je Zeile bleiben. */
+  --web-satz-text-stufen-schmal: 32em;
+  --web-satz-text-stufen-normal: 36em;
+  --web-satz-text-stufen-breit: 40em;
+  --web-satz-rand: clamp(16px, 4vw, 40px); /** Mindestabstand der Spuren text und breit zum Fensterrand */
+  --web-satz-spalt: clamp(24px, 3vw, 48px); /** Abstand zwischen Lesespalte und Randspalte (Anker links) */
+  --web-satz-umbruch: 760px; /** Einziger Umbruchpunkt: darunter wird die Navigation ein Menue und die Randspalte steht unter der Lesespalte */
   --web-touch-target: 44px; /** v0.17.1: kleinste Kantenlaenge eines Bedienelements fuer Finger (WCAG 2.5.5, Apple HIG 44pt) — Zeitraum-Leiste, Auf-/Zuklapp-Schalter */
   --web-scroll-max-h: 22rem; /** v0.17.1: Hoehe, ab der ein Tabellen-Bereich in sich scrollt statt die Seite zu dehnen (Messwert-Tabellen) */
 }

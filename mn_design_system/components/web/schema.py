@@ -15,11 +15,17 @@ Farben einmal beim Laden); sonst nicht.
 Seit 0.30.0 setzt es ebenso `data-schrift` auf `<html>` (Schluessel `schrift`: `normal`, `gross` oder
 `sehr-gross`; bei `normal` entfaellt das Attribut) und bedient die Knoepfe `[data-schrift-wahl]`. Die Werte je
 Stufe liefert `render_schrift_css()`.
+
+Seit 0.31.0 nimmt `render_schema_js(breite=True)` den Regler Zeilenbreite dazu (`data-breite`, Schluessel `breite`,
+Knoepfe `[data-breite-wahl]`, Teil `breite.BREITE_JS`); ohne Argument ist die Ausgabe byte-gleich zu 0.30.0.
+Seiten ohne Hell/Dunkel nehmen `ansicht.render_ansicht_js()` (Schrift und Zeilenbreite).
 """
 
 from __future__ import annotations
 
-_JS = """
+from mn_design_system.components.web.breite import BREITE_JS
+
+_KOPF = """
 (function () {
   var KEY = "mn-schema";
   var root = document.documentElement;
@@ -60,7 +66,11 @@ _JS = """
       if (hatDiagramme()) window.location.reload();
     });
   }
-  var SCHRIFT = "schrift";
+"""
+
+#: Schriftregler (0.30.0): `data-schrift` aus `localStorage` (Schluessel `schrift`), Knoepfe `[data-schrift-wahl]`.
+#: Auch Teil des Ansicht-Skripts (`ansicht.render_ansicht_js`). Erwartet `root` aus dem umgebenden Skript.
+SCHRIFT_JS = """  var SCHRIFT = "schrift";
   function schrift() {
     var s = "normal";
     try { s = window.localStorage.getItem(SCHRIFT) || "normal"; } catch (e) {}
@@ -94,7 +104,9 @@ _JS = """
     if (ereignis.key === SCHRIFT) schriftAnwenden();
   });
   document.addEventListener("DOMContentLoaded", schriftAnwenden);
-  document.addEventListener("click", function (ereignis) {
+"""
+
+_SCHEMA_FUSS = """  document.addEventListener("click", function (ereignis) {
     var ziel = ereignis.target;
     var knopf = ziel && ziel.closest ? ziel.closest("[data-schema-wahl]") : null;
     if (!knopf) return;
@@ -110,10 +122,15 @@ _JS = """
 """
 
 
-def render_schema_js() -> str:
+def render_schema_js(*, breite: bool = False) -> str:
     """Skript, das `data-schema` vor dem ersten Zeichnen setzt und die drei Knoepfe bedient.
 
     Einbindung wie `render_sub_nav_js()`: als eigene Datei ablegen und synchron im `<head>` per
     `<script src="…"></script>` einbinden (ohne `defer`, damit es vor dem ersten Zeichnen laeuft).
+
+    `breite=True` (0.31.0) nimmt den Regler Zeilenbreite dazu (`data-breite`, Schluessel `breite`,
+    Knoepfe `[data-breite-wahl]`, siehe `render_breite_css`); ohne das Argument bleibt die Ausgabe
+    byte-gleich zu 0.30.0.
     """
-    return _JS.strip() + "\n"
+    js = _KOPF + SCHRIFT_JS + (BREITE_JS if breite else "") + _SCHEMA_FUSS
+    return js.strip() + "\n"
