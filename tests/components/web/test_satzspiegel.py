@@ -78,3 +78,44 @@ def test_skript_erzeuger_sind_parameterlos():
     """Vertrag der Konsumenten (claudeAI P5): ein Skript unter `/assets/` haengt nie an Daten des Laufs."""
     for erzeuger in (render_schema_js, render_schema_ansicht_js, render_ansicht_js):
         assert not inspect.signature(erzeuger).parameters, erzeuger.__name__
+
+
+def _rand_messung(seite_laden, breite: int, schrift: str, text: str) -> dict:
+    """Seite mit Randspalte (Anker links, Werkbreite 1280px) bei `breite` px Fenster."""
+    from mn_design_system.components.web import render_satzspiegel_css
+
+    css = (
+        render_satzspiegel_css()
+        + f":root {{ --mn-satz-werk: 1280px; --web-satz-text: {text}; }}"
+        + f" body {{ margin: 0; font-size: {schrift}; }}"
+    )
+    koerper = (
+        '<main class="mn-satz mn-satz--links">'
+        "<p>Lesetext " + "Wort " * 200 + "</p>"
+        '<aside class="mn-satz__rand">Randspalte mit Hinweisen, Verweisen und Notizen</aside>'
+        "</main>"
+    )
+    ctx, page = seite_laden(koerper, css, breite=breite)
+    try:
+        return page.evaluate(
+            "() => ({scroll: document.documentElement.scrollWidth,"
+            " fenster: window.innerWidth,"
+            " rand: document.querySelector('.mn-satz__rand').getBoundingClientRect().width})"
+        )
+    finally:
+        ctx.close()
+
+
+def test_randspalte_laeuft_nie_ueber(seite_laden):
+    """Schutzgut falsche Information: ueber `web.satz.umbruch` drueckte das Raster die Randspalte auf 0–118 px,
+    die Seite lief seitlich ueber (iPad hochkant 768 px, Review 0.31.1). Die Randspalte behaelt ihre Mindestbreite,
+    die Lesespalte gibt nach."""
+    for breite in (761, 768, 820, 900, 1024):
+        for schrift, text in (
+            ("17px", "36em"),
+            ("19.125px", "36em"),
+            ("21.25px", "40em"),
+        ):
+            m = _rand_messung(seite_laden, breite, schrift, text)
+            assert m["scroll"] <= m["fenster"], (breite, schrift, text, m)
+            assert m["rand"] >= 160, (breite, schrift, text, m)

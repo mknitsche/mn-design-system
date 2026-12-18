@@ -10,6 +10,16 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.31.2] — 2026-12-18
+
+### Behoben — Randspalte laeuft nicht mehr seitlich ueber
+
+- Mit `.mn-satz--links` drueckte das Raster oberhalb von `web.satz.umbruch` die Randspalte auf 0–118 px, die Seite
+  lief seitlich ueber (iPad hochkant 768 px, groessere Schrift oder Zeilenbreite „Breit“; Review 0.31.1). Die
+  Randspalte hat jetzt die Mindestbreite `--mn-satz-randspalte` (Standard 12rem); reicht das Fenster nicht, wird die
+  Lesespalte schmaler. Unter dem Umbruch belegt das Raster nur noch Lesespalte und Raender. Browser-Test
+  `test_randspalte_laeuft_nie_ueber`. Dazu Ruff C402 in `breite.py`.
+
 ## [0.31.1] — 2026-12-18
 
 ### Behoben — Schema-Skript wieder parameterlos
