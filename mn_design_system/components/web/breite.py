@@ -3,7 +3,7 @@
 Drei Stufen (`web.satz.text-stufen.*`: Schmal 32em, Normal 36em, Breit 40em) setzen die Breite der Lesespalte
 `--web-satz-text`, die der Satzspiegel (`render_satzspiegel_css`) liest. `render_breite_css()` setzt sie unter
 `:root[data-breite="<stufe>"]`; die Stufe mit dem Wert von `web.satz.text` braucht keinen Block (ohne Attribut
-gilt der Standard). Das Attribut setzt das Ansicht-Skript (`render_ansicht_js`, oder `render_schema_js(breite=True)`)
+gilt der Standard). Das Attribut setzt das Ansicht-Skript (`render_ansicht_js`, oder `render_schema_ansicht_js`)
 aus der Wahl im Profilmenue (`localStorage`, Schluessel `breite`). Die Werte bleiben in `em`: groessere Schrift
 macht die Lesespalte in Pixeln breiter, die Zeichen je Zeile bleiben gleich.
 """
@@ -27,7 +27,7 @@ BREITE_STANDARD = "normal"
 
 #: Skriptteil des Reglers: setzt `data-breite` aus `localStorage` (Schluessel `breite`; bei „normal“ oder
 #: ungueltigem Wert entfaellt das Attribut) vor dem ersten Zeichnen und bedient die Knoepfe `[data-breite-wahl]`.
-#: Teil von `render_ansicht_js()` und `render_schema_js(breite=True)`; erwartet `root` aus dem umgebenden Skript.
+#: Teil von `render_ansicht_js()` und `render_schema_ansicht_js()`; erwartet `root` aus dem umgebenden Skript.
 BREITE_JS = """  var BREITE = "breite";
   var BREITEN = @@STUFEN@@;
   function breite() {

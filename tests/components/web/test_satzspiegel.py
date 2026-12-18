@@ -7,6 +7,7 @@ Pins); die neuen Renderer stehen in einer Golden-Datei; die Stufen der Zeilenbre
 
 from __future__ import annotations
 
+import inspect
 import re
 
 from golden.faelle_0_31 import BESTAND, BESTAND_DATEI, NEU_DATEI, _neu, lade
@@ -14,7 +15,10 @@ from golden.faelle_0_31 import BESTAND, BESTAND_DATEI, NEU_DATEI, _neu, lade
 from mn_design_system.components._patterns.contracts import ProfilMenueInput
 from mn_design_system.components.web import (
     BREITE_STUFEN,
+    render_ansicht_js,
     render_profilmenue_html,
+    render_schema_ansicht_js,
+    render_schema_js,
 )
 from mn_design_system.tokens import TOKENS
 
@@ -68,3 +72,9 @@ def test_profilmenue_mit_zeilenbreite():
     )
     assert wahl == [("schmal", "false"), ("normal", "true"), ("breit", "false")]
     assert menue.index("data-schrift-wahl") < menue.index("data-breite-wahl")
+
+
+def test_skript_erzeuger_sind_parameterlos():
+    """Vertrag der Konsumenten (claudeAI P5): ein Skript unter `/assets/` haengt nie an Daten des Laufs."""
+    for erzeuger in (render_schema_js, render_schema_ansicht_js, render_ansicht_js):
+        assert not inspect.signature(erzeuger).parameters, erzeuger.__name__

@@ -51,6 +51,7 @@ def _neu() -> dict[str, Callable[[], str]]:
         render_ansicht_js,
         render_breite_css,
         render_satzspiegel_css,
+        render_schema_ansicht_js,
     )
 
     return {
@@ -62,7 +63,7 @@ def _neu() -> dict[str, Callable[[], str]]:
         "profilmenue_html_breite": lambda: render_profilmenue_html(
             _menue(), breite=True
         ),
-        "schema_js_breite": lambda: render_schema_js(breite=True),
+        "schema_ansicht_js": render_schema_ansicht_js,
     }
 
 
