@@ -10,6 +10,16 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.31.1] — 2026-12-18
+
+### Behoben — Schema-Skript wieder parameterlos
+
+- 0.31.0 gab `render_schema_js()` den Parameter `breite`. claudeAI sichert vertraglich zu, dass die Erzeuger der
+  Skripte unter `/assets/` parameterlos sind (kein Datum im oeffentlich ausgelieferten Skript) — der Test dort
+  schlug an. `render_schema_js()` ist wieder parameterlos (byte-gleich zu 0.30.0); das Schema-Skript samt Regler
+  Zeilenbreite liefert neu `render_schema_ansicht_js()`, ebenfalls parameterlos. Test
+  `test_skript_erzeuger_sind_parameterlos`.
+
 ## [0.31.0] — 2026-12-18
 
 ### Neu — Satzspiegel und Ansicht-Modul (Spec Satzspiegel, KT-1 2026-12-18)
@@ -23,7 +33,8 @@ oder Doku.
   `.mn-satz__voll`, `.mn-satz__rand` setzen die Spur, `.mn-satz__gruppe` reicht das Raster weiter (`subgrid`).
 - Regler Zeilenbreite (`components/web/breite.py`): `BREITE_STUFEN`, `render_breite_css()` setzt `--web-satz-text`
   unter `:root[data-breite]`. Profil-Menue: Gruppe „Zeilenbreite“ mit `render_profilmenue_html(..., breite=True)`;
-  Schema-Skript: `render_schema_js(breite=True)` setzt `data-breite` aus `localStorage` (Schluessel `breite`).
+  Schema-Skript: `render_schema_js(breite=True)` setzt `data-breite` aus `localStorage` (Schluessel `breite`;
+  ersetzt in 0.31.1 durch `render_schema_ansicht_js()`).
 - Ansicht-Modul (`components/web/ansicht.py`) fuer Seiten mit eigenem Menue: `render_ansicht_css()` (Schrift und
   Zeilenbreite), `render_ansicht_html()` (beide Gruppen), `render_ansicht_js()` (Skript ohne Hell/Dunkel).
 - Streng additiv: ohne die neuen Argumente sind Profil-Menue, Schema-Skript und Schriftregler byte-gleich zu 0.30.0

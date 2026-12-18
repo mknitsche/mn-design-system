@@ -16,8 +16,9 @@ Seit 0.30.0 setzt es ebenso `data-schrift` auf `<html>` (Schluessel `schrift`: `
 `sehr-gross`; bei `normal` entfaellt das Attribut) und bedient die Knoepfe `[data-schrift-wahl]`. Die Werte je
 Stufe liefert `render_schrift_css()`.
 
-Seit 0.31.0 nimmt `render_schema_js(breite=True)` den Regler Zeilenbreite dazu (`data-breite`, Schluessel `breite`,
-Knoepfe `[data-breite-wahl]`, Teil `breite.BREITE_JS`); ohne Argument ist die Ausgabe byte-gleich zu 0.30.0.
+Seit 0.31.1 liefert `render_schema_ansicht_js()` dasselbe Skript samt Regler Zeilenbreite (`data-breite`, Schluessel `breite`,
+Knoepfe `[data-breite-wahl]`, Teil `breite.BREITE_JS`). Beide Erzeuger sind parameterlos (Vertrag der
+Konsumenten: ein Skript unter `/assets/` haengt nie an Daten); `render_schema_js()` ist byte-gleich zu 0.30.0.
 Seiten ohne Hell/Dunkel nehmen `ansicht.render_ansicht_js()` (Schrift und Zeilenbreite).
 """
 
@@ -122,15 +123,16 @@ _SCHEMA_FUSS = """  document.addEventListener("click", function (ereignis) {
 """
 
 
-def render_schema_js(*, breite: bool = False) -> str:
+def render_schema_js() -> str:
     """Skript, das `data-schema` vor dem ersten Zeichnen setzt und die drei Knoepfe bedient.
 
     Einbindung wie `render_sub_nav_js()`: als eigene Datei ablegen und synchron im `<head>` per
     `<script src="…"></script>` einbinden (ohne `defer`, damit es vor dem ersten Zeichnen laeuft).
-
-    `breite=True` (0.31.0) nimmt den Regler Zeilenbreite dazu (`data-breite`, Schluessel `breite`,
-    Knoepfe `[data-breite-wahl]`, siehe `render_breite_css`); ohne das Argument bleibt die Ausgabe
-    byte-gleich zu 0.30.0.
     """
-    js = _KOPF + SCHRIFT_JS + (BREITE_JS if breite else "") + _SCHEMA_FUSS
-    return js.strip() + "\n"
+    return (_KOPF + SCHRIFT_JS + _SCHEMA_FUSS).strip() + "\n"
+
+
+def render_schema_ansicht_js() -> str:
+    """Wie `render_schema_js()`, dazu der Regler Zeilenbreite (0.31.1): `data-breite` aus `localStorage`
+    (Schluessel `breite`), Knoepfe `[data-breite-wahl]` (siehe `render_breite_css`). Einbindung gleich."""
+    return (_KOPF + SCHRIFT_JS + BREITE_JS + _SCHEMA_FUSS).strip() + "\n"

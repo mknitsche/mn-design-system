@@ -100,7 +100,10 @@ from mn_design_system.components.web.raumplan import (
     render_raumplan_html,
 )
 from mn_design_system.components.web.satzspiegel import render_satzspiegel_css
-from mn_design_system.components.web.schema import render_schema_js
+from mn_design_system.components.web.schema import (
+    render_schema_ansicht_js,
+    render_schema_js,
+)
 from mn_design_system.components.web.schrift import (
     SCHRIFT_STUFEN,
     render_schrift_css,
@@ -197,6 +200,7 @@ __all__ = [
     "render_raumplan_css",
     "render_raumplan_html",
     "render_satzspiegel_css",
+    "render_schema_ansicht_js",
     "render_schema_js",
     "render_schrift_css",
     "render_sparkline_svg",

@@ -96,7 +96,7 @@ vor Zurueckbauen — `archiv` entfaellt in einer spaeteren Version, sobald die K
 | `raumplan` | Raumplan (0.24.0): Blatt mit allen Raeumen; kompakter Kopf (`masthead` kompakt) mit Raum-Schalter und Rueckfall-Link |
 | `kachel` | Kachel (0.24.0, streng: Aussage, Zahl, ein interner Link, kein freies HTML) mit Raster `mn-kachel-raster` (zwei Spalten ab `bp-tablet`) |
 | `profilmenue` | Profil-Menue (0.24.0): Darstellung Automatisch · Hell · Dunkel, Schriftgröße (0.30.0), auf Wunsch Zeilenbreite (0.31.0, `breite=True`) und Link „Profil ansehen“; Profil-Knopf im Kopf (`MastheadInput.profil`) |
-| `schema` | Schema-Skript (0.24.0): `render_schema_js()` setzt `data-schema` (und `data-schrift`, mit `breite=True` auch `data-breite`) vor dem ersten Zeichnen, Wahl nur im Browser |
+| `schema` | Schema-Skript (0.24.0): `render_schema_js()` setzt `data-schema` (und `data-schrift`; `render_schema_ansicht_js()` dazu `data-breite`, 0.31.1) vor dem ersten Zeichnen, Wahl nur im Browser |
 | `satzspiegel` | Satzspiegel (0.31.0): `render_satzspiegel_css()` — CSS-Grid mit den Spuren `voll`, `breit`, `text`; Lesespalte `--web-satz-text` in em, Werkbreite setzt die Seite (`--mn-satz-werk`); `.mn-satz` Anker Mitte, `.mn-satz--links` Anker links mit Randspalte |
 | `schrift`, `breite`, `ansicht` | Ansicht-Modul (0.30.0/0.31.0): Regler Schriftgröße (`data-schrift`) und Zeilenbreite (`data-breite`, drei Stufen `web.satz.text-stufen.*`); `render_ansicht_css/_html/_js()` fuer Seiten mit eigenem Menue, Wahl im `localStorage` je Adresse |
 | `ecken` | Eckenregel (0.24.0): `render_ecken_css()` — Rollen-Variablen und Regeln ueber den vorhandenen Radius-Tokens |

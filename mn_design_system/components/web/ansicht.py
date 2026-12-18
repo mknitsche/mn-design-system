@@ -12,7 +12,7 @@ Fuer Seiten mit eigenem Menue (ohne das Profilmenue des Design-Systems):
 - `render_ansicht_js()` — eigene Skriptdatei, synchron im `<head>` (wie `render_schema_js`), ohne Hell/Dunkel.
 
 Seiten mit dem Profilmenue des Design-Systems nehmen `render_profilmenue_html(..., breite=True)` und
-`render_schema_js(breite=True)` (dasselbe Skript samt Hell/Dunkel) und dazu `render_ansicht_css()`.
+`render_schema_ansicht_js()` (das Schema-Skript samt Zeilenbreite, parameterlos wie `render_schema_js`) und dazu `render_ansicht_css()`.
 """
 
 from __future__ import annotations
