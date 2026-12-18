@@ -3,7 +3,8 @@
 Konsumiert ProfilMenueInput aus `_patterns.contracts`. Das Menue gehoert zum Profil-Knopf des
 Kopfes (`MastheadInput.profil`): „Darstellung“ mit drei Knoepfen (Automatisch · Hell · Dunkel,
 `data-schema-wahl`, `aria-pressed`), seit 0.30.0 „Schriftgröße“ mit den Stufen des Schriftreglers
-(`data-schrift-wahl`, `SCHRIFT_STUFEN`) und der Link „Profil ansehen“. Bedient wird es vom
+(`data-schrift-wahl`, `SCHRIFT_STUFEN`), seit 0.31.0 auf Wunsch (`breite=True`) „Zeilenbreite“
+(`data-breite-wahl`, `BREITE_STUFEN`) und der Link „Profil ansehen“. Bedient wird es vom
 Schema-Skript (`render_schema_js`); die Wahl liegt nur im Browser.
 
 Ohne Skript bedienbar, mit Rueckfall (wie der Raumplan):
@@ -21,28 +22,72 @@ CSS-Strategie: nur var(--…) mit Rueckfall, keine Literalfarbe, keine rohen Mas
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from html import escape
 
 from mn_design_system.components._patterns.contracts import ProfilMenueInput
+from mn_design_system.components.web.breite import BREITE_STANDARD, BREITE_STUFEN
 from mn_design_system.components.web.schrift import SCHRIFT_STUFEN
 from mn_design_system.tokens import get
 
 _WAHL = (("auto", "Automatisch"), ("hell", "Hell"), ("dunkel", "Dunkel"))
 
 
-def render_profilmenue_html(
-    input: ProfilMenueInput, *, inline_css: bool = False
+def wahl_gruppe(
+    kennung: str,
+    titel: str,
+    attribut: str,
+    stufen: Iterable[tuple[str, str]],
+    standard: str,
 ) -> str:
-    """Profil-Menue als `<div id="profilmenue" class="mn-profilmenue" popover>`."""
+    """Eine Gruppe von Wahlknoepfen des Menues: Titel `<p id="profilmenue-<kennung>">` und Knoepfe
+    `<button data-<attribut>="<wert>" aria-pressed>`; gedrueckt ist anfangs `standard` (das Skript setzt die Wahl)."""
+    knoepfe = "".join(
+        f'<button type="button" class="mn-profilmenue__wahl" {attribut}="{wert}" '
+        f'aria-pressed="{"true" if wert == standard else "false"}">{label}</button>'
+        for wert, label in stufen
+    )
+    return (
+        f'<p id="profilmenue-{kennung}" class="mn-profilmenue__titel">{titel}</p>'
+        '<div class="mn-profilmenue__wahlen" role="group" '
+        f'aria-labelledby="profilmenue-{kennung}">{knoepfe}</div>'
+    )
+
+
+def schrift_gruppe() -> str:
+    """Gruppe „Schriftgröße“ (0.30.0, `SCHRIFT_STUFEN`)."""
+    return wahl_gruppe(
+        "schrift",
+        "Schriftgröße",
+        "data-schrift-wahl",
+        ((w, n) for w, n, _ in SCHRIFT_STUFEN),
+        "normal",
+    )
+
+
+def breite_gruppe() -> str:
+    """Gruppe „Zeilenbreite“ (0.31.0, `BREITE_STUFEN`)."""
+    return wahl_gruppe(
+        "breite",
+        "Zeilenbreite",
+        "data-breite-wahl",
+        ((w, n) for w, n, _ in BREITE_STUFEN),
+        BREITE_STANDARD,
+    )
+
+
+def render_profilmenue_html(
+    input: ProfilMenueInput, *, inline_css: bool = False, breite: bool = False
+) -> str:
+    """Profil-Menue als `<div id="profilmenue" class="mn-profilmenue" popover>`.
+
+    `breite=True` (0.31.0) setzt die Gruppe „Zeilenbreite“ hinter „Schriftgröße“; ohne das Argument bleibt die
+    Ausgabe byte-gleich zu 0.30.0.
+    """
     knoepfe = "".join(
         f'<button type="button" class="mn-profilmenue__wahl" data-schema-wahl="{wert}" '
         f'aria-pressed="{"true" if wert == "auto" else "false"}">{label}</button>'
         for wert, label in _WAHL
-    )
-    schrift = "".join(
-        f'<button type="button" class="mn-profilmenue__wahl" data-schrift-wahl="{wert}" '
-        f'aria-pressed="{"true" if wert == "normal" else "false"}">{label}</button>'
-        for wert, label, _ in SCHRIFT_STUFEN
     )
     html = (
         '<div id="profilmenue" class="mn-profilmenue" popover '
@@ -50,10 +95,9 @@ def render_profilmenue_html(
         f'<p id="profilmenue-titel" class="mn-profilmenue__titel">{escape(input.titel)}</p>'
         f'<div class="mn-profilmenue__wahlen" role="group" '
         f'aria-labelledby="profilmenue-titel">{knoepfe}</div>'
-        '<p id="profilmenue-schrift" class="mn-profilmenue__titel">Schriftgröße</p>'
-        '<div class="mn-profilmenue__wahlen" role="group" '
-        f'aria-labelledby="profilmenue-schrift">{schrift}</div>'
-        f'<a class="mn-profilmenue__link" href="{escape(input.profil_href, quote=True)}">'
+        + schrift_gruppe()
+        + (breite_gruppe() if breite else "")
+        + f'<a class="mn-profilmenue__link" href="{escape(input.profil_href, quote=True)}">'
         "Profil ansehen</a>"
         "</div>"
     )

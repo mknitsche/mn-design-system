@@ -61,6 +61,19 @@
       "gross":      { "value": 1.125 },
       "sehr-gross": { "value": 1.25 }
     },
+    "satz": {
+      "_meta": { "comment": "0.31.0 Satzspiegel (Spec 2026-12-18, KT-1): drei Spuren voll · breit · text im CSS-Grid (render_satzspiegel_css(), components/web/satzspiegel.py). Die Werkbreite setzt jede Seite selbst (--mn-satz-werk); alles andere kommt von hier." },
+      "text": { "value": "36em", "comment": "Standard der Lesespalte (rund 76 Zeichen in Geist bei 17px). In em: groessere Schrift macht sie in Pixeln breiter, die Zeichen je Zeile bleiben." },
+      "text-stufen": {
+        "_meta": { "comment": "Stufen des Reglers Zeilenbreite im Profilmenue (render_breite_css() setzt --web-satz-text unter :root[data-breite])" },
+        "schmal": { "value": "32em" },
+        "normal": { "value": "{web.satz.text.value}" },
+        "breit":  { "value": "40em" }
+      },
+      "rand":    { "value": "clamp(16px, 4vw, 40px)", "comment": "Mindestabstand der Spuren text und breit zum Fensterrand" },
+      "spalt":   { "value": "clamp(24px, 3vw, 48px)", "comment": "Abstand zwischen Lesespalte und Randspalte (Anker links)" },
+      "umbruch": { "value": "760px", "comment": "Einziger Umbruchpunkt: darunter wird die Navigation ein Menue und die Randspalte steht unter der Lesespalte" }
+    },
     "touch-target": { "value": "44px", "comment": "v0.17.1: kleinste Kantenlaenge eines Bedienelements fuer Finger (WCAG 2.5.5, Apple HIG 44pt) — Zeitraum-Leiste, Auf-/Zuklapp-Schalter" },
     "scroll-max-h": { "value": "22rem", "comment": "v0.17.1: Hoehe, ab der ein Tabellen-Bereich in sich scrollt statt die Seite zu dehnen (Messwert-Tabellen)" }
   }

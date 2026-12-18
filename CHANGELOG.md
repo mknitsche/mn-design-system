@@ -10,6 +10,26 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.31.0] — 2026-12-18
+
+### Neu — Satzspiegel und Ansicht-Modul (Spec Satzspiegel, KT-1 2026-12-18)
+
+- Tokens `web.satz.*`: `text` 36em (Standard der Lesespalte), `text-stufen.schmal|normal|breit` 32em · 36em · 40em
+  (`normal` verweist auf `text`), `rand` clamp(16px, 4vw, 40px), `spalt` clamp(24px, 3vw, 48px), `umbruch` 760px.
+- `components/web/satzspiegel.py`: `render_satzspiegel_css()` — CSS-Grid mit den benannten Linien `voll`, `breit`,
+  `text`. `.mn-satz` stellt die Lesespalte in die Mitte der Werkbreite, `.mn-satz--links` an ihren linken Rand mit
+  Randspalte (`rand`, unter `umbruch` unter der Lesespalte). Die Werkbreite setzt die Seite als `--mn-satz-werk`;
+  die Spuren werden ueber `min()`/`minmax()` von selbst kleiner. Kinder stehen in `text`, `.mn-satz__breit`,
+  `.mn-satz__voll`, `.mn-satz__rand` setzen die Spur, `.mn-satz__gruppe` reicht das Raster weiter (`subgrid`).
+- Regler Zeilenbreite (`components/web/breite.py`): `BREITE_STUFEN`, `render_breite_css()` setzt `--web-satz-text`
+  unter `:root[data-breite]`. Profil-Menue: Gruppe „Zeilenbreite“ mit `render_profilmenue_html(..., breite=True)`;
+  Schema-Skript: `render_schema_js(breite=True)` setzt `data-breite` aus `localStorage` (Schluessel `breite`).
+- Ansicht-Modul (`components/web/ansicht.py`) fuer Seiten mit eigenem Menue: `render_ansicht_css()` (Schrift und
+  Zeilenbreite), `render_ansicht_html()` (beide Gruppen), `render_ansicht_js()` (Skript ohne Hell/Dunkel).
+- Streng additiv: ohne die neuen Argumente sind Profil-Menue, Schema-Skript und Schriftregler byte-gleich zu 0.30.0
+  (Golden `tests/golden/0_30_0_ansicht.json`, gegen v0.30.0 erzeugt); die neuen Renderer stehen in
+  `tests/golden/0_31_0_satzspiegel.json` (`tests/components/web/test_satzspiegel.py`).
+
 ## [0.30.0] — 2026-12-16
 
 ### Geaendert — Lesebreite, Schrift Normal 17 Pixel und Schriftregler (KT-1 2026-12-16)
