@@ -10,6 +10,20 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-19
+
+### Neu — Profil-Menue mit eigenen Eintraegen, Profil-Knopf oeffentlich
+
+- `ProfilMenueEintrag(label, href, methode="get"|"post")` und `ProfilMenueInput.eintraege`: eigene Eintraege am Ende
+  des Menues, untereinander in der Link-Gestaltung (`div.mn-profilmenue__eintraege`); `post` wird ein Formular mit
+  Absende-Knopf (`form.mn-profilmenue__formular`), etwa „Abmelden“. `profil_href` ist optional, eines von beiden ist
+  Pflicht. Anlass KT-1 2026-12-19: Potentialentfaltung traegt denselben Profil-Knopf wie mkn-desk.com, mit
+  „Profil“, „Passwort ändern“ und „Abmelden“ statt „Profil ansehen“.
+- `render_profilmenue_css(eintraege=True)` haengt die Regeln der Eintraege an.
+- `render_profil_knopf_html()` (bisher privat im Masthead) fuer Seiten mit eigenem Kopf.
+- Alle bisherigen Aufrufe byte-gleich (Golden 0.23/0.30/0.31 unveraendert gruen). Tests
+  `tests/components/web/test_profilmenue_eintraege.py` (Markup, Vertrag, Wirkung im Browser).
+
 ## [0.35.1] — 2026-12-19
 
 ### Behoben — Randspalten-Satz bleibt in der Werkbreite

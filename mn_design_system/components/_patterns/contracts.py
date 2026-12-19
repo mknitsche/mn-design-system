@@ -720,21 +720,51 @@ class MastheadChip(BaseModel):
     label: str = Field(min_length=1)
 
 
-class ProfilMenueInput(BaseModel):
-    """Profil-Menue (0.24.0): „Darstellung“ (Automatisch · Hell · Dunkel) und der Link „Profil ansehen“.
+class ProfilMenueEintrag(BaseModel):
+    """Eigener Eintrag am Ende des Profil-Menues (0.36.0), in der Link-Gestaltung des Menues.
 
-    profil_href: nur ein interner absoluter Pfad (kein Schema, kein `//`, kein Backslash).
+    href: nur ein interner absoluter Pfad. methode `post` macht den Eintrag zu einem Formular mit Absende-Knopf
+    (`action=href`) — fuer Wege, die etwas aendern (Abmelden), nie ein GET-Link.
     """
 
     model_config = {"extra": "forbid", "frozen": True}
 
-    profil_href: str
-    titel: str = Field(default="Darstellung", min_length=1)
+    label: str = Field(min_length=1)
+    href: str
+    methode: Literal["get", "post"] = "get"
 
-    @field_validator("profil_href")
+    @field_validator("href")
     @classmethod
     def _href_intern(cls, v: str) -> str:
         return _interner_pfad(v)
+
+
+class ProfilMenueInput(BaseModel):
+    """Profil-Menue (0.24.0): „Darstellung“ (Automatisch · Hell · Dunkel) und der Link „Profil ansehen“.
+
+    profil_href: nur ein interner absoluter Pfad (kein Schema, kein `//`, kein Backslash). Seit 0.36.0 optional:
+    `eintraege` setzt eigene Eintraege ans Ende (nach „Profil ansehen“, falls gesetzt); mindestens eines von
+    beiden ist Pflicht, ein Menue ohne Ausgang gibt es nicht.
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    profil_href: str | None = None
+    titel: str = Field(default="Darstellung", min_length=1)
+    eintraege: tuple[ProfilMenueEintrag, ...] = ()
+
+    @field_validator("profil_href")
+    @classmethod
+    def _href_intern(cls, v: str | None) -> str | None:
+        return None if v is None else _interner_pfad(v)
+
+    @model_validator(mode="after")
+    def _ein_ausgang(self) -> ProfilMenueInput:
+        if self.profil_href is None and not self.eintraege:
+            raise ValueError(
+                "Profil-Menue braucht profil_href oder mindestens einen Eintrag"
+            )
+        return self
 
 
 class MastheadInput(BaseModel):

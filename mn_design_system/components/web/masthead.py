@@ -121,7 +121,7 @@ def render_masthead_html(input: MastheadInput, *, inline_css: bool = False) -> s
             f"{escape(input.user_chip_label)}</span>"
         )
     if input.profil is not None:
-        parts.append(_profil_knopf_html())
+        parts.append(render_profil_knopf_html())
     parts.append("</div>")  # __context
     parts.append("</div>")  # __tiers-inner
     parts.append("</nav>")  # __tiers
@@ -138,9 +138,12 @@ _PROFIL_SYMBOL = (
 )
 
 
-def _profil_knopf_html() -> str:
+def render_profil_knopf_html() -> str:
     """Der Profil-Knopf steht doppelt wie der Raum-Schalter: Knopf fuer das Menue
-    (`popovertarget`) und Rueckfall-Link auf `#profilmenue`; das CSS zeigt genau einen."""
+    (`popovertarget`) und Rueckfall-Link auf `#profilmenue`; das CSS zeigt genau einen.
+
+    Seit 0.36.0 oeffentlich: Seiten mit eigenem Kopf (Potentialentfaltung) setzen denselben Knopf neben
+    `render_profilmenue_html`; die Regeln stehen in `render_profilmenue_css()`."""
     return (
         '<button class="mn-masthead__profil" type="button" popovertarget="profilmenue" '
         f'aria-label="Profil und Darstellung">{_PROFIL_SYMBOL}</button>'
