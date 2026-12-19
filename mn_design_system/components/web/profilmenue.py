@@ -4,7 +4,9 @@ Konsumiert ProfilMenueInput aus `_patterns.contracts`. Das Menue gehoert zum Pro
 Kopfes (`MastheadInput.profil`): „Darstellung“ mit drei Knoepfen (Automatisch · Hell · Dunkel,
 `data-schema-wahl`, `aria-pressed`), seit 0.30.0 „Schriftgröße“ mit den Stufen des Schriftreglers
 (`data-schrift-wahl`, `SCHRIFT_STUFEN`), seit 0.31.0 auf Wunsch (`breite=True`) „Zeilenbreite“
-(`data-breite-wahl`, `BREITE_STUFEN`) und der Link „Profil ansehen“. Bedient wird es vom
+(`data-breite-wahl`, `BREITE_STUFEN`) und der Link „Profil ansehen“. Seit 0.36.0 traegt es auf Wunsch eigene
+Eintraege (`ProfilMenueInput.eintraege`: Links oder ein POST-Formular wie „Abmelden“) untereinander am Ende; Seiten
+mit eigenem Kopf setzen den Knopf mit `masthead.render_profil_knopf_html()`. Bedient wird es vom
 Schema-Skript (`render_schema_js`); die Wahl liegt nur im Browser.
 
 Ohne Skript bedienbar, mit Rueckfall (wie der Raumplan):
@@ -25,7 +27,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 from html import escape
 
-from mn_design_system.components._patterns.contracts import ProfilMenueInput
+from mn_design_system.components._patterns.contracts import (
+    ProfilMenueEintrag,
+    ProfilMenueInput,
+)
 from mn_design_system.components.web.breite import BREITE_STANDARD, BREITE_STUFEN
 from mn_design_system.components.web.schrift import SCHRIFT_STUFEN
 from mn_design_system.tokens import get
@@ -76,13 +81,45 @@ def breite_gruppe() -> str:
     )
 
 
+def _eintrag_html(eintrag: ProfilMenueEintrag) -> str:
+    """Ein eigener Eintrag (0.36.0): Link, bei `methode="post"` ein Formular mit Absende-Knopf in der Link-Klasse."""
+    href = escape(eintrag.href, quote=True)
+    label = escape(eintrag.label)
+    if eintrag.methode == "post":
+        return (
+            f'<form class="mn-profilmenue__formular" method="post" action="{href}">'
+            f'<button type="submit" class="mn-profilmenue__link">{label}</button></form>'
+        )
+    return f'<a class="mn-profilmenue__link" href="{href}">{label}</a>'
+
+
+def _ausgaenge_html(input: ProfilMenueInput) -> str:
+    """„Profil ansehen“ und die eigenen Eintraege. Ohne Eintraege steht der Link allein wie bis 0.35 (byte-gleich);
+    mit Eintraegen stehen alle in `.mn-profilmenue__eintraege` untereinander."""
+    profil = (
+        ""
+        if input.profil_href is None
+        else f'<a class="mn-profilmenue__link" href="{escape(input.profil_href, quote=True)}">'
+        "Profil ansehen</a>"
+    )
+    if not input.eintraege:
+        return profil
+    return (
+        '<div class="mn-profilmenue__eintraege">'
+        + profil
+        + "".join(_eintrag_html(e) for e in input.eintraege)
+        + "</div>"
+    )
+
+
 def render_profilmenue_html(
     input: ProfilMenueInput, *, inline_css: bool = False, breite: bool = False
 ) -> str:
     """Profil-Menue als `<div id="profilmenue" class="mn-profilmenue" popover>`.
 
     `breite=True` (0.31.0) setzt die Gruppe „Zeilenbreite“ hinter „Schriftgröße“; ohne das Argument bleibt die
-    Ausgabe byte-gleich zu 0.30.0.
+    Ausgabe byte-gleich zu 0.30.0. `input.eintraege` (0.36.0) setzt eigene Eintraege ans Ende; ohne sie bleibt die
+    Ausgabe byte-gleich zu 0.35. Zu Eintraegen gehoert `render_profilmenue_css(eintraege=True)`.
     """
     knoepfe = "".join(
         f'<button type="button" class="mn-profilmenue__wahl" data-schema-wahl="{wert}" '
@@ -97,17 +134,43 @@ def render_profilmenue_html(
         f'aria-labelledby="profilmenue-titel">{knoepfe}</div>'
         + schrift_gruppe()
         + (breite_gruppe() if breite else "")
-        + f'<a class="mn-profilmenue__link" href="{escape(input.profil_href, quote=True)}">'
-        "Profil ansehen</a>"
-        "</div>"
+        + _ausgaenge_html(input)
+        + "</div>"
     )
     if inline_css:
         return f"<style>{render_profilmenue_css()}</style>{html}"
     return html
 
 
-def render_profilmenue_css() -> str:
-    """Komponenten-CSS — Menue, Profil-Knopf im Kopf, Chips am Handy verborgen."""
+#: Regeln der eigenen Eintraege (0.36.0): untereinander und linksbuendig, jeder in der Link-Gestaltung (Abstand
+#: oben und Hoehe aus `.mn-profilmenue__link`); der Absende-Knopf eines Formulars ohne Rahmen, Flaeche und Innenrand.
+_EINTRAEGE_CSS = """
+.mn-profilmenue__eintraege {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.mn-profilmenue__formular {
+  margin: 0;
+}
+.mn-profilmenue__formular .mn-profilmenue__link {
+  padding: 0;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+"""
+
+
+def render_profilmenue_css(*, eintraege: bool = False) -> str:
+    """Komponenten-CSS — Menue, Profil-Knopf im Kopf, Chips am Handy verborgen.
+
+    `eintraege=True` (0.36.0) haengt die Regeln der eigenen Eintraege an; ohne das Argument byte-gleich zu 0.35."""
+    return _basis_css() + (_EINTRAEGE_CSS.rstrip() if eintraege else "")
+
+
+def _basis_css() -> str:
     bp_mobile = get("web.layout.bp-mobile")
     return f"""
 .mn-masthead__profil,

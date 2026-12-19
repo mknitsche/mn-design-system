@@ -82,6 +82,7 @@ from mn_design_system.components.web.kpi_card import (
 from mn_design_system.components.web.masthead import (
     render_masthead_css,
     render_masthead_html,
+    render_profil_knopf_html,
 )
 from mn_design_system.components.web.page_header import (
     render_page_header_css,
@@ -195,6 +196,7 @@ __all__ = [
     "render_page_header_html",
     "render_pfad_zeile_css",
     "render_pfad_zeile_html",
+    "render_profil_knopf_html",
     "render_profilmenue_css",
     "render_profilmenue_html",
     "render_raumplan_css",
