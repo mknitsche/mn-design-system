@@ -51,7 +51,9 @@ def test_web_color_tokens():
 def test_web_layout_tokens():
     """Inhalts-Breite, Seiten-Einzug, Breakpoints (Design §8 / §9)."""
     assert get("web.layout.content-width") == "1024px"
-    assert get("web.layout.page-inset") == "44px"
+    # 0.32.0: der Einzug waechst ueber dem Tablet mit dem Fenster (iPad quer 78 px, Rechner bis 96 px), damit eine
+    # breite Werkbreite (mkn-desk.com 1280 px) am iPad nicht bis an den Rand laeuft.
+    assert get("web.layout.page-inset") == "clamp(44px, 10vw - 40px, 96px)"
     assert get("web.layout.bp-mobile") == "640px"
     assert get("web.layout.bp-tablet") == "1024px"
 

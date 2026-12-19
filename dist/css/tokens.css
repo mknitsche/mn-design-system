@@ -491,7 +491,7 @@
   --web-color-focus-ring: #4F46E5; /** Tastatur-Fokus-Ring — Akzent-Indigo */
   --web-layout-measure: 32em; /** 0.30.0 Lesebreite des Fliesstexts (KT-1 2026-12-16): rund 78 Zeichen in Geist, wie 65ch. In em, damit sie mit der Schriftstufe mitwaechst; ch rechnet in Geist unzuverlaessig. */
   --web-layout-content-width: 1024px; /** Maximale Inhalts-Spalte; alle Bahnen fluchten daran (Design §8) */
-  --web-layout-page-inset: 44px; /** Seiten-Einzug Desktop; responsiv 32px Tablet / 16px Mobil via render_foundation_css() */
+  --web-layout-page-inset: clamp(44px, 10vw - 40px, 96px); /** Seiten-Einzug Desktop, waechst mit dem Fenster (iPad quer 78px, Rechner bis 96px; 0.32.0); responsiv 32px Tablet / 16px Mobil via render_foundation_css() */
   --web-layout-bp-mobile: 640px; /** Breakpoint: < 640 = mobil */
   --web-layout-bp-tablet: 1024px; /** Breakpoint: 640-1024 = Tablet; >= 1024 = Desktop */
   --web-schrift-normal: 1;

@@ -51,7 +51,7 @@
     "layout": {
       "measure":       { "value": "32em",   "comment": "0.30.0 Lesebreite des Fliesstexts (KT-1 2026-12-16): rund 78 Zeichen in Geist, wie 65ch. In em, damit sie mit der Schriftstufe mitwaechst; ch rechnet in Geist unzuverlaessig." },
       "content-width": { "value": "1024px", "comment": "Maximale Inhalts-Spalte; alle Bahnen fluchten daran (Design §8)" },
-      "page-inset":    { "value": "44px",   "comment": "Seiten-Einzug Desktop; responsiv 32px Tablet / 16px Mobil via render_foundation_css()" },
+      "page-inset":    { "value": "clamp(44px, 10vw - 40px, 96px)", "comment": "Seiten-Einzug Desktop, waechst mit dem Fenster (iPad quer 78px, Rechner bis 96px; 0.32.0); responsiv 32px Tablet / 16px Mobil via render_foundation_css()" },
       "bp-mobile":     { "value": "640px",  "comment": "Breakpoint: < 640 = mobil" },
       "bp-tablet":     { "value": "1024px", "comment": "Breakpoint: 640-1024 = Tablet; >= 1024 = Desktop" }
     },
