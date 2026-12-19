@@ -38,13 +38,22 @@ def test_neue_renderer_wie_golden():
         assert fall() == golden[name], f"{name} weicht von der Golden-Datei ab"
 
 
+#: 0.35.0 (KT-1 2026-12-19): bis Fensterbreite 1366 px (iPad quer) wie bisher 32/36/40em, darueber waechst die
+#: Lesespalte mit dem Fenster bis zur Obergrenze.
+_STUFEN_0_35 = [
+    ("schmal", "clamp(32em, calc(32em + (100vw - 1366px) * 1), 40em)"),
+    ("normal", "clamp(36em, calc(36em + (100vw - 1366px) * 1.2), 46em)"),
+    ("breit", "clamp(40em, calc(40em + (100vw - 1366px) * 1.4), 54em)"),
+]
+
+
 def test_satz_tokens_aus_spec():
-    assert TOKENS["web.satz.text"] == "36em"
+    assert TOKENS["web.satz.text"] == _STUFEN_0_35[1][1]
     assert [
         (k.removeprefix("web.satz.text-stufen."), v)
         for k, v in TOKENS.items()
         if k.startswith("web.satz.text-stufen.")
-    ] == [("schmal", "32em"), ("normal", "36em"), ("breit", "40em")]
+    ] == _STUFEN_0_35
     assert TOKENS["web.satz.text-stufen.normal"] == TOKENS["web.satz.text"]
     assert TOKENS["web.satz.rand"] == "clamp(16px, 4vw, 40px)"
     assert TOKENS["web.satz.spalt"] == "clamp(24px, 3vw, 48px)"
@@ -110,12 +119,65 @@ def test_randspalte_laeuft_nie_ueber(seite_laden):
     """Schutzgut falsche Information: ueber `web.satz.umbruch` drueckte das Raster die Randspalte auf 0–118 px,
     die Seite lief seitlich ueber (iPad hochkant 768 px, Review 0.31.1). Die Randspalte behaelt ihre Mindestbreite,
     die Lesespalte gibt nach."""
-    for breite in (761, 768, 820, 900, 1024):
+    for breite in (761, 768, 820, 900, 1024, 1470, 1920):
         for schrift, text in (
-            ("17px", "36em"),
-            ("19.125px", "36em"),
-            ("21.25px", "40em"),
+            ("17px", TOKENS["web.satz.text"]),
+            ("19.125px", TOKENS["web.satz.text"]),
+            ("21.25px", TOKENS["web.satz.text-stufen.breit"]),
         ):
             m = _rand_messung(seite_laden, breite, schrift, text)
             assert m["scroll"] <= m["fenster"], (breite, schrift, text, m)
             assert m["rand"] >= 160, (breite, schrift, text, m)
+
+
+def _lesespalte(seite_laden, breite: int, stufe: str, schrift: str = "17px") -> float:
+    """Breite der Lesespalte (Anker Mitte, ohne Werkbreite) in px bei `breite` px Fenster und Stufe `stufe`."""
+    from mn_design_system.components.web import (
+        render_breite_css,
+        render_satzspiegel_css,
+    )
+
+    css = (
+        render_satzspiegel_css()
+        + render_breite_css()
+        + f" body {{ margin: 0; font-size: {schrift}; }}"
+    )
+    koerper = (
+        '<main class="mn-satz"><p id="lese">Lesetext ' + "Wort " * 200 + "</p></main>"
+    )
+    ctx, page = seite_laden(koerper, css, breite=breite)
+    try:
+        if stufe != "normal":
+            page.evaluate(
+                f"document.documentElement.setAttribute('data-breite', '{stufe}')"
+            )
+        return page.evaluate(
+            "document.getElementById('lese').getBoundingClientRect().width"
+        )
+    finally:
+        ctx.close()
+
+
+def test_lesespalte_waechst_erst_ueber_dem_ipad(seite_laden):
+    """Schutzgut falsche Information (KT-1 2026-12-19: „auf dem iPad gut, auf dem Mac viel zu schmal“): bis 1366 px
+    Fenster (iPad quer 1180) bleibt die Lesespalte bei 32/36/40em, darueber waechst sie mit dem Fenster
+    (MacBook 1470 px) bis zur Obergrenze 40/46/54em. Gemessen im Browser mit dist/css/tokens.css."""
+    soll = {
+        # Fenster: (Schmal, Normal, Breit) in px bei 17px Grundschrift
+        1024: (544, 612, 680),
+        1180: (544, 612, 680),
+        1366: (544, 612, 680),
+        1470: (648, 736.8, 825.6),
+        2560: (680, 782, 918),
+    }
+    for breite, (schmal, normal, breit) in soll.items():
+        ist = tuple(
+            _lesespalte(seite_laden, breite, s) for s in ("schmal", "normal", "breit")
+        )
+        for w, i in zip((schmal, normal, breit), ist, strict=True):
+            assert abs(i - w) < 0.6, (breite, (schmal, normal, breit), ist)
+
+
+def test_lesespalte_groessere_schrift_ipad_unveraendert(seite_laden):
+    """Die Stufen bleiben in em: bei groesserer Schrift (Schriftregler gross) waechst die Spalte in px wie bisher."""
+    assert abs(_lesespalte(seite_laden, 1180, "normal", "19.125px") - 36 * 19.125) < 0.6
