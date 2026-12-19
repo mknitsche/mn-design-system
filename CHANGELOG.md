@@ -10,6 +10,16 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.32.0] — 2026-12-19
+
+### Geaendert — Seiten-Einzug waechst mit dem Fenster
+
+- `web.layout.page-inset` ist ueber dem Tablet-Umbruch nicht mehr fest 44 px, sondern `clamp(44px, 10vw - 40px, 96px)`:
+  iPad quer (1180 px) 78 px, Rechner bis 96 px. Anlass (KT-1 2026-12-19, Wirkung am iPad): die Werkbreite von
+  mkn-desk.com (1280 px) ist breiter als das iPad quer, Kopf und Karten liefen bis 44 px an den Rand. Am Rechner
+  (1440–1512 px) bleibt die Seite praktisch gleich. Tablet (32 px) und Mobil (16 px) unveraendert
+  (`render_foundation_css()`).
+
 ## [0.31.2] — 2026-12-18
 
 ### Behoben — Randspalte laeuft nicht mehr seitlich ueber
