@@ -245,6 +245,8 @@
   --foto-seite-pad: clamp(44px, 10vw - 40px, 96px); /** 0.33.0 wie mkn-desk.com: waechst ueber dem Tablet-Umbruch (iPad quer 78px, Rechner bis 96px) */
   --foto-seite-pad-tablet: 32px; /** bis web.layout.bp-tablet, wie render_foundation_css() */
   --foto-seite-pad-mobil: 16px; /** bis web.layout.bp-mobile, wie render_foundation_css() */
+  --foto-seite-kopf: clamp(80px, var(--pad) * 2 / 3 + 40px, 104px); /** 0.34.0 Hoehe der Kopfleiste, waechst mit dem Seitenrand: ueber und unter dem Logo je ein Drittel von --pad (MacBook 104px, iPad quer 92px, Tablet 80px) */
+  --foto-seite-kopf-mobil: 72px; /** bis web.layout.bp-mobile: je 20px ueber und unter dem 32px-Logo */
   --foto-alben-bg: #fdfdfd;
   --foto-alben-surface: #f3f4f8;
   --foto-alben-elev: #ffffff;
@@ -275,6 +277,8 @@
   --foto-alben-pad: clamp(44px, 10vw - 40px, 96px);
   --foto-alben-pad-tablet: 32px;
   --foto-alben-pad-mobil: 16px;
+  --foto-alben-kopf: clamp(80px, var(--pad) * 2 / 3 + 40px, 104px);
+  --foto-alben-kopf-mobil: 72px;
   --foto-alben-rand: max(var(--pad), calc((100vw - 1280px) / 2)); /** dieselbe Spalte wie auf der Fotoseite */
   --radius-none: 0; /** Cards, Buttons, Tabellen — Default Tufte */
   --radius-subtle: 2px; /** minimaler Anschliff falls noetig */

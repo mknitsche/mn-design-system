@@ -46,7 +46,9 @@
       "w":             { "value": "1280px" },
       "pad":           { "value": "{web.layout.page-inset.value}", "comment": "0.33.0 wie mkn-desk.com: waechst ueber dem Tablet-Umbruch (iPad quer 78px, Rechner bis 96px)" },
       "pad-tablet":    { "value": "32px", "comment": "bis web.layout.bp-tablet, wie render_foundation_css()" },
-      "pad-mobil":     { "value": "16px", "comment": "bis web.layout.bp-mobile, wie render_foundation_css()" }
+      "pad-mobil":     { "value": "16px", "comment": "bis web.layout.bp-mobile, wie render_foundation_css()" },
+      "kopf":          { "value": "clamp(80px, var(--pad) * 2 / 3 + 40px, 104px)", "comment": "0.34.0 Hoehe der Kopfleiste, waechst mit dem Seitenrand: ueber und unter dem Logo je ein Drittel von --pad (MacBook 104px, iPad quer 92px, Tablet 80px)" },
+      "kopf-mobil":    { "value": "72px", "comment": "bis web.layout.bp-mobile: je 20px ueber und unter dem 32px-Logo" }
     },
     "alben": {
       "bg":         { "value": "{foto.seite.bg.value}" },
@@ -79,6 +81,8 @@
       "pad":        { "value": "{foto.seite.pad.value}" },
       "pad-tablet": { "value": "{foto.seite.pad-tablet.value}" },
       "pad-mobil":  { "value": "{foto.seite.pad-mobil.value}" },
+      "kopf":       { "value": "{foto.seite.kopf.value}" },
+      "kopf-mobil": { "value": "{foto.seite.kopf-mobil.value}" },
       "rand":       { "value": "max(var(--pad), calc((100vw - 1280px) / 2))", "comment": "dieselbe Spalte wie auf der Fotoseite" }
     }
   }
