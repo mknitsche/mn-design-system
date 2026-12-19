@@ -10,6 +10,15 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.34.0] — 2026-12-19
+
+### Geaendert — Kopfleiste von Fotoseite und Alben waechst mit dem Seitenrand
+
+- Neu `foto.seite.kopf` = `clamp(80px, var(--pad) * 2 / 3 + 40px, 104px)` (Hoehe der Kopfleiste: ueber und unter dem
+  Logo je ein Drittel des Seitenrands) und `foto.seite.kopf-mobil` (72px, bis 640 px); die Alben folgen. MacBook
+  104 px statt 72, iPad quer 92 statt 72, hochkant 80 statt 64, Telefon 72 statt 64 — das Logo steht 32/27/24/20 px
+  unter der Oberkante statt 16. Anlass KT-1 2026-12-19 (oberer Rand neben dem gewachsenen Seitenrand zu schmal).
+
 ## [0.33.0] — 2026-12-19
 
 ### Geaendert — Fotoseite und Alben mit wachsendem Seitenrand
