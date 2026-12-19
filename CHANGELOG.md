@@ -10,6 +10,14 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.34.1] — 2026-12-19
+
+### Geaendert — Kopfleiste auf dem iPad quer etwas hoeher
+
+- `foto.seite.kopf` = `clamp(80px, var(--pad) * 2 / 3 + 44px, 104px)` statt `+ 40px`: iPad quer 96 px statt 92, das
+  Logo steht 28 statt 26 px unter der Oberkante (KT-1 2026-12-19: „28 Punkte besser als 26“). MacBook (104 px,
+  Obergrenze), Tablet hochkant (80 px, Untergrenze) und Telefon (72 px) unveraendert; am Tablet-Umbruch 80 auf 86 px.
+
 ## [0.34.0] — 2026-12-19
 
 ### Geaendert — Kopfleiste von Fotoseite und Alben waechst mit dem Seitenrand
