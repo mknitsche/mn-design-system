@@ -126,7 +126,8 @@ def test_css_der_eintraege_nur_auf_wunsch():
 
 
 def test_eintraege_untereinander_und_abmelden_wie_ein_link(seite_laden):
-    """Wirkung im Browser: die Eintraege stehen untereinander, linksbuendig, je 44 px hoch; der Abmelde-Knopf hat
+    """Wirkung im Browser: die Eintraege stehen untereinander, linksbuendig, je 44 px hoch und ohne Luecke (eine Liste
+    von Tippflaechen); der erste steht so weit unter den Wahlen wie „Profil ansehen“ allein. Der Abmelde-Knopf hat
     Schrift, Farbe und Hoehe der Links, keinen Rahmen und keine Flaeche."""
     css = (
         render_foundation_css()
@@ -140,13 +141,34 @@ def test_eintraege_untereinander_und_abmelden_wie_ein_link(seite_laden):
         m = page.evaluate(
             """() => [...document.querySelectorAll('.mn-profilmenue__eintraege .mn-profilmenue__link')].map(e => {
               const b = e.getBoundingClientRect(), c = getComputedStyle(e);
-              return {l: Math.round(b.left), t: Math.round(b.top), h: Math.round(b.height), farbe: c.color,
+              return {l: Math.round(b.left), t: Math.round(b.top), u: Math.round(b.bottom), h: Math.round(b.height),
+                      farbe: c.color,
                       fs: c.fontSize, ff: c.fontFamily, rand: c.borderTopWidth, flaeche: c.backgroundColor,
                       deko: c.textDecorationLine}; })"""
+        )
+        wahlen_unten = page.evaluate(
+            "() => [...document.querySelectorAll('.mn-profilmenue__wahlen')].at(-1).getBoundingClientRect().bottom"
+        )
+    finally:
+        ctx.close()
+    ctx, page = seite_laden(
+        render_profil_knopf_html() + _menue(profil_href="/p/"),
+        css,
+        breite=1180,
+        hoehe=820,
+    )
+    try:
+        page.click(".mn-masthead__profil")
+        allein = page.evaluate(
+            """() => document.querySelector('.mn-profilmenue__link').getBoundingClientRect().top
+              - [...document.querySelectorAll('.mn-profilmenue__wahlen')].at(-1).getBoundingClientRect().bottom"""
         )
     finally:
         ctx.close()
     assert len(m) == 3
+    assert m[1]["t"] == m[0]["u"], m  # ohne Luecke
+    assert m[2]["t"] == m[1]["u"], m
+    assert round(m[0]["t"] - wahlen_unten) == round(allein), (m, wahlen_unten, allein)
     assert len({e["l"] for e in m}) == 1, m  # eine linke Kante
     assert m[0]["t"] < m[1]["t"] < m[2]["t"], m  # untereinander
     assert all(e["h"] >= 44 for e in m), m

@@ -15,7 +15,8 @@ oder Doku.
 ### Neu — Profil-Menue mit eigenen Eintraegen, Profil-Knopf oeffentlich
 
 - `ProfilMenueEintrag(label, href, methode="get"|"post")` und `ProfilMenueInput.eintraege`: eigene Eintraege am Ende
-  des Menues, untereinander in der Link-Gestaltung (`div.mn-profilmenue__eintraege`); `post` wird ein Formular mit
+  des Menues, untereinander ohne Luecke in der Link-Gestaltung (`div.mn-profilmenue__eintraege`, im Abstand des
+  einzelnen Links zu den Wahlen); `post` wird ein Formular mit
   Absende-Knopf (`form.mn-profilmenue__formular`), etwa „Abmelden“. `profil_href` ist optional, eines von beiden ist
   Pflicht. Anlass KT-1 2026-12-19: Potentialentfaltung traegt denselben Profil-Knopf wie mkn-desk.com, mit
   „Profil“, „Passwort ändern“ und „Abmelden“ statt „Profil ansehen“.
