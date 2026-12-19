@@ -242,7 +242,9 @@
   --foto-seite-t-intro: clamp(26px, 3vw, 36px);
   --foto-seite-t-karussell: clamp(16px, 1.6vw, 19px);
   --foto-seite-w: 1280px;
-  --foto-seite-pad: clamp(16px, 3.5vw, 32px);
+  --foto-seite-pad: clamp(44px, 10vw - 40px, 96px); /** 0.33.0 wie mkn-desk.com: waechst ueber dem Tablet-Umbruch (iPad quer 78px, Rechner bis 96px) */
+  --foto-seite-pad-tablet: 32px; /** bis web.layout.bp-tablet, wie render_foundation_css() */
+  --foto-seite-pad-mobil: 16px; /** bis web.layout.bp-mobile, wie render_foundation_css() */
   --foto-alben-bg: #fdfdfd;
   --foto-alben-surface: #f3f4f8;
   --foto-alben-elev: #ffffff;
@@ -270,7 +272,9 @@
   --foto-alben-t-sub: clamp(16px, 1.5vw, 18px);
   --foto-alben-t-h1: clamp(30px, 3.4vw, 40px);
   --foto-alben-t-h2: clamp(20px, 1.9vw, 23px);
-  --foto-alben-pad: clamp(16px, 3.5vw, 32px);
+  --foto-alben-pad: clamp(44px, 10vw - 40px, 96px);
+  --foto-alben-pad-tablet: 32px;
+  --foto-alben-pad-mobil: 16px;
   --foto-alben-rand: max(var(--pad), calc((100vw - 1280px) / 2)); /** dieselbe Spalte wie auf der Fotoseite */
   --radius-none: 0; /** Cards, Buttons, Tabellen — Default Tufte */
   --radius-subtle: 2px; /** minimaler Anschliff falls noetig */

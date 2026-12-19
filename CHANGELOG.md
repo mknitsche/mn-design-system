@@ -10,6 +10,15 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.33.0] — 2026-12-19
+
+### Geaendert — Fotoseite und Alben mit wachsendem Seitenrand
+
+- `foto.seite.pad` verweist auf `web.layout.page-inset` (statt `clamp(16px, 3.5vw, 32px)`), neu `foto.seite.pad-tablet`
+  (32px, bis 1024 px) und `foto.seite.pad-mobil` (16px, bis 640 px); die Alben folgen. Damit haben mkn-fotografie.de
+  und teilen.mkn-fotografie.de denselben Rand wie mkn-desk.com: iPad quer 78 px statt 32 px, hochkant 32 px statt
+  29 px, Rechner praktisch gleich. Anlass KT-1 2026-12-19 (Ränder zur Fläche zu schmal, quer „breit laufend").
+
 ## [0.32.0] — 2026-12-19
 
 ### Geaendert — Seiten-Einzug waechst mit dem Fenster
