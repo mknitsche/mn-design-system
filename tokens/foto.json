@@ -47,7 +47,7 @@
       "pad":           { "value": "{web.layout.page-inset.value}", "comment": "0.33.0 wie mkn-desk.com: waechst ueber dem Tablet-Umbruch (iPad quer 78px, Rechner bis 96px)" },
       "pad-tablet":    { "value": "32px", "comment": "bis web.layout.bp-tablet, wie render_foundation_css()" },
       "pad-mobil":     { "value": "16px", "comment": "bis web.layout.bp-mobile, wie render_foundation_css()" },
-      "kopf":          { "value": "clamp(80px, var(--pad) * 2 / 3 + 40px, 104px)", "comment": "0.34.0 Hoehe der Kopfleiste, waechst mit dem Seitenrand: ueber und unter dem Logo je ein Drittel von --pad (MacBook 104px, iPad quer 92px, Tablet 80px)" },
+      "kopf":          { "value": "clamp(80px, var(--pad) * 2 / 3 + 44px, 104px)", "comment": "0.34.1 Hoehe der Kopfleiste, waechst mit dem Seitenrand (MacBook 104px, iPad quer 96px = Logo 28px unter der Oberkante, Tablet 80px; KT-1 19.12.)" },
       "kopf-mobil":    { "value": "72px", "comment": "bis web.layout.bp-mobile: je 20px ueber und unter dem 32px-Logo" }
     },
     "alben": {

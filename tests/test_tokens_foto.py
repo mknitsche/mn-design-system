@@ -74,7 +74,7 @@ def test_kopfleiste_waechst_mit_dem_seitenrand():
     (Logo 16 px unter der Oberkante bei 96 px Rand). Ueber und unter dem Logo steht je ein Drittel
     des Seitenrands: MacBook 104 px, iPad quer 92 px, Tablet 80 px, Telefon 72 px."""
     assert _kopf_bei(96) == 104  # MacBook, Rand am Anschlag
-    assert _kopf_bei(78) == 92  # iPad quer
+    assert _kopf_bei(78) == 96  # iPad quer: Logo 28px unter der Oberkante (KT-1 19.12.)
     assert _kopf_bei(32) == 80  # pad-tablet: die Untergrenze greift
     assert _kopf_bei(10.24 * 10 - 40) >= 80  # am Tablet-Umbruch kein Sprung nach unten
     assert _gruppe("seite")["kopf-mobil"] == "72px"
