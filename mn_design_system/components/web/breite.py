@@ -1,6 +1,7 @@
 """Regler Zeilenbreite — Stufen und CSS, 0.31.0 (Spec Satzspiegel § 4, KT-1 2026-12-18).
 
-Drei Stufen (`web.satz.text-stufen.*`: Schmal 32em, Normal 36em, Breit 40em) setzen die Breite der Lesespalte
+Drei Stufen (`web.satz.text-stufen.*`: Schmal 32em, Normal 36em, Breit 40em; ab Fensterbreite `web.satz.wachsen-ab`
+= 1366 px wachsend bis 40/46/54em, 0.35.0) setzen die Breite der Lesespalte
 `--web-satz-text`, die der Satzspiegel (`render_satzspiegel_css`) liest. `render_breite_css()` setzt sie unter
 `:root[data-breite="<stufe>"]`; die Stufe mit dem Wert von `web.satz.text` braucht keinen Block (ohne Attribut
 gilt der Standard). Das Attribut setzt das Ansicht-Skript (`render_ansicht_js`, oder `render_schema_ansicht_js`)

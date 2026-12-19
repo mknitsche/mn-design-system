@@ -55,6 +55,7 @@ def test_satz_tokens_aus_spec():
         if k.startswith("web.satz.text-stufen.")
     ] == _STUFEN_0_35
     assert TOKENS["web.satz.text-stufen.normal"] == TOKENS["web.satz.text"]
+    assert TOKENS["web.satz.wachsen-ab"] == "1366px"
     assert TOKENS["web.satz.rand"] == "clamp(16px, 4vw, 40px)"
     assert TOKENS["web.satz.spalt"] == "clamp(24px, 3vw, 48px)"
     assert TOKENS["web.satz.umbruch"] == "760px"

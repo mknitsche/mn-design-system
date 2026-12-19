@@ -10,6 +10,19 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.35.0] — 2026-12-19
+
+### Geaendert — Lesespalte waechst auf breiten Bildschirmen mit
+
+- `web.satz.text` und `web.satz.text-stufen.*` (Regler Zeilenbreite) sind ab einer Fensterbreite von
+  `web.satz.wachsen-ab` = 1366 px fluessig: Schmal `clamp(32em, calc(32em + (100vw - 1366px) * 1), 40em)`, Normal
+  `clamp(36em, calc(36em + (100vw - 1366px) * 1.2), 46em)`, Breit `clamp(40em, calc(40em + (100vw - 1366px) * 1.4),
+  54em)`. Bis 1366 px (iPad quer 1180) unveraendert 32/36/40em; MacBook (1470 px, 17px) 648/737/826 statt
+  544/612/680 px; Obergrenze 40/46/54em (KT-1 2026-12-19: „auf dem iPad gut, auf dem Mac viel zu schmal“).
+- Neuer Token `web.satz.wachsen-ab` (1366px). Die Stufen bleiben in `em`, der Schriftregler wirkt wie bisher.
+- Test misst die Spalte im Browser bei 1024, 1180, 1366, 1470 und 2560 px; Golden-Datei 0.31 nachgezogen (nur
+  die Token-Werte).
+
 ## [0.34.1] — 2026-12-19
 
 ### Geaendert — Kopfleiste auf dem iPad quer etwas hoeher
