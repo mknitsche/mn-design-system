@@ -110,7 +110,9 @@ def _rand_messung(seite_laden, breite: int, schrift: str, text: str) -> dict:
         return page.evaluate(
             "() => ({scroll: document.documentElement.scrollWidth,"
             " fenster: window.innerWidth,"
-            " rand: document.querySelector('.mn-satz__rand').getBoundingClientRect().width})"
+            " rand: document.querySelector('.mn-satz__rand').getBoundingClientRect().width,"
+            " links: document.querySelector('.mn-satz > p').getBoundingClientRect().left,"
+            " rechts: document.querySelector('.mn-satz__rand').getBoundingClientRect().right})"
         )
     finally:
         ctx.close()
@@ -129,6 +131,20 @@ def test_randspalte_laeuft_nie_ueber(seite_laden):
             m = _rand_messung(seite_laden, breite, schrift, text)
             assert m["scroll"] <= m["fenster"], (breite, schrift, text, m)
             assert m["rand"] >= 160, (breite, schrift, text, m)
+
+
+def test_randspalte_bleibt_in_der_werkbreite(seite_laden):
+    """Schutzgut falsche Information (Critic 0.35.0): mit Schrift sehr gross und Zeilenbreite breit wurde die
+    Lesespalte ab rund 1510 px breiter als Werkbreite minus Spalt minus Randspalte; das Raster wuchs ueber die
+    Werkbreite, der Inhalt stand links vor der Kopfkante. Lesespalte und Randspalte bleiben in der Werkbreite."""
+    for breite in (1470, 1600, 1920, 2560):
+        for schrift in ("17px", "21.25px"):
+            m = _rand_messung(
+                seite_laden, breite, schrift, TOKENS["web.satz.text-stufen.breit"]
+            )
+            kante = (breite - 1280) / 2
+            assert m["links"] >= kante - 0.5, (breite, schrift, m)
+            assert m["rechts"] <= breite - kante + 0.5, (breite, schrift, m)
 
 
 def _lesespalte(seite_laden, breite: int, stufe: str, schrift: str = "17px") -> float:

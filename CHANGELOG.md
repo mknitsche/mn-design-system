@@ -10,6 +10,15 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.35.1] — 2026-12-19
+
+### Behoben — Randspalten-Satz bleibt in der Werkbreite
+
+- `.mn-satz--links`: die Lesespalte ist zusaetzlich durch `--mn-satz-werk` minus Spalt minus Randspalte
+  gedeckelt. Mit Schrift sehr gross (21px) und Zeilenbreite breit (bis 54em) wuchs das Raster ab rund 1510 px
+  Fensterbreite ueber die Werkbreite, der Inhalt stand links vor der Kopfkante (Critic zu 0.35.0). Test
+  `test_randspalte_bleibt_in_der_werkbreite`.
+
 ## [0.35.0] — 2026-12-19
 
 ### Geaendert — Lesespalte waechst auf breiten Bildschirmen mit

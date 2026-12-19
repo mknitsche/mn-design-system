@@ -40,7 +40,9 @@ def render_satzspiegel_css() -> str:
     # Randspalte: Mindestbreite; reicht das Fenster nicht, gibt die Lesespalte nach (Review 0.31.1: sonst
     # drueckte das Raster die Randspalte auf 0 px und die Seite lief seitlich ueber).
     randmin = "var(--mn-satz-randspalte, 12rem)"
-    lese_links = f"min({text}, 100% - 2 * {rand} - {spalt} - {randmin})"
+    # Zusaetzlich durch die Werkbreite gedeckelt (Critic 0.35.0): sonst wuchs das Raster mit grosser Schrift und
+    # breiter Zeile ueber `--mn-satz-werk` hinaus und der Inhalt stand links vor der Kopfkante.
+    lese_links = f"min({text}, 100% - 2 * {rand} - {spalt} - {randmin}, {werk} - {spalt} - {randmin})"
     umbruch = get("web.satz.umbruch")
     kinder = ".mn-satz > *,\n.mn-satz__gruppe > *"
     return f"""
