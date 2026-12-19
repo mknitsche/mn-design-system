@@ -63,12 +63,13 @@
     },
     "satz": {
       "_meta": { "comment": "0.31.0 Satzspiegel (Spec 2026-12-18, KT-1): drei Spuren voll · breit · text im CSS-Grid (render_satzspiegel_css(), components/web/satzspiegel.py). Die Werkbreite setzt jede Seite selbst (--mn-satz-werk); alles andere kommt von hier." },
-      "text": { "value": "36em", "comment": "Standard der Lesespalte (rund 76 Zeichen in Geist bei 17px). In em: groessere Schrift macht sie in Pixeln breiter, die Zeichen je Zeile bleiben." },
+      "text": { "value": "clamp(36em, calc(36em + (100vw - {web.satz.wachsen-ab.value}) * 1.2), 46em)", "comment": "Standard der Lesespalte (rund 76 Zeichen in Geist bei 17px). In em: groessere Schrift macht sie in Pixeln breiter, die Zeichen je Zeile bleiben. 0.35.0: waechst ab Fensterbreite 1366 px bis 46em, iPad unveraendert (KT-1 2026-12-19)" },
+      "wachsen-ab": { "value": "1366px", "comment": "0.35.0 Fensterbreite, ab der die Lesespalte mitwaechst (ueber dem iPad quer; KT-1 2026-12-19: auf dem Mac zu schmal)" },
       "text-stufen": {
-        "_meta": { "comment": "Stufen des Reglers Zeilenbreite im Profilmenue (render_breite_css() setzt --web-satz-text unter :root[data-breite])" },
-        "schmal": { "value": "32em" },
+        "_meta": { "comment": "Stufen des Reglers Zeilenbreite im Profilmenue (render_breite_css() setzt --web-satz-text unter :root[data-breite]). 0.35.0: bis web.satz.wachsen-ab 32/36/40em, darueber wachsend bis 40/46/54em (KT-1 2026-12-19)" },
+        "schmal": { "value": "clamp(32em, calc(32em + (100vw - {web.satz.wachsen-ab.value}) * 1), 40em)" },
         "normal": { "value": "{web.satz.text.value}" },
-        "breit":  { "value": "40em" }
+        "breit":  { "value": "clamp(40em, calc(40em + (100vw - {web.satz.wachsen-ab.value}) * 1.4), 54em)" }
       },
       "rand":    { "value": "clamp(16px, 4vw, 40px)", "comment": "Mindestabstand der Spuren text und breit zum Fensterrand" },
       "spalt":   { "value": "clamp(24px, 3vw, 48px)", "comment": "Abstand zwischen Lesespalte und Randspalte (Anker links)" },
