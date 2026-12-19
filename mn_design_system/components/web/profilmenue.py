@@ -142,13 +142,18 @@ def render_profilmenue_html(
     return html
 
 
-#: Regeln der eigenen Eintraege (0.36.0): untereinander und linksbuendig, jeder in der Link-Gestaltung (Abstand
-#: oben und Hoehe aus `.mn-profilmenue__link`); der Absende-Knopf eines Formulars ohne Rahmen, Flaeche und Innenrand.
+#: Regeln der eigenen Eintraege (0.36.0): untereinander und linksbuendig, jeder in der Link-Gestaltung (Hoehe der
+#: Tippflaeche aus `.mn-profilmenue__link`); die Gruppe haelt den Abstand des einzelnen Links zu den Wahlen, die
+#: Eintraege folgen ohne weiteren Abstand. Der Absende-Knopf eines Formulars ohne Rahmen, Flaeche und Innenrand.
 _EINTRAEGE_CSS = """
 .mn-profilmenue__eintraege {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  margin-top: var(--space-2, 8px);
+}
+.mn-profilmenue__eintraege .mn-profilmenue__link {
+  margin-top: 0;
 }
 .mn-profilmenue__formular {
   margin: 0;
