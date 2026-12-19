@@ -44,7 +44,9 @@
       "t-intro":       { "value": "clamp(26px, 3vw, 36px)" },
       "t-karussell":   { "value": "clamp(16px, 1.6vw, 19px)" },
       "w":             { "value": "1280px" },
-      "pad":           { "value": "clamp(16px, 3.5vw, 32px)" }
+      "pad":           { "value": "{web.layout.page-inset.value}", "comment": "0.33.0 wie mkn-desk.com: waechst ueber dem Tablet-Umbruch (iPad quer 78px, Rechner bis 96px)" },
+      "pad-tablet":    { "value": "32px", "comment": "bis web.layout.bp-tablet, wie render_foundation_css()" },
+      "pad-mobil":     { "value": "16px", "comment": "bis web.layout.bp-mobile, wie render_foundation_css()" }
     },
     "alben": {
       "bg":         { "value": "{foto.seite.bg.value}" },
@@ -75,6 +77,8 @@
       "t-h1":       { "value": "{foto.seite.t-h1.value}" },
       "t-h2":       { "value": "{foto.seite.t-h2.value}" },
       "pad":        { "value": "{foto.seite.pad.value}" },
+      "pad-tablet": { "value": "{foto.seite.pad-tablet.value}" },
+      "pad-mobil":  { "value": "{foto.seite.pad-mobil.value}" },
       "rand":       { "value": "max(var(--pad), calc((100vw - 1280px) / 2))", "comment": "dieselbe Spalte wie auf der Fotoseite" }
     }
   }

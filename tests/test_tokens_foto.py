@@ -27,7 +27,13 @@ def test_jeder_wert_ist_farbe_groesse_oder_schriftfolge():
         for name, wert in _gruppe(gruppe).items():
             if name in ("sans", "serif"):
                 assert wert.endswith(("sans-serif", "serif")), (gruppe, name, wert)
-            elif name.startswith("t-") or name in ("w", "pad", "rand"):
+            elif name.startswith("t-") or name in (
+                "w",
+                "pad",
+                "pad-tablet",
+                "pad-mobil",
+                "rand",
+            ):
                 assert _GROESSE.match(wert), (gruppe, name, wert)
             else:
                 assert _HEX.match(wert), (gruppe, name, wert)
@@ -39,3 +45,12 @@ def test_alben_folgen_der_seite_bis_auf_die_eigenen_werte():
     for name, wert in alben.items():
         if name not in eigene:
             assert wert == seite[name], name
+
+
+def test_seitenrand_folgt_dem_seiten_einzug_von_mkn_desk():
+    """0.33.0 (KT-1 2026-12-19): die Fotoseite und die Alben bekommen denselben wachsenden
+    Seitenrand wie mkn-desk.com — iPad quer 78 px statt 32 px, Tablet 32 px, Mobil 16 px."""
+    seite = _gruppe("seite")
+    assert seite["pad"] == TOKENS["web.layout.page-inset"]
+    assert seite["pad-tablet"] == "32px"
+    assert seite["pad-mobil"] == "16px"
