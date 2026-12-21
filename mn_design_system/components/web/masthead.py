@@ -19,7 +19,11 @@ from __future__ import annotations
 
 from html import escape
 
-from mn_design_system.components._patterns.contracts import MastheadInput, WebTier
+from mn_design_system.components._patterns.contracts import (
+    MastheadInput,
+    MastheadPost,
+    WebTier,
+)
 from mn_design_system.tokens import get
 
 _TIERS: tuple[WebTier, ...] = (
@@ -54,7 +58,9 @@ def render_masthead_html(input: MastheadInput, *, inline_css: bool = False) -> s
     """
     parts: list[str] = []
     if inline_css:
-        parts.append(f"<style>{render_masthead_css()}</style>")
+        parts.append(
+            f"<style>{render_masthead_css(post=input.post is not None)}</style>"
+        )
 
     kompakt = input.form == "kompakt"
     klassen = ["mn-masthead"]
@@ -108,6 +114,8 @@ def render_masthead_html(input: MastheadInput, *, inline_css: bool = False) -> s
     parts.append("</div>")  # __pills
 
     parts.append('<div class="mn-masthead__context">')
+    if input.post is not None:
+        parts.append(_post_html(input.post))
     if input.context_chip is not None:
         chip = input.context_chip
         parts.append(
@@ -128,6 +136,30 @@ def render_masthead_html(input: MastheadInput, *, inline_css: bool = False) -> s
 
     parts.append("</header>")
     return "".join(parts)
+
+
+_POST_SYMBOL = (
+    '<svg class="mn-masthead__post-symbol" viewBox="0 0 24 24" width="20" height="20" '
+    'aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" '
+    'fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" '
+    'stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+)
+
+
+def _post_html(post: MastheadPost) -> str:
+    """Post-Symbol (0.37.0): Link mit Brief-Symbol, Wort (am Rechner sichtbar) und Zaehler. Der Zaehler steht
+    immer im Markup; leer ist er unsichtbar (`:empty`), damit eine client-seitige Fuellung ihn einblenden kann."""
+    zahl = "" if post.zahl is None else str(post.zahl)
+    zid = (
+        f' id="{escape(post.zahl_id, quote=True)}"' if post.zahl_id is not None else ""
+    )
+    return (
+        f'<a class="mn-masthead__post" href="{escape(post.href, quote=True)}">'
+        f"{_POST_SYMBOL}"
+        f'<span class="mn-masthead__post-wort">{escape(post.label)}</span>'
+        f'<span class="mn-masthead__post-zahl"{zid}>{zahl}</span>'
+        "</a>"
+    )
 
 
 _PROFIL_SYMBOL = (
@@ -166,7 +198,7 @@ def _raum_schalter_html(label: str) -> str:
     )
 
 
-def render_masthead_css(*, kompakt: bool = False) -> str:
+def render_masthead_css(*, kompakt: bool = False, post: bool = False) -> str:
     """Komponenten-CSS — Layout + 6 Tier-Modifier, Token-Werte via Custom
     Properties. Konsument bindet `dist/css/tokens.css` ein.
 
@@ -303,7 +335,70 @@ def render_masthead_css(*, kompakt: bool = False) -> str:
         )
     if kompakt:
         rules.append(_kompakt_css())
+    if post:
+        rules.append(_post_css())
     return "\n".join(rules)
+
+
+#: Regeln des Post-Symbols (0.37.0), nur mit ``render_masthead_css(post=True)`` — alte Aufrufe bleiben byte-gleich.
+_POST_BASIS_CSS = """
+.mn-masthead__post {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1, 4px);
+  min-height: var(--web-touch-target, 44px);
+  padding: 0 var(--space-2, 8px);
+  font-size: var(--web-text-ui, 14px);
+  font-weight: 500;
+  color: var(--color-dark-text, #f5f5f7);
+  text-decoration: none;
+  border-radius: var(--radius-round, 9999px);
+}
+.mn-masthead__post:hover {
+  background: var(--web-color-separator-on-dark, rgba(255, 255, 255, 0.16));
+  text-decoration: none;
+}
+.mn-masthead__post:focus-visible {
+  outline: var(--web-stroke-focus, 2px) solid var(--web-color-focus-ring, #4F46E5);
+  outline-offset: var(--space-1, 4px);
+}
+.mn-masthead__post-symbol {
+  flex: none;
+}
+.mn-masthead__post-zahl {
+  box-sizing: border-box;
+  min-width: 20px;
+  padding: 0 var(--space-1, 4px);
+  border-radius: var(--radius-round, 9999px);
+  font-size: var(--web-text-caption, 12px);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  color: var(--color-light-text, #1e1b4b);
+  background: var(--color-light-accent-soft, #e0e7ff);
+}
+.mn-masthead__post-zahl:empty {
+  display: none;
+}
+"""
+
+
+def _post_css() -> str:
+    """Post-Symbol (0.37.0): Grundregeln; am Handy in der kompakten Form ohne Wort, nur Symbol und Zahl."""
+    bp_mobile = get("web.layout.bp-mobile")
+    return (
+        _POST_BASIS_CSS.strip()
+        + f"""
+@media (max-width: {bp_mobile}) {{
+  .mn-masthead--kompakt .mn-masthead__post {{
+    padding-inline: var(--space-1, 4px);
+  }}
+  .mn-masthead--kompakt .mn-masthead__post-wort {{
+    display: none;
+  }}
+}}"""
+    )
 
 
 def _kompakt_css() -> str:

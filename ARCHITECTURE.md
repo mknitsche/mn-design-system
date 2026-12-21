@@ -88,7 +88,7 @@ vor Zurueckbauen — `archiv` entfaellt in einer spaeteren Version, sobald die K
 | Modul | Zweck |
 |---|---|
 | `foundation` | Globale responsive Schicht (Media-Queries an den Breakpoints `web.layout.bp-*`), die Style Dictionary nicht erzeugen kann |
-| `masthead` | Editorialer Seitenkopf: Identitaet (Wortmarke, Datum) und Tier-Navigation |
+| `masthead` | Editorialer Seitenkopf: Identitaet (Wortmarke, Datum) und Tier-Navigation; auf Wunsch Post-Symbol mit Zahl links in der rechten Gruppe (0.37.0, `MastheadPost`) |
 | `sub_nav` | Auswahl-Navigation innerhalb eines Tiers (Reiter) |
 | `back_link` | Die eine Zurueck-Zeile unterhalb einer Reiterseite (nur interner Pfad) |
 | `datei_zeile` | Listenzeile fuer Ordner und Dateien (Kennung/Vorschau, Name, Meta, Aktion; ein- und zweizeilig) |

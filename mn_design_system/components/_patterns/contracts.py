@@ -720,6 +720,26 @@ class MastheadChip(BaseModel):
     label: str = Field(min_length=1)
 
 
+class MastheadPost(BaseModel):
+    """Post-Symbol rechts in Reihe 2 (0.37.0): Brief-Symbol mit Zahl, ganz links in der rechten Gruppe.
+
+    href: nur ein interner absoluter Pfad. zahl: serverseitig bekannte Zahl (leer: kein Zaehler sichtbar).
+    zahl_id: optionaler Hydration-Slot — der Konsument setzt die Zahl client-seitig in das Element mit dieser id.
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    href: str
+    label: str = Field(default="Post", min_length=1)
+    zahl: int | None = Field(default=None, ge=0)
+    zahl_id: str | None = None
+
+    @field_validator("href")
+    @classmethod
+    def _href_intern(cls, v: str) -> str:
+        return _interner_pfad(v)
+
+
 class ProfilMenueEintrag(BaseModel):
     """Eigener Eintrag am Ende des Profil-Menues (0.36.0), in der Link-Gestaltung des Menues.
 
@@ -786,6 +806,9 @@ class MastheadInput(BaseModel):
     tier_items: list[MastheadTierItem] = Field(min_length=1)
     aria_label: str = Field(default="Hauptnavigation", min_length=1)
     context_chip: MastheadChip | None = None
+    post: MastheadPost | None = None
+    """Seit 0.37.0. Gesetzt → ein Post-Symbol mit Zahl steht ganz links im Kontext-Slot (Rechner und
+    Handy), vor Kontext-Chip, Lade-Chip und Profil-Knopf."""
     user_chip_id: str | None = None
     """Optionaler Hydration-Slot. Gesetzt → ein Lade-Chip mit dieser id wird
     nach dem Kontext-Chip gerendert; eine App fuellt ihn client-seitig."""
