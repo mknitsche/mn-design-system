@@ -10,6 +10,17 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.37.0] — 2026-12-21
+
+### Neu — Post-Symbol im Masthead
+
+- `MastheadPost(href, label="Post", zahl=None, zahl_id=None)` und `MastheadInput.post`: Brief-Symbol mit Zahl ganz
+  links in der rechten Gruppe von Reihe 2, vor Kontext-Chip, Lade-Chip und Profil-Knopf; am Rechner mit dem Wort,
+  am Handy (kompakte Form) nur Symbol und Zahl. Eine leere Zahl ist unsichtbar (`:empty`), `zahl_id` erlaubt das
+  Fuellen im Browser. Anlass KT-1 2026-12-21: schneller Zugang zur Post von jeder Seite (Entwurf B).
+- `render_masthead_css(post=True)` haengt die Regeln an; `inline_css=True` nimmt sie mit, wenn `post` gesetzt ist.
+- Alle bisherigen Aufrufe byte-gleich (Golden unveraendert gruen). Tests `tests/components/web/test_masthead_post.py`.
+
 ## [0.36.0] — 2026-12-19
 
 ### Neu — Profil-Menue mit eigenen Eintraegen, Profil-Knopf oeffentlich
