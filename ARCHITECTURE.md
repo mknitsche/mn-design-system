@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-10-18 (v0.20.0). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-22 (v0.37.1). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >
@@ -13,7 +13,7 @@
 
 ```
 SCHICHT 4 — Anwendungen
-  claudeAI-Briefings (PDF) · mkn-desk.com (Web) · Foto-Homepage, Paper (geplant)
+  claudeAI-Briefings (PDF) · mkn-desk.com (Web) · Fotoseite und Alben · PickPix (Mac) · Paper (geplant)
   Konsumieren Komponenten oder den Loader, nicht die Token-Tabelle direkt.
         ↑ konsumiert
 SCHICHT 3 — Komponenten
@@ -26,7 +26,7 @@ SCHICHT 2 — Typografie + Symbole
   Web-Schriftdateien (woff2) unter fonts/web/
         ↑ verweist auf Schluessel aus
 SCHICHT 1 — Tokens (SSoT)
-  tokens/*.json → Style Dictionary v4 → mn_design_system/tokens.py, mn_design_system/latex/mn-design.sty, dist/css, dist/json
+  tokens/*.json → Style Dictionary v4 → mn_design_system/tokens.py, mn_design_system/latex/mn-design.sty, dist/css, dist/json, Sources/MKNDesignTokens/MKNTokens.swift
 ```
 
 Jede Schicht referenziert nur die direkt darunterliegende.
@@ -67,7 +67,14 @@ Quellen unter `tokens/` (Style Dictionary v4 baut daraus eine flache Lookup-Tabe
 | `strokes.json` | `stroke.*` (Linienstaerken) und `shadow.*` |
 | `stack.json` | Schrift-Stack: Stack A (Geist + Source Serif 4 Italic) |
 | `web.json` | Web-Schicht: `web.text`, `web.leading`, `web.font`, `web.stroke`, `web.color`, `web.layout`, `web.touch-target` |
+| `foto.json` | `foto.seite.*` und `foto.alben.*` für Fotoseite und Alben |
+| `app.json` | `app.*` für native SwiftUI-Apps |
+| `unterseite.json` | `unterseite.*` für gemeinsame Unterseiten |
 | `families/indigo.json` | Familien-Definition der Indigo-Skala |
+
+Die Web-Basis zählt 640 px noch zu Mobil und 1024 px noch zu Tablet.
+Das Kartenraster wechselt schon bei 640 px zu Tablet und bei 1024 px zu Desktop
+(`media_max_width_below` setzt die Obergrenze jeweils 0,02 px tiefer).
 
 Tier-Tokens vorhanden fuer: bibliothek, atelier, kabinett, start, observatorium, magazin, archiv.
 
@@ -77,9 +84,7 @@ Tier-Tokens vorhanden fuer: bibliothek, atelier, kabinett, start, observatorium,
 
 `WebTier` (in `_patterns/contracts.py`) benennt die Bereiche von mkn-desk.com und mappt
 auf `color.tier.<tier>.*`: **bibliothek, atelier, kabinett, start, observatorium, magazin, archiv**.
-`archiv` hat in 0.19.0 den Tier `magazin` abgeloest, 0.19.1 hat `magazin` entfernt, 0.20.0 fuehrt
-`magazin` neben `archiv` wieder ein (gleiche Farbwerte, eigene Referenz auf die Grau-Skala; Erweitern
-vor Zurueckbauen — `archiv` entfaellt in einer spaeteren Version, sobald die Konsumenten umgestellt sind).
+`archiv` bleibt als öffentlicher Name erhalten. Seine fünf Farben verweisen auf `magazin`.
 
 ---
 
@@ -128,8 +133,8 @@ Web-Komponenten stylen ueber `var(--…)` mit Rueckfall auf den Token-Wert.
 - **PDF** (`components/pdf/`): ReportLab-Implementierungen von kpi_card, sparkline und
   wetter_strip. Produktiv, Konsument ist claudeAI (Briefings, Reports).
 - **LaTeX** (`mn_design_system/latex/`, seit 0.21.0): **die eine LaTeX-Schicht** — das Paket
-  `mn-design.sty`, erzeugt aus den Tokens. Es liefert jede Farbe (`mn-<pfad>`) und die
-  semantischen Dokumentfarben (`mnText`, `mnHOne`, `mnHTwo`, `mnAccent` …), alle Druck-Tokens
+  `mn-design.sty`, erzeugt aus den Tokens. Es liefert sechsstellige Hexfarben aus `color.*` als `mn-<pfad>` und die
+  semantischen Dokumentfarben (`mnText`, `mnHOne`, `mnHTwo`, `mnAccent` …), Druckwerte
   ueber `\mnToken{<pfad>}` (`font.*`, `space.*`, `stroke.*`) und die Schriften **per Pfad aus dem
   Paket** (Geist, Source Serif 4 Italic, JetBrains Mono, STIX Two Math, Noto Sans Symbols 2) —
   nie ueber Fontconfig, denn `fonts/web/` enthaelt `.woff2`, die XeTeX nicht einbetten kann.
@@ -151,9 +156,10 @@ mn_design_system/tokens.py   Python-Lookup, im Package
 dist/css/tokens.css          Web
 dist/json/tokens.json        flach, dotted keys
 mn_design_system/latex/mn-design.sty   LaTeX-Paket (Farben, \mnToken, Schriften), im Package
+Sources/MKNDesignTokens/MKNTokens.swift   Swift-Paket (app.*)
 ```
 
-`dist/` wird committet (Konsumenten brauchen die Ausgaben); Python-Wheels nicht, sie
+Alle fünf Ausgaben werden committet (Konsumenten brauchen die Ausgaben); Python-Wheels nicht, sie
 entstehen im Release-Workflow. `npm run validate` prueft WCAG-AA-Kontraste und
 Pflicht-Tokens. `package.json` und `pyproject.toml` tragen dieselbe Version
 (`tests/test_versionen_synchron.py`).
@@ -166,7 +172,9 @@ Pflicht-Tokens. `package.json` und `pyproject.toml` tragen dieselbe Version
 |---|---|---|
 | **claudeAI** | aktiv (PDF, Briefings) | Python-Wheel aus dem Release |
 | **mkn-desk.com** | aktiv (Web-Komponenten, Tiers) | Python-Wheel aus dem Release |
-| **Foto-Homepage** (mkn-fotografie.de) | geplant | offen |
+| **Fotoseite und Alben** | aktiv | CSS aus `foto.*` |
+| **Unterseiten hinter der Tür** | aktiv | gemeinsames CSS mit `unterseite.*` |
+| **PickPix** (Mac) | aktiv | Swift-Paket `MKNDesignTokens` |
 | **Paper / Newsletter** | geplant | offen |
 
 ---

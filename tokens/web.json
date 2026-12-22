@@ -1,7 +1,7 @@
 {
   "web": {
     "_meta": {
-      "comment": "Web-Foundation (Design 2026-05-21, cld1-S21). Genuin web-spezifisch: Typo-Skala in px (Anker body=16px), Strokes in ganzen Pixeln, Layout-Proportionen. Die print-orientierten Tokens (font.size.* / stroke.* in pt) bleiben unberuehrt."
+      "comment": "Web-Foundation (Design 2026-05-21, cld1-S21). Genuin web-spezifisch: Typo-Skala in px, Strokes in ganzen Pixeln, Layout-Proportionen. Die print-orientierten Tokens (font.size.* / stroke.* in pt) bleiben unberuehrt."
     },
     "text": {
       "caption": { "value": "12px", "comment": "Chips, Feinzeile, Editions-Meta" },
@@ -52,8 +52,8 @@
       "measure":       { "value": "32em",   "comment": "0.30.0 Lesebreite des Fliesstexts (KT-1 2026-12-16): rund 78 Zeichen in Geist, wie 65ch. In em, damit sie mit der Schriftstufe mitwaechst; ch rechnet in Geist unzuverlaessig." },
       "content-width": { "value": "1024px", "comment": "Maximale Inhalts-Spalte; alle Bahnen fluchten daran (Design §8)" },
       "page-inset":    { "value": "clamp(44px, 10vw - 40px, 96px)", "comment": "Seiten-Einzug Desktop, waechst mit dem Fenster (iPad quer 78px, Rechner bis 96px; 0.32.0); responsiv 32px Tablet / 16px Mobil via render_foundation_css()" },
-      "bp-mobile":     { "value": "640px",  "comment": "Breakpoint: < 640 = mobil" },
-      "bp-tablet":     { "value": "1024px", "comment": "Breakpoint: 640-1024 = Tablet; >= 1024 = Desktop" }
+      "bp-mobile":     { "value": "640px",  "comment": "Mobil bis einschliesslich 640px in der Basis, im Kartenraster nur unter 640px" },
+      "bp-tablet":     { "value": "1024px", "comment": "Desktop ueber 1024px in der Basis, im Kartenraster ab 1024px" }
     },
     "schrift": {
       "_meta": { "comment": "0.30.0 Stufen des Schriftreglers im Profilmenue (KT-1 2026-12-16): Faktor auf alle web.text-Stufen; render_schrift_css() (components/web/schrift.py) setzt sie unter :root[data-schrift]." },

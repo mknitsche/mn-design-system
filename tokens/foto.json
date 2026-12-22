@@ -83,7 +83,7 @@
       "pad-mobil":  { "value": "{foto.seite.pad-mobil.value}" },
       "kopf":       { "value": "{foto.seite.kopf.value}" },
       "kopf-mobil": { "value": "{foto.seite.kopf-mobil.value}" },
-      "rand":       { "value": "max(var(--pad), calc((100vw - 1280px) / 2))", "comment": "dieselbe Spalte wie auf der Fotoseite" }
+      "rand":       { "value": "max(var(--pad), calc((100vw - {foto.seite.w.value}) / 2))", "comment": "dieselbe Spalte wie auf der Fotoseite" }
     }
   }
 }

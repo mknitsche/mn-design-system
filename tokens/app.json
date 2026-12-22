@@ -1,7 +1,7 @@
 {
   "app": {
     "_meta": {
-      "value": "App-Schicht (0.27.0, KT-1 2026-12-11): Werte fuer native Apps (SwiftUI, mkn-mac-apps). Foto-Apps arbeiten auf neutralem Grau — ein Bild braucht eine Flaeche ohne Farbstich; Farbe kommt nur als Akzent (Indigo), in Diagrammen (Palette diagram) und als Status. Erzeugt: Sources/MKNDesignTokens/MKNTokens.swift (Swift-Paket MKNDesignTokens, Package.swift im Wurzelordner). Die Bausteine (Kachel, Tafel, Filterzeile) baut mkn-mac-apps im Paket MKNStil aus diesen Werten."
+      "value": "App-Schicht (0.27.0, KT-1 2026-12-11): Werte fuer native Apps (SwiftUI, mkn-mac-apps). Foto-Apps arbeiten auf neutralem Grau — ein Bild braucht eine Flaeche ohne Farbstich; Farbe kommt nur als Akzent (Indigo), in Diagrammen (Palette diagram) und als Status. Erzeugt: Sources/MKNDesignTokens/MKNTokens.swift (Swift-Paket MKNDesignTokens, Package.swift im Wurzelordner). PickPix bindet das Paket direkt ein."
     },
     "flaeche": {
       "grund":   { "value": "#121212", "comment": "Arbeitsflaeche hinter Bildern (neutral, wie PickPix bis 0.23)" },
@@ -15,7 +15,7 @@
       "normal":  { "value": "#c7c7c7", "comment": "Fliesstext (PickPix Ton.text)" },
       "leise":   { "value": "#8a8a90", "comment": "Beschriftung, Achsen, Hinweise (PickPix Ton.leise heller gezogen: AA gegen tafel)" }
     },
-    "akzent":       { "value": "{color.indigo.400.value}", "comment": "Aktion, gewaehlter Raum, aktiver Filter (AA gegen Dunkel)" },
+    "akzent":       { "value": "{color.indigo.400.value}", "comment": "Aktion, gewaehlter Raum, aktiver Filter im Standardstil (AA gegen Dunkel). In PickPix hat der aktive Filterrahmen die Fehlerfarbe." },
     "akzent-weich": { "value": "{color.dark.accent-soft.value}", "comment": "Grund eines gewaehlten Elements" },
     "stern":        { "value": "#facc4d", "comment": "Bewertungssterne (PickPix seit 0.1)" },
     "status": {

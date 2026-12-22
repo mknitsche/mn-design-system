@@ -10,6 +10,13 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.37.1] — 2026-12-22
+
+- Albenspalte und Archivfarben nutzen gemeinsame Werte. Alle Tokenwerte bleiben gleich.
+- Dokumentation berichtigt, leeren npm-Pfad entfernt und Swift in den CI-Vergleich aufgenommen.
+- Bekannt und unverändert bleiben ältere Web-Ersatzwerte bei fehlenden Basisvariablen
+  (unter anderem 16 statt 17 px und der Rand des Statuspunkts).
+
 ## [0.37.0] — 2026-12-21
 
 ### Neu — Post-Symbol im Masthead

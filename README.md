@@ -8,10 +8,11 @@ Ein **token-basiertes Design-System** für Multi-Plattform-Outputs:
 
 - **Briefings, Reports, KI-News** (PDF via ReportLab)
 - **Wissenschaftliche Paper** (LaTeX)
-- **Web-App + Foto-Homepage** (HTML/CSS, später React)
+- **Web-App, Fotoseite und Alben** (HTML/CSS)
+- **PickPix** (SwiftUI)
 - **Newsletter, private Texte**
 
-Eine Token-Definition, vier Renderer-Targets, kein Refactoring bei Schrift- oder Farb-Wechsel.
+Die gemeinsamen Werte stehen in `tokens/`.
 
 ## Schnellstart
 
@@ -25,9 +26,10 @@ npm run build
 Generiert:
 
 - `dist/css/tokens.css` — CSS Custom Properties (Web)
-- `dist/python/tokens.py` — Python-Dict (ReportLab)
+- `mn_design_system/tokens.py` — Python-Dict (ReportLab)
 - `dist/json/tokens.json` — flach, dotted keys
 - `mn_design_system/latex/mn-design.sty` — das LaTeX-Paket (Farben, `\mnToken`, Schriften per Pfad), im Wheel
+- `Sources/MKNDesignTokens/MKNTokens.swift` — Swift-Werte für native Apps
 
 ## Architektur
 
@@ -76,6 +78,7 @@ css_font_stack("mono")  # '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, mon
 Setzt ein Paragraph `font_family("italic-editorial")` als Grundschrift, ergibt `<b>` den
 fett-kursiven Schnitt (`SourceSerif4-BoldItalic`).
 
+Die öffentlichen Tokens `stack.active`, `stack.available.A` und `stack.size_factor.A` ruhen.
 Es gibt genau einen Stack (A). Der Alternativ-Stack D (Source Sans 3) und die ungenutzten Familien
 Inter und Noto Sans entfielen in 0.19.1; die Dateien liegen in der Git-Historie (Tag `v0.19.0`).
 
@@ -89,15 +92,14 @@ Inter und Noto Sans entfielen in 0.19.1; die Dateien liegen in der Git-Historie 
 
 Github Action läuft auf jeden Push — siehe `.github/workflows/validate-tokens.yml`.
 
-## Hyphenation
+## Silbentrennung
 
-Token `font.hyphenation.enabled` (Default `true`) aktiviert deutsche Silbentrennung in allen Renderern:
-
-- Python/PDF: `pyphen` mit `lang=de_DE`
-- Web: CSS `hyphens: auto` mit `<html lang="de">`
-- LaTeX: `\usepackage[ngerman]{babel}`
-
-Löst das Blocksatz-Lückenproblem bei Body-Größen ≥10pt.
+`font.hyphenation.enabled` (Standard `true`) ist eine Vorgabe. Jeder Renderer
+entscheidet selbst über die Trennung. Die Web-KPI-Karte setzt `hyphens: auto`
+direkt. Für deutsche Trennung braucht der Browser die passende Sprachangabe
+und ein Wörterbuch. LaTeX stellt den Wert über `\mnToken{font.hyphenation.enabled}`
+bereit. Die Vorlage richtet die Sprache etwa mit `\usepackage[ngerman]{babel}` ein.
+Auch bei ReportLab muss die Anwendung die Trennung selbst einrichten.
 
 ## Rechte
 
@@ -247,7 +249,7 @@ im Konsumenten-Repo vergleicht die Festlegung mit der installierten Fassung.
 | **Unterseiten hinter der Tuer** (Lernseite, Reflexion, Tuer und Seitenrahmen auf potentialentfaltung.mkn-desk.com) | Aktiv ab 0.29.0 | ueber claudeAI: der `:root`-Block der gemeinsamen `tokens.css` wird aus `color.*`, `web.*`, `space.*`, `radius.*`, `font.weight.*` und der Gruppe `unterseite` erzeugt (`tokens/unterseite.json`) |
 | **KI-News** | Aktiv (innerhalb claudeAI) | Indirekt |
 | **Paper / Newsletter** | Geplant | TBD |
-| **mkn-mac-apps** (PickPix und weitere Mac-Apps) | Aktiv ab 0.27.0 | Swift-Paket `MKNDesignTokens` per Swift Package Manager, festgelegt auf eine Version (Tag) |
+| **mkn-mac-apps** (PickPix) | Aktiv ab 0.27.0 | Swift-Paket `MKNDesignTokens` per Swift Package Manager, festgelegt auf eine Version (Tag) |
 
 ## Aenderungsweg
 
@@ -290,8 +292,8 @@ das Repo zum Swift-Paket:
 // Ziel: .product(name: "MKNDesignTokens", package: "mn-design-system")
 ```
 
-Die Bausteine (Kachel, Tafel, Filterzeile, Raumzeile) baut nicht dieses Repo, sondern `mkn-mac-apps`
-im Paket `MKNStil` aus diesen Werten. Ein Test (`swift test`) haelt die Lesbarkeit: Text auf jeder
+PickPix bindet das Paket direkt ein und baut seine Bausteine in der App.
+Ein Test (`swift test`) haelt die Lesbarkeit: Text auf jeder
 App-Flaeche mindestens 4,5:1, Akzent, Status und Diagrammreihe auf der Tafel mindestens 3:1.
 
 ## Verwandte Dokumente (im claudeAI-Repo)
@@ -303,10 +305,7 @@ App-Flaeche mindestens 4,5:1, Akzent, Status und Diagrammreihe auf der Tafel min
 
 ## Status
 
-Versionen und ihr Inhalt stehen im [CHANGELOG](CHANGELOG.md) — hier stand bis 0.16.0 eine Tabelle, die bei v0.3.0 stehen geblieben war.
-
-Phase H (Foto-Homepage) und Welle D.4-D.6 (GitHub-Packages-Distribution) sind
-**vorbereitet, aber YAGNI-deferred** bis erster externer Konsument startet.
+Die Versionsgeschichte steht im [CHANGELOG](CHANGELOG.md).
 
 ---
 
