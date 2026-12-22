@@ -11,7 +11,7 @@
   --app-text-haupt: #ececee; /** Kennzahlen, Titel */
   --app-text-normal: #c7c7c7; /** Fliesstext (PickPix Ton.text) */
   --app-text-leise: #8a8a90; /** Beschriftung, Achsen, Hinweise (PickPix Ton.leise heller gezogen: AA gegen tafel) */
-  --app-akzent: #818cf8; /** Aktion, gewaehlter Raum, aktiver Filter (AA gegen Dunkel) */
+  --app-akzent: #818cf8; /** Aktion, gewaehlter Raum, aktiver Filter im Standardstil (AA gegen Dunkel). In PickPix hat der aktive Filterrahmen die Fehlerfarbe. */
   --app-akzent-weich: rgba(99,102,241,0.16); /** Grund eines gewaehlten Elements */
   --app-stern: #facc4d; /** Bewertungssterne (PickPix seit 0.1) */
   --app-status-gut: #5cb68d;
@@ -192,12 +192,12 @@
   --color-tier-observatorium-border: #fde68a;
   --color-tier-observatorium-text: #92400e;
   --color-tier-observatorium-hover-on-dark: rgba(253,230,138,0.5);
-  --color-tier-magazin-bg: #f5f5f5; /** 0.20.0: Magazin neben Archiv (Erweitern vor Zurueckbauen) — gleiche Grau-Nuance, eigene Referenz auf die Grau-Skala; archiv entfaellt in einer spaeteren Version */
+  --color-tier-magazin-bg: #f5f5f5; /** Magazin — gedaempfte Grau-Nuance */
   --color-tier-magazin-bg-soft: #fafafa; /** bg 55% ueber Weiss — Sub-Nav-Hover */
   --color-tier-magazin-border: #e5e7eb;
   --color-tier-magazin-text: #374151; /** Kontrast auf bg >= 4,5:1 (WCAG 1.4.3), per Test belegt */
   --color-tier-magazin-hover-on-dark: rgba(229,231,235,0.5); /** Masthead-Pill Hover auf Dunkel — Tier-Glow (border halbtransparent) */
-  --color-tier-archiv-bg: #f5f5f5; /** Archiv — gedaempfte Grau-Nuance (TODO-885 Ordnung 2; 0.19.0 neu, ersetzt seit 0.19.1 den Tier magazin); bg/border/text referenzieren die Grau-Skala */
+  --color-tier-archiv-bg: #f5f5f5; /** Archiv bleibt als zweiter Name fuer Magazin erhalten */
   --color-tier-archiv-bg-soft: #fafafa; /** bg 55% ueber Weiss — Sub-Nav-Hover */
   --color-tier-archiv-border: #e5e7eb;
   --color-tier-archiv-text: #374151; /** Kontrast auf bg >= 4,5:1 (WCAG 1.4.3), per Test belegt */
@@ -500,8 +500,8 @@
   --web-layout-measure: 32em; /** 0.30.0 Lesebreite des Fliesstexts (KT-1 2026-12-16): rund 78 Zeichen in Geist, wie 65ch. In em, damit sie mit der Schriftstufe mitwaechst; ch rechnet in Geist unzuverlaessig. */
   --web-layout-content-width: 1024px; /** Maximale Inhalts-Spalte; alle Bahnen fluchten daran (Design §8) */
   --web-layout-page-inset: clamp(44px, 10vw - 40px, 96px); /** Seiten-Einzug Desktop, waechst mit dem Fenster (iPad quer 78px, Rechner bis 96px; 0.32.0); responsiv 32px Tablet / 16px Mobil via render_foundation_css() */
-  --web-layout-bp-mobile: 640px; /** Breakpoint: < 640 = mobil */
-  --web-layout-bp-tablet: 1024px; /** Breakpoint: 640-1024 = Tablet; >= 1024 = Desktop */
+  --web-layout-bp-mobile: 640px; /** Mobil bis einschliesslich 640px in der Basis, im Kartenraster nur unter 640px */
+  --web-layout-bp-tablet: 1024px; /** Desktop ueber 1024px in der Basis, im Kartenraster ab 1024px */
   --web-schrift-normal: 1;
   --web-schrift-gross: 1.125;
   --web-schrift-sehr-gross: 1.25;

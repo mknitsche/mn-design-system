@@ -3,9 +3,10 @@
  *
  * Liest Tokens aus tokens/*.json (alle automatisch), generiert:
  *   dist/css/tokens.css      — CSS Custom Properties (Web)
- *   dist/python/tokens.py    — Python-Dict (claudeAI ReportLab)
+ *   mn_design_system/tokens.py    — Python-Dict (claudeAI ReportLab)
  *   dist/json/tokens.json    — flach, fuer beliebige Konsumenten
  *   mn_design_system/latex/mn-design.sty — LaTeX-Paket (Farben, \mnToken, Schriften)
+ *   Sources/MKNDesignTokens/MKNTokens.swift — Swift-Paket (App-Schicht)
  *
  * Aufruf: npm run build
  */
@@ -70,7 +71,7 @@ StyleDictionary.registerFormat({
 // Die einzige LaTeX-Ausgabe des Design-Systems (bis 0.20.0 gab es dist/latex/tokens.tex mit
 // "#" im \def — das TeX-Parameterzeichen — und Makronamen mit Ziffern, beides unbenutzbar, und
 // ausserhalb des Wheels). Das Paket enthaelt:
-//   * jede Farbe als xcolor-Farbe "mn-<pfad>" (z. B. mn-color-light-h1) + die semantischen
+//   * sechsstellige Hexwerte aus color.* als xcolor-Farbe "mn-<pfad>" (z. B. mn-color-light-h1) + die semantischen
 //     Dokumentfarben (claudeAI design-standards.md § 1),
 //   * alle Druck-Tokens (font.*, space.*, stroke.*) ueber EINEN Zugriff \mnToken{<pfad>} —
 //     ein unbekannter Pfad bricht laut ab,
@@ -143,7 +144,7 @@ StyleDictionary.registerFormat({
       "\\RequirePackage{unicode-math}",
       "\\RequirePackage{newunicodechar}",
       "",
-      "% --- Farben: jedes color.*-Token -------------------------------------------",
+      "% --- Farben: color.* mit #RRGGBB -------------------------------------------",
     ];
     const definiert = new Set();
     for (const tok of dictionary.allTokens) {
@@ -391,7 +392,7 @@ await sd.buildAllPlatforms();
 
 console.log("\n✓ MN PKA Design-System Build complete.");
 console.log("  dist/css/tokens.css");
-console.log("  dist/python/tokens.py");
+console.log("  mn_design_system/tokens.py");
 console.log("  dist/json/tokens.json");
 console.log("  mn_design_system/latex/mn-design.sty");
 console.log("  Sources/MKNDesignTokens/MKNTokens.swift");

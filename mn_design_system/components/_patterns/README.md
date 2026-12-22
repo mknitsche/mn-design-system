@@ -5,18 +5,17 @@ Pro Komponente eine Markdown-Spec (menschen-lesbar) plus Pydantic-Modelle in
 
 ## Warum Pattern-First?
 
-Das Design-System soll mehrere Renderer bedienen koennen — heute PDF (ReportLab),
-morgen Web (HTML/CSS/React), spaeter LaTeX. Wenn Komponenten direkt als
-ReportLab-Code gebaut wuerden, koennten andere Renderer nichts mit ihnen anfangen.
+PDF und Web können dasselbe Pattern verwenden. Welche Umsetzung zuerst
+entsteht, richtet sich nach dem Bedarf der Anwendung.
 
 **Loesung:** jede Komponente ist erst ein _Pattern_ (was ist sie, was sind ihre
 Inputs, wie verhaelt sie sich). Pro Renderer-Sprache wird das Pattern dann
 implementiert. Pydantic-Contracts erzwingen API-Konsistenz zwischen
 Implementierungen.
 
-## Verfuegbare Patterns (v0.2.0)
+## Beispiele
 
-| Pattern | Spec | Pydantic-Input | PDF-Impl |
+| Pattern | Spec | Pydantic-Input | Beispiel |
 |---|---|---|---|
 | Sparkline | `sparkline.md` | `SparklineInput` | `pdf/sparkline.py` |
 | Wetter-Strip | `wetter_strip.md` | `WetterStripInput`, `WetterDay` | `pdf/wetter_strip.py` |
@@ -30,15 +29,15 @@ Implementierungen.
 
 1. Markdown-Spec schreiben (`<pattern>.md`): Anatomie, API, Tokens, Varianten, Verhalten
 2. Pydantic-Modell ergaenzen (`contracts.py`)
-3. Mindestens eine Renderer-Implementierung (`pdf/<pattern>.py`)
-4. TDD-Tests gegen Pattern-Spec (`tests/components/pdf/test_<pattern>.py`)
-5. README aktualisieren (diese Datei + `pdf/README.md`)
+3. Mindestens eine Renderer-Implementierung in `web/` oder `pdf/`
+4. TDD-Tests gegen Pattern-Spec (`tests/components/<renderer>/test_<pattern>.py`)
+5. Diese README und vorhandene Renderer-Dokumentation aktualisieren
 6. SemVer-Bump + Tag
 
 ## Renderer-Implementierungen
 
 - `pdf/` — ReportLab (Welle B v0.2.0)
-- `web/` — HTML/CSS/React (geplant, wenn Foto-Homepage Code bekommt)
+- `web/` — HTML/CSS, SVG und ECharts
 - `latex/` — LaTeX/TikZ (geplant, wenn Paper-Workflow startet)
 
 Jede Renderer-Implementierung **muss** das zugehoerige Pydantic-Modell als Input

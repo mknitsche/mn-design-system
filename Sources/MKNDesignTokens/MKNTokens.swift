@@ -14,7 +14,7 @@ public struct MKNFarbe: Sendable, Equatable {
 
 /// Die Werte der App-Schicht von mn-design-system (tokens/app.json).
 public enum MKNTokens {
-    /// Aktion, gewaehlter Raum, aktiver Filter (AA gegen Dunkel)
+    /// Aktion, gewaehlter Raum, aktiver Filter im Standardstil (AA gegen Dunkel). In PickPix hat der aktive Filterrahmen die Fehlerfarbe.
     public static let akzent: MKNFarbe = MKNFarbe(0.5059, 0.5490, 0.9725)
     /// Grund eines gewaehlten Elements
     public static let akzentWeich: MKNFarbe = MKNFarbe(0.3882, 0.4000, 0.9451, 0.16)
