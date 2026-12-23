@@ -10,6 +10,23 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.38.0] — 2026-12-23
+
+### Neu — Bedien-Bausteine
+
+- Token-Gruppe `bedien.*` und `render_bedien_css()`: ein Satz fuer Knopf (`mn-knopf`, `--haupt`, `--still`), Textweg
+  (`mn-weg`), Aufklapper (`mn-aufklapper` auf `<details>`), Meta-Zeile (`mn-meta`), Filterchip (`mn-chip`), Etikett
+  (`mn-etikett`) und Eingabefeld (`mn-feld`). Gezeichnet wird klein (Knopf 28 px), am Finger liegt eine unsichtbare
+  Flaeche von 44 px darueber.
+- Drei Schichten beschrieben (`_patterns/bedien.md`): gemeinsamer Kern, je Webseite eigene Werte, Bausteine. Eine
+  Webseite weicht ueber ihren eigenen Wert ab, nie mit eigenem Knopf-CSS.
+
+### Geaendert — sichtbar
+
+- Stand-Zeile (`mn-stand`): 16 px Abstand zum Inhalt darunter, bisher 0.
+- Umschalt-Leiste (`mn-zeitraum-leiste`): Feld 32 px (Finger 40 px) statt 44 px, keine Trennlinien, rollt auf schmalen
+  Bildschirmen seitlich statt umzubrechen.
+
 ## [0.37.1] — 2026-12-22
 
 - Albenspalte und Archivfarben nutzen gemeinsame Werte. Alle Tokenwerte bleiben gleich.

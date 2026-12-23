@@ -154,8 +154,11 @@ def _stil(page, nr: int, eigenschaft: str) -> str:
 
 class TestZeitraumLeisteImBrowser:
     @pytest.mark.parametrize("breite", [320, 1000])
-    def test_jede_option_ist_mindestens_44_px_gross(self, browser, tmp_path, breite):
-        """Auch das kurze Label: „1 J" waere ohne min-width schmaler als ein Finger."""
+    def test_jede_option_ist_32_px_hoch_und_mindestens_44_px_breit(
+        self, browser, tmp_path, breite
+    ):
+        """Auch das kurze Label: „1 J" waere ohne min-width schmaler als ein Finger. Die Hoehe ist seit 0.38.0
+        ``bedien.leiste-hoehe`` (am Finger 40 px, ``test_bedien_browser``)."""
         ctx, page = _geladen(
             browser,
             tmp_path,
@@ -173,7 +176,7 @@ class TestZeitraumLeisteImBrowser:
             ctx.close()
         assert len(boxen) == 3
         for breit, hoch in boxen:
-            assert breit >= 44 and hoch >= 44, boxen
+            assert breit >= 44 and hoch == 32, boxen
 
     def test_auf_dem_kleinsten_telefon_kein_seitlicher_ueberlauf(
         self, browser, tmp_path

@@ -40,7 +40,7 @@ def render_stand_zeile_css() -> str:
     """Komponenten-CSS — Zeile in `web.text.ui` (14 px, 0.25.0; bis 0.24.0 12 px), „veraltet“ in der Warnfarbe."""
     return """
 .mn-stand {
-  margin: 0;
+  margin: 0 0 var(--space-4, 16px);
   font-family: var(--web-font-sans, "Geist"), system-ui, sans-serif;
   font-size: var(--web-text-ui, 14px);
   line-height: var(--web-leading-ui, 1.35);

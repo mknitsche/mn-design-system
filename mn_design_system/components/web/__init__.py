@@ -29,6 +29,7 @@ from mn_design_system.components.web.back_link import (
     render_back_link_css,
     render_back_link_html,
 )
+from mn_design_system.components.web.bedien import render_bedien_css
 from mn_design_system.components.web.breite import (
     BREITE_STUFEN,
     render_breite_css,
@@ -168,6 +169,7 @@ __all__ = [
     "render_ansicht_js",
     "render_back_link_css",
     "render_back_link_html",
+    "render_bedien_css",
     "render_breite_css",
     "render_card_grid_css",
     "render_card_grid_html",

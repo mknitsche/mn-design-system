@@ -102,15 +102,6 @@ class TestHtml:
 
 
 class TestCss:
-    def test_touch_ziel_nach_token_in_beide_richtungen(self):
-        """Mindestens 44 x 44 px: hoch UND breit (ein kurzes Label wie „1 J" bliebe
-        sonst schmaler als ein Finger)."""
-        css = render_zeitraum_leiste_css()
-        touch = get("web.touch-target")
-        assert touch == "44px"
-        assert f"min-height: var(--web-touch-target, {touch});" in css
-        assert f"min-width: var(--web-touch-target, {touch});" in css
-
     def test_aktiver_zustand_haengt_am_attribut(self):
         css = render_zeitraum_leiste_css()
         assert '.mn-zeitraum-leiste__option[aria-current="page"] {' in css

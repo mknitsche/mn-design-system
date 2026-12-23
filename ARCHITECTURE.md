@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-12-22 (v0.37.1). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-23 (v0.38.0). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >
@@ -67,6 +67,7 @@ Quellen unter `tokens/` (Style Dictionary v4 baut daraus eine flache Lookup-Tabe
 | `strokes.json` | `stroke.*` (Linienstaerken) und `shadow.*` |
 | `stack.json` | Schrift-Stack: Stack A (Geist + Source Serif 4 Italic) |
 | `web.json` | Web-Schicht: `web.text`, `web.leading`, `web.font`, `web.stroke`, `web.color`, `web.layout`, `web.touch-target` |
+| `bedien.json` | `bedien.*`: gemeinsame Maße für Knopf, Textweg, Aufklapper und Meta-Zeile; eine Webseite setzt den CSS-Namen in ihrer Gruppe neu (`components/_patterns/bedien.md`) |
 | `foto.json` | `foto.seite.*` und `foto.alben.*` für Fotoseite und Alben |
 | `app.json` | `app.*` für native SwiftUI-Apps |
 | `unterseite.json` | `unterseite.*` für gemeinsame Unterseiten |
