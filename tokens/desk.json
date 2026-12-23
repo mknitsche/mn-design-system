@@ -1,0 +1,24 @@
+{
+  "desk": {
+    "kreis": {
+      "gross": { "value": "9rem" },
+      "mittel": { "value": "7.5rem" },
+      "klein": { "value": "6rem" },
+      "strich": { "value": 9, "comment": "Einheiten im SVG-Raster" }
+    },
+    "linie": {
+      "strich": { "value": "3px" },
+      "marke": { "value": "1.1875rem" },
+      "marke-klein": { "value": "0.75rem" }
+    },
+    "woche": {
+      "kante": { "value": "1rem" },
+      "abstand": { "value": "0.375rem" }
+    },
+    "buehne": {
+      "spalte": { "value": "22rem" },
+      "bild-mobil": { "value": "9.5rem" }
+    },
+    "raster-min": { "value": "19rem" }
+  }
+}

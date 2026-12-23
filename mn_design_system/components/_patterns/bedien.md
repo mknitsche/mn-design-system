@@ -5,7 +5,7 @@
 ## Drei Schichten
 
 1. **Kern**: Farben, Schriften, Abstaende, Ecken (`color.*`, `web.*`, `space.*`, `radius.*`) und die Bedien-Masse (`bedien.*`). Gilt fuer jede Seite.
-2. **Webseite**: je Seite eine kleine Gruppe eigener Werte — `foto.*` (mkn-fotografie.de, Alben), `unterseite.*` (potentialentfaltung.mkn-desk.com). mkn-desk.com nimmt den Kern unveraendert; eine Gruppe `desk.*` entsteht erst mit der ersten echten Abweichung.
+2. **Webseite**: je Seite eine kleine Gruppe eigener Werte — `foto.*` (mkn-fotografie.de, Alben), `unterseite.*` (potentialentfaltung.mkn-desk.com). mkn-desk.com nutzt den gemeinsamen Bedienkern und seit 0.39.0 die Maße aus `desk.*` für die [Desk-Bausteine](desk.md).
 3. **Baustein**: die Klassen unten. Kein Seitenbauer schreibt eigenes Knopf-CSS.
 
 Eine Webseite weicht ab, indem ihre Gruppe denselben CSS-Namen neu setzt: `unterseite.bedien-hoehe` (36 px, ruhige Lernseite) ueberschreibt `--bedien-hoehe` (28 px).

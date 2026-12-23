@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-12-23 (v0.38.0). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-23 (v0.39.0). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >
@@ -67,6 +67,7 @@ Quellen unter `tokens/` (Style Dictionary v4 baut daraus eine flache Lookup-Tabe
 | `strokes.json` | `stroke.*` (Linienstaerken) und `shadow.*` |
 | `stack.json` | Schrift-Stack: Stack A (Geist + Source Serif 4 Italic) |
 | `web.json` | Web-Schicht: `web.text`, `web.leading`, `web.font`, `web.stroke`, `web.color`, `web.layout`, `web.touch-target` |
+| `desk.json` | `desk.*` für Kreis, Linien und Marken, Wochenkästchen, Bühne und Kartenraster |
 | `bedien.json` | `bedien.*`: gemeinsame Maße für Knopf, Textweg, Aufklapper und Meta-Zeile; eine Webseite setzt den CSS-Namen in ihrer Gruppe neu (`components/_patterns/bedien.md`) |
 | `foto.json` | `foto.seite.*` und `foto.alben.*` für Fotoseite und Alben |
 | `app.json` | `app.*` für native SwiftUI-Apps |
@@ -100,6 +101,7 @@ auf `color.tier.<tier>.*`: **bibliothek, atelier, kabinett, start, observatorium
 | `datei_zeile` | Listenzeile fuer Ordner und Dateien (Kennung/Vorschau, Name, Meta, Aktion; ein- und zweizeilig) |
 | `pfad_zeile` | Pfadzeile: Vorfahren eines Ordners als Links |
 | `raumplan` | Raumplan (0.24.0): Blatt mit allen Raeumen; kompakter Kopf (`masthead` kompakt) mit Raum-Schalter und Rueckfall-Link |
+| `desk`, `desk_css`, `ki_knopf` | Tagesstand, Ziele und Etappen, Wochenkästchen, Bühne, Karten, Listen, Anzeigen und Schritte. Rückmeldungen über das Ereignis `mn-ki-senden`. Siehe [Desk](mn_design_system/components/_patterns/desk.md). |
 | `kachel` | Kachel (0.24.0, streng: Aussage, Zahl, ein interner Link, kein freies HTML) mit Raster `mn-kachel-raster` (zwei Spalten ab `bp-tablet`) |
 | `profilmenue` | Profil-Menue (0.24.0): Darstellung Automatisch · Hell · Dunkel, Schriftgröße (0.30.0), auf Wunsch Zeilenbreite (0.31.0, `breite=True`) und Link „Profil ansehen“, auf Wunsch eigene Eintraege untereinander (0.36.0, `ProfilMenueEintrag`, Link oder POST-Formular); Profil-Knopf im Kopf (`MastheadInput.profil`, fuer eigene Koepfe `render_profil_knopf_html`) |
 | `schema` | Schema-Skript (0.24.0): `render_schema_js()` setzt `data-schema` (und `data-schrift`; `render_schema_ansicht_js()` dazu `data-breite`, 0.31.1) vor dem ersten Zeichnen, Wahl nur im Browser |

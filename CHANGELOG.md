@@ -10,6 +10,18 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.39.0] — 2026-12-23
+
+### Neu
+
+- `desk.*` und Web-Bausteine für Tages- und Wochenstand, Ziele und Etappen,
+  Wochenkästchen, Bühne, Karten mit Listen, Anzeigen und nächste Schritte.
+- „Sag’s Claude“ für Seite, Karte und Zeile. Das externe Skript meldet Eingaben
+  als Ereignis. Die Anwendung übernimmt den Versand und bestätigt das Ergebnis.
+- Die Klasse `mn-ohne-versalien` schaltet die Großschreibung in Kachel,
+  Dateizeile, KPI-Karte, Masthead und Profilmenü auf Wunsch ab.
+  Bisherige Web-Ausgaben bleiben bytegleich. Siehe `_patterns/desk.md`.
+
 ## [0.38.0] — 2026-12-23
 
 ### Neu — Bedien-Bausteine

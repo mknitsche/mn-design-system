@@ -213,6 +213,18 @@
   --color-tier-archiv-border: #e5e7eb;
   --color-tier-archiv-text: #374151; /** Kontrast auf bg >= 4,5:1 (WCAG 1.4.3), per Test belegt */
   --color-tier-archiv-hover-on-dark: rgba(229,231,235,0.5); /** Masthead-Pill Hover auf Dunkel — Tier-Glow (border halbtransparent) */
+  --desk-kreis-gross: 9rem;
+  --desk-kreis-mittel: 7.5rem;
+  --desk-kreis-klein: 6rem;
+  --desk-kreis-strich: 9; /** Einheiten im SVG-Raster */
+  --desk-linie-strich: 3px;
+  --desk-linie-marke: 1.1875rem;
+  --desk-linie-marke-klein: 0.75rem;
+  --desk-woche-kante: 1rem;
+  --desk-woche-abstand: 0.375rem;
+  --desk-buehne-spalte: 22rem;
+  --desk-buehne-bild-mobil: 9.5rem;
+  --desk-raster-min: 19rem;
   --foto-seite-bg: #fdfdfd;
   --foto-seite-surface: #f3f4f8; /** graue Flaeche (Fotoseite eigen) */
   --foto-seite-elev: #ffffff;

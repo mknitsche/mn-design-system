@@ -1153,3 +1153,144 @@ class StreckenformInput(BaseModel):
             if not (0 <= x <= self.raster and 0 <= y <= self.raster):
                 raise ValueError(f"Punkt {nr} liegt ausserhalb des Rasters")
         return self
+
+
+# Desk (0.39.0). Inhalte sind Text oder ein weiterer Vertrag, nie HTML.
+class _DeskInput(BaseModel):
+    model_config = {
+        "extra": "forbid",
+        "frozen": True,
+        "str_strip_whitespace": True,
+        "str_min_length": 1,
+        "allow_inf_nan": False,
+    }
+
+
+class KiKnopfInput(_DeskInput):
+    bezug: str
+    art: str
+    kontext: str | None = None
+    klein: bool = False
+
+
+class KreisInput(_DeskInput):
+    n: int = Field(ge=0, strict=True)
+    m: int = Field(gt=0, strict=True)
+    teile: tuple[Literal["fertig", "dran", "offen"], ...] = ()
+    groesse: Literal["gross", "mittel", "klein"] = "gross"
+    label: str = "Heute geschafft"
+
+    @model_validator(mode="after")
+    def _teile_pruefen(self) -> KreisInput:
+        if self.n > self.m:
+            raise ValueError("n darf m nicht übersteigen")
+        if self.teile and (
+            len(self.teile) != self.m or self.teile.count("fertig") != self.n
+        ):
+            raise ValueError("Kreis und Teile müssen denselben Stand zeigen")
+        return self
+
+
+class ZiellinieInput(_DeskInput):
+    start: float
+    heute: float
+    ziel: float
+    etappen: tuple[float, ...] = ()
+    einheit: str | None = None
+
+    @model_validator(mode="after")
+    def _reihenfolge(self) -> ZiellinieInput:
+        werte = (self.start, *self.etappen, self.ziel)
+        if not (min(werte) <= self.heute <= max(werte)) or not all(
+            a < b if self.start < self.ziel else a > b for a, b in zip(werte, werte[1:])
+        ):
+            raise ValueError(
+                "Etappen geordnet und heute zwischen Start und Ziel angeben"
+            )
+        return self
+
+
+class Etappe(_DeskInput):
+    titel: str
+    stand: Literal["fertig", "jetzt", "offen"]
+    nebenzeile: str | None = None
+
+
+class EtappenlinieInput(_DeskInput):
+    etappen: tuple[Etappe, ...] = Field(min_length=2)
+    klein: bool = False
+
+
+class WochenkaestchenInput(_DeskInput):
+    wochen: tuple[bool, ...] = Field(min_length=1)
+    label: str
+
+
+class DeskKnopf(_DeskInput):
+    label: str
+    aktion: str
+    form: Literal["normal", "haupt", "still"] = "normal"
+
+
+class Listenzeile(_DeskInput):
+    titel: str
+    nebenzeile: str | None = None
+    datum: str | None = None
+    knopf: DeskKnopf | None = None
+    bezug: str | None = None
+
+    @model_validator(mode="after")
+    def _rechts(self) -> Listenzeile:
+        if self.datum and self.knopf:
+            raise ValueError("Rechts steht entweder ein Datum oder ein Knopf")
+        return self
+
+
+class ListeInput(_DeskInput):
+    zeilen: tuple[Listenzeile, ...]
+
+
+class SchrittInput(_DeskInput):
+    titel: str
+    warum: str
+    knoepfe: tuple[DeskKnopf, ...] = ()
+    knoepfe_oben: bool = False
+    klein: bool = False
+    bezug: str | None = None
+
+
+class BuehneInput(_DeskInput):
+    bild: str
+    alt: str = Field(default="", min_length=0)
+    titel: str
+    text: str | None = None
+    kreis: KreisInput | None = None
+    schritte: tuple[SchrittInput, ...] = ()
+    bezug: str | None = None
+
+    @field_validator("bild")
+    @classmethod
+    def _bildpfad(cls, v: str) -> str:
+        return _sicheres_ziel(v)
+
+
+class AnzeigeInput(_DeskInput):
+    zahl: str
+    satz: str
+    titel: str | None = None
+    bezug: str | None = None
+
+
+class KarteInput(_DeskInput):
+    titel: str
+    nebenzeile: str | None = None
+    inhalt: tuple[
+        KreisInput
+        | ZiellinieInput
+        | EtappenlinieInput
+        | WochenkaestchenInput
+        | ListeInput
+        | SchrittInput,
+        ...,
+    ] = ()
+    bezug: str | None = None
