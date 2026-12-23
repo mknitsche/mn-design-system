@@ -188,6 +188,13 @@ flowables = build_kpi_card(
 )
 ```
 
+## Desk im Web
+
+Die [Desk-Bausteine](mn_design_system/components/_patterns/desk.md) zeigen Tagesstand,
+Etappen und Wochen in Karten und Listen. `render_desk_css()` enthält die gemeinsamen
+Bedienregeln. Für „Sag’s Claude“ liefert `render_ki_knopf_js()` das externe Skript.
+Die Anwendung beantwortet das Ereignis `mn-ki-senden`.
+
 ## Sub-Nav: aktiven Reiter zentrieren (Skript einbinden)
 
 Auf dem Handy ist die Sub-Nav eine scrollbare Leiste. Der Rand-Hinweis (Schatten
