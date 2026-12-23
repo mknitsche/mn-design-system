@@ -6,7 +6,7 @@
 
 ```
 ┌──────────┬──────────┬─────────┐
-│ 30 Tage  │ 90 Tage  │ 1 Jahr  │   <- jede Option mind. 44 x 44 px
+│ 30 Tage  │ 90 Tage  │ 1 Jahr  │   <- jede Option 32 px hoch (Finger 40), mind. 44 px breit
 └──────────┴──────────┴─────────┘
               ^ aktiv (aria-current="page", Akzent auf Indigo-Tint)
 ```
@@ -33,7 +33,8 @@ in Akzentfarbe auf zartem Indigo. Tier-neutral.
 
 ## Verwendete Tokens
 
-- `web.touch-target` (44px) — Mindesthoehe UND Mindestbreite jeder Option (WCAG 2.5.5)
+- `bedien.leiste-hoehe` (32px), `bedien.leiste-hoehe-touch` (40px) — Hoehe jeder Option (seit 0.38.0; WCAG 2.5.8 verlangt 24)
+- `web.touch-target` (44px) — Mindestbreite jeder Option
 - `color.light.surface` — Hintergrund der Leiste
 - `web.color.separator` — Rahmen und Trenner zwischen den Optionen
 - `color.light.text-muted` — Text ruhend (>= 4,5:1 auf Weiss)

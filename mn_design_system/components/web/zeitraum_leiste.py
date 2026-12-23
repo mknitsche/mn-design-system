@@ -61,26 +61,25 @@ def render_zeitraum_leiste_css() -> str:
   background: var(--color-light-surface, #ffffff);
   border: var(--web-stroke-line, 1px) solid var(--web-color-separator, #b4bcc8);
   border-radius: var(--radius-subtle, 2px);
-  overflow: hidden;
+  overflow: auto hidden;
+  scrollbar-width: none;
   font-family: var(--web-font-sans, "Geist"), system-ui, sans-serif;
 }
 .mn-zeitraum-leiste__option {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--web-touch-target, 44px);
+  flex: none;
+  min-height: var(--bedien-leiste-hoehe, 2rem);
   min-width: var(--web-touch-target, 44px);
-  padding: 0 var(--space-4, 16px);
+  padding: 0 var(--space-3, 12px);
   font-size: var(--web-text-ui, 14px);
   line-height: var(--web-leading-ui, 1.35);
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   color: var(--color-light-text-muted, #6b7280);
-  border-right: var(--web-stroke-line, 1px) solid var(--web-color-separator, #b4bcc8);
-}
-.mn-zeitraum-leiste__option:last-child {
-  border-right: 0;
+  border-radius: inherit;
 }
 .mn-zeitraum-leiste__option:hover {
   background: var(--color-light-surface-subtle, #f6f6f6);
@@ -93,5 +92,10 @@ def render_zeitraum_leiste_css() -> str:
 .mn-zeitraum-leiste__option:focus-visible {
   outline: var(--web-stroke-focus, 2px) solid var(--web-color-focus-ring, #4F46E5);
   outline-offset: calc(var(--web-stroke-focus, 2px) * -1);
+}
+@media (pointer: coarse) {
+  .mn-zeitraum-leiste__option {
+    min-height: var(--bedien-leiste-hoehe-touch, 2.5rem);
+  }
 }
 """.strip()

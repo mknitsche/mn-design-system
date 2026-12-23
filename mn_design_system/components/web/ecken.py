@@ -39,6 +39,9 @@ _BEDIEN = (
     ".mn-sub-nav__feld",
     ".mn-zeitraum-leiste",
     ".mn-zeitraum-leiste__option",
+    ".mn-knopf",
+    ".mn-chip",
+    ".mn-etikett",
     ".mn-chat-composer__btn",
     ".mn-chat-tool-badge",
 )

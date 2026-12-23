@@ -1,0 +1,18 @@
+{
+  "bedien": {
+    "_meta": {
+      "value": "Bedien-Schicht (0.38.0, KT-1 2026-12-23): der gemeinsame Kern fuer Knopf, Textweg, Aufklapper, Meta-Zeile, Filterchip, Etikett und Feld aller Webseiten. Gezeichnet wird klein, getroffen wird gross: am Finger traegt eine unsichtbare Flaeche web.touch-target. Eine Webseite weicht ab, indem ihre eigene Gruppe denselben CSS-Namen neu setzt (unterseite.bedien-hoehe -> --bedien-hoehe), nie mit eigenem Knopf-CSS."
+    },
+    "hoehe":            { "value": "1.75rem",  "comment": "Knopf am Rechner (28px) — eine Textzeile mit etwas Luft" },
+    "hoehe-touch":      { "value": "2rem",     "comment": "Knopf am Finger, gezeichnet (32px); die Trefferflaeche ist web.touch-target" },
+    "innen":            { "value": "0.625rem", "comment": "Innenrand links und rechts im Knopf" },
+    "rand":             { "value": "45%",      "comment": "Kraft des Knopfrands: Anteil der Schriftfarbe" },
+    "aufklapper-hoehe": { "value": "2rem",     "comment": "Titelzeile eines Aufklappers am Rechner; am Finger web.touch-target" },
+    "feld-hoehe":       { "value": "2.25rem",  "comment": "Eingabefeld und Auswahl am Rechner (36px); am Finger web.touch-target" },
+    "etikett-hoehe":    { "value": "1.25rem",  "comment": "Etikett ohne Klick (20px)" },
+    "leiste-hoehe":       { "value": "2rem",   "comment": "Feld der Umschalt-Leiste am Rechner (32px)" },
+    "leiste-hoehe-touch": { "value": "2.5rem", "comment": "Feld der Umschalt-Leiste am Finger (40px); die Leiste rollt seitlich, eine groessere Flaeche ausserhalb gaebe es darin nicht" },
+    "winkel":           { "value": "0.5rem",   "comment": "Winkel am Ende der Aufklapper-Zeile" },
+    "meta-luft":        { "value": "2px",      "comment": "Abstand der Meta-Zeile zum Titel darueber" }
+  }
+}
