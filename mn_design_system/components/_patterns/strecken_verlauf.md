@@ -14,7 +14,6 @@
  6:00 ┤         ╰──   ┆← Luecke (kein Wert, z. B. Pause)
       └──┬────┬────┬────┬────┬── km
          1    2    3    4    5
-      ▐████████████████████████▌  ← Zoom-Leiste
  Tempo — über die Strecke in km
 ```
 
@@ -61,7 +60,10 @@ server-gerenderte Tabelle unter dem Diagramm bleibt ohne JavaScript die Darstell
 - **Luecke:** `wert=None` steht in der Option als `null`, `connectNulls` ist aus — die Linie
   bricht ab und beginnt dahinter neu. Eine Luecke ist nie eine Null.
 - **Ohne Werte:** (keine Punkte oder nur Luecken) Achse plus Hinweis „keine Werte“, kein Zoom.
-- **Umgekehrte Achse:** `invertiert=True` setzt `inverse` auf der Werteachse.
+- **Umgekehrte Achse:** `invertiert=True` setzt `inverse` auf der Werteachse; die Einheit
+  steht trotzdem oben.
+- **Zoom (0.40.0):** kein Schieberegler; zwei Finger oder Strg und Mausrad, Doppeltipp
+  setzt zurueck. Keine Legende im Bild.
 - **Zahlen:** deutsch (`Intl`) durch den Loader; `min_sek` rundet auf ganze Sekunden.
 - **Barrierefreiheit:** `role="img"` mit `aria-label`, Legende als Text, Achsentext mit
   AA-Kontrast, `prefers-reduced-motion` schaltet die Animation ab.

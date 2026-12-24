@@ -1,20 +1,24 @@
 # Verlauf-Chart
 
-> Zeitreihen-Diagramm mit Zielband, Ereignis-Marken und Zoom — auf Apache ECharts,
+> Zeitreihen-Diagramm mit Zielband, Ereignis-Marken und Fingerzoom — auf Apache ECharts,
 > selbst gehostet, Farben ausschliesslich aus den Tokens.
 
 ## Anatomie
 
 ```
- kg                                         ── Waage  ┄┄ 7-Tage-Mittel
- 83 ┤      ╭╮                                   (Legende nur bei > 1 Reihe)
- 81 ┤▒▒▒▒▒▒▒▒╲▒▒▒▒▒▒▒▒▒▒╲▒▒▒▒▒▒▒▒  ← Zielband (markArea)
- 79 ┤        ╲╱          ╲╱    ┆ ← Ereignis-Marke (markLine)
-    └──────────────────────────
-      01.08.   01.09.   01.10.
-    ▐█████████████████████████▌  ← Zoom-Leiste (dataZoom slider)
- Waage · 7-Tage-Mittel (gestrichelt). Zielband 78–81 kg
+ kg
+ 84 ┤ ·  ·
+ 82 ┤━━━━━━╲· ·        ·                    ← Glaettung: die eine kraeftige Linie
+ 80 ┤▒▒▒▒▒▒▒╲━━━━━╲▒▒▒▒▒▒▒▒   ━━━━━● 80,7   ← juengster Wert, beschriftet
+ 78 ┤▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒        ← Zielband, sehr leise
+    └──────────────────────────────         · Messwerte: kleine helle Punkte
+      Okt        Nov        Dez               Luecke: die Linie bricht ab
+ ● Waage  ━ 7-Tage-Mittel  ▒ Zielband 78–81 kg   ← Legende (HTML, unter dem Bild)
 ```
+
+Leitgedanke (0.40.0): ein Bild, das man in zwei Sekunden versteht. EINE Linie traegt es,
+alles andere tritt zurueck — wenige runde Achsenwerte, keine Legende und kein Regler im
+Bild, der juengste Wert steht dort, wo die Linie endet.
 
 ## API-Contract
 
@@ -31,9 +35,11 @@
 | `dezimalstellen` | `int` | 0..3 (Achse, Tooltip) |
 | `hoehe` | `Literal[180, 220, 260, 320, 400, 600]` | CSS-Klasse je Stufe, nie `style=` |
 | `beschreibung` | `str \| None` | aria-label; Default `beschreibung_text()` |
+| `form` | `Literal["linie", "spanne"]` | Default `linie`; `spanne` (0.40.0) braucht genau zwei Messreihen links: oberer Wert, unterer Wert |
 
 `VerlaufReihe`: `label` (1..40), `punkte` (darf leer sein), `art` (`messung` =
-durchgezogen, `gleitend` = gestrichelt, ohne Symbole), `achse` (`links` = Default,
+Messwerte, `gleitend` = Glaettung: die kraeftige Linie, neben der die Messwerte nur
+Punkte sind), `achse` (`links` = Default,
 `rechts` = zweite Werteachse, seit 0.18.0). `VerlaufPunkt`: `t`
 (`date` oder `datetime`; ein `datetime` ohne Zone gilt als Europe/Berlin), `wert`
 (endlich — NaN/Infinity sind in JSON nicht darstellbar). `VerlaufMarkierung`: `t`,
@@ -44,7 +50,7 @@ durchgezogen, `gleitend` = gestrichelt, ohne Symbole), `achse` (`links` = Defaul
 | Funktion | Liefert |
 |---|---|
 | `verlauf_chart_option(input)` | ECharts-Option als reines JSON — keine Farbe, keine Funktion |
-| `render_verlauf_chart_html(input, kennung=…)` | `<figure>` mit Flaeche, Datenblock `<kennung>-daten`, Textlegende |
+| `render_verlauf_chart_html(input, kennung=…)` | `<figure data-form=…>` mit Flaeche, Datenblock `<kennung>-daten`, Legende (HTML mit Farbmarken) |
 | `echarts_theme("hell" \| "dunkel")` | Theme aus den Tokens |
 | `render_verlauf_chart_js()` | Loader (registriert beide Themes, startet jede Figur) |
 | `render_verlauf_chart_css()` | Layout, sechs Hoehenklassen, Legende |
@@ -78,17 +84,41 @@ durchgezogen, `gleitend` = gestrichelt, ohne Symbole), `achse` (`links` = Defaul
   (z.B. 7-Tage-Summen neben Tageswerten), ist `yAxis` der Option eine Liste aus linker
   und rechter Achse, die rechten Reihen zeigen mit `yAxisIndex: 1` auf die rechte.
   Beide Achsen tragen dieselbe Einheit (`einheit`) und dieselbe Zahlenschreibweise; die
-  rechte hat eine freie Skala und kein Gitter, der rechte Rand wird auf 48 px verbreitert.
+  rechte hat eine freie Skala und kein Gitter, der rechte Rand ist 48 px breit (der juengste
+  Wert wird dann nicht im Bild beschriftet).
   Zielband und feste Achsengrenzen gelten nur fuer die linke Achse und richten sich nur
-  nach den linken Reihen. Ohne rechte Reihe bleibt `yAxis` ein einzelnes Objekt — die
-  Option ist dann dieselbe wie in 0.17.0. Die Textlegende nennt „(rechte Achse)".
-- **Zoom:** ziehen/pinch (inside) und Leiste; das Mausrad zoomt nur mit Strg, damit die
-  Seite unter dem Zeiger weiter scrollt. `touch-action: pan-y` laesst die Seite
+  nach den linken Reihen. Ohne rechte Reihe bleibt `yAxis` ein einzelnes Objekt. Die
+  Legende nennt „(rechte Achse)".
+- **Rollen der Reihen (0.40.0):** mit einer Glaettung ist sie die Linie (2,5 px, ohne
+  Symbole, monoton geglaettet), und jede Messreihe daneben zeichnet nur helle Punkte in
+  der Farbe ihrer Quelle; die k-te Glaettung traegt die Farbe der k-ten Messreihe. Ohne
+  Glaettung ist die Messreihe die Linie (bis 60 Punkte mit Symbolen). Eine einzelne
+  durchgehende Linie ohne Zielband bekommt eine zarte Flaeche.
+- **Juengster Wert:** hervorgehobener Punkt am Ende jeder Linie; bei genau einer Linie
+  (und ohne rechte Achse) steht der Wert rechts daneben, der rechte Rand waechst mit der
+  Laenge der Zahl. Bei mehreren Linien steht er halbfett in der Legende.
+- **Luecken:** liegen zwei Nachbarpunkte weiter auseinander als das Vierfache des
+  ueblichen Abstands (Median) und mehr als drei Tage, bricht die Linie ab (Paar ohne
+  Wert, `connectNulls` aus). Ein Wert, der dadurch allein steht, bleibt als Punkt sichtbar.
+- **Form `spanne`:** je Zeitpunkt, an dem beide Reihen einen Wert haben, ein senkrechter
+  Strich vom unteren zum oberen Wert, an beiden Enden ein Punkt in der Farbe der Reihe;
+  ein Wert ohne Gegenstueck bleibt als Punkt. Keine Linie verbindet Messungen. Die Option
+  hat dann drei Reihen (Striche, oben, unten); die Striche schweigen im Tooltip.
+- **Achsen:** Werteachse mit rund vier Abschnitten; mit Zielband feste runde Grenzen und
+  fester Schritt, nie unter null, wenn nichts darunter liegt. Zeitachse: Fenster bis 62
+  Tage tagesgenau („5. Dez"), laengere nur Monate („Okt"), am Jahreswechsel das Jahr.
+- **Auftraege an den Loader:** Schluessel mit Vorsatz `mn` in einer Reihe sind kein
+  ECharts — `mnFarbe` (Platz in der Farbfolge), `mnEndwert` (juengsten Wert beschriften),
+  `mnForm` (`hintergrund`, `spanne`: Deckkraft je Schema). Der Loader setzt sie aus dem
+  Theme um und entfernt sie; die Option bleibt ohne Farbe und ohne Funktion.
+- **Zoom:** zwei Finger oder ziehen (inside); das Mausrad zoomt nur mit Strg, damit die
+  Seite unter dem Zeiger weiter scrollt; Doppeltipp oder Doppelklick setzt zurueck. Kein
+  Schieberegler — den Zeitraum waehlt die Seite. `touch-action: pan-y` laesst die Seite
   senkrecht scrollen.
 - **Zahlen und Daten:** deutsch (`Intl`, Komma, Tausenderpunkt) durch den Loader aus
   `data-dezimalstellen` und der Einheit; die Option bleibt reines JSON.
 - **Barrierefreiheit:** `role="img"` mit `aria-label` (Letztstand, Zeitraum), Legende als
-  Text unter dem Diagramm, Achsentext mit AA-Kontrast; `prefers-reduced-motion` schaltet
+  Text mit Farbmarke unter dem Diagramm (Punkt = Messwerte, Strich = Linie), Achsentext mit AA-Kontrast; `prefers-reduced-motion` schaltet
   die Animation ab.
 
 ## Verwendete Tokens
@@ -96,7 +126,8 @@ durchgezogen, `gleitend` = gestrichelt, ohne Symbole), `achse` (`links` = Defaul
 - Reihen: `color.diagram.{indigo,teal,amber,azure}.base`
 - Text/Achsen: `color.{light,dark}.text-muted`, Gitter `color.grey.200` / `color.dark.border`
 - Zielband: `color.status.success-bg` (hell), `color.status.success` mit Deckkraft (dunkel)
-- Zoom-Leiste: `color.{light,dark}.accent`, `accent-soft`
+- Ring um den juengsten Wert: `color.{light,dark}.surface`; sein Text `color.{light,dark}.text`
+- Legende: `color.diagram.*.base` als Farbmarke, `color.status.success-bg` fuer das Band
 - Schrift: `web.font.sans` (`css_font_stack`), Groesse `web.text.caption`
 
 ## Plattform-Implementierungen

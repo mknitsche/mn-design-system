@@ -10,6 +10,41 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.40.0] — 2026-12-24
+
+### Geändert — Verlauf-Chart: ein ruhiges Bild
+
+- Eine kräftige Linie trägt das Diagramm. Gibt es eine Glättung (`art="gleitend"`),
+  ist sie diese Linie (durchgezogen, nicht mehr gestrichelt), und die Messwerte
+  stehen als kleine helle Punkte in derselben Farbe dahinter.
+- Der jüngste Wert ist als Punkt hervorgehoben und am Ende der Linie beschriftet.
+  Bei mehreren Linien steht er in der Legende unter dem Diagramm.
+- Eine große Lücke in den Daten unterbricht die Linie (mehr als das Vierfache des
+  üblichen Abstands, mindestens drei Tage), statt sie mit einem Strich zu
+  überbrücken.
+- Der Schieberegler unter dem Diagramm entfällt. Zoomen mit zwei Fingern oder
+  Strg und Mausrad bleibt, ein Doppeltipp setzt zurück.
+- Die Legende steht nur noch unter dem Diagramm, mit Farbmarke je Reihe
+  (`verlauf-chart__reihe--f0` … `--f3`). Im Bild lag sie auf der Einheit.
+- Wenige runde Achsenwerte, die Zeitachse nennt Monate beim Namen („Okt“, „Nov“)
+  und Tage nur in kurzen Fenstern („5. Dez“). Die Werteachse beginnt nie unter
+  null, wenn nichts darunter liegt. Ereignis-Marken sind waagerecht beschriftet.
+- Der Strecken-Verlauf folgt: ohne Schieberegler und Bildlegende, die Einheit
+  steht auch bei umgekehrter Achse oben.
+
+### Neu
+
+- `VerlaufChartInput.form = "spanne"`: zwei zusammen gemessene Reihen (oberer und
+  unterer Wert) als senkrechter Strich je Messung mit einem Punkt an jedem Ende.
+
+### Für Verwender
+
+- Die Option enthält Schlüssel mit Vorsatz `mn` (`mnFarbe`, `mnEndwert`, `mnForm`).
+  Der Loader setzt sie um und entfernt sie. Loader, CSS und HTML gehören zusammen
+  und müssen aus derselben Fassung stammen.
+- Die Textlegende ist HTML (`<span>` je Reihe), der Zusatz „(gestrichelt)“ entfällt.
+- `option["legend"]` und der zweite `dataZoom`-Eintrag gibt es nicht mehr.
+
 ## [0.39.0] — 2026-12-23
 
 ### Neu
