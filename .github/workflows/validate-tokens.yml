@@ -29,6 +29,10 @@ jobs:
       - name: Validate (WCAG-AA + Required Tokens)
         run: npm run validate
 
-      - name: Verify dist is up-to-date
+      # Alle fuenf Ausgaben, schon im Pull Request; bis 0.41.0 pruefte ein zweiter
+      # Workflow Python, LaTeX und Swift erst nach dem Merge.
+      - name: Verify generated tokens (CSS, JSON, Python, LaTeX, Swift)
         run: |
-          git diff --exit-code dist/ || (echo "dist/ is out of sync - run 'npm run build' locally and commit" && exit 1)
+          git diff --exit-code -- dist/ mn_design_system/tokens.py \
+            mn_design_system/latex/mn-design.sty Sources/MKNDesignTokens/MKNTokens.swift \
+            || (echo "generated tokens are out of sync - run 'npm run build' locally and commit" && exit 1)

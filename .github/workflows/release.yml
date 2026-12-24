@@ -27,9 +27,8 @@ jobs:
           node-version: "20"
 
       - name: Install npm dependencies
-        # `npm install` (nicht `npm ci`): package-lock.json ist im Submodul-
-        # .gitignore (Solo-Maintainer-Entscheidung S238). `npm ci` braucht
-        # einen Lock-File, `npm install` nicht.
+        # `npm install` (nicht `npm ci`): package-lock.json steht in .gitignore,
+        # und `npm ci` braucht einen Lock-File.
         run: npm install
 
       - name: Build tokens (Style Dictionary → mn_design_system/tokens.py)

@@ -5,7 +5,7 @@ Phosphor-Icon-Web-Font (CDN oder selbst gehostet) plus optional Komponenten-CSS.
 
 Konsumenten-Voraussetzung: Phosphor Web-Font einbinden, z.B.
     <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.x/src/regular/style.css">
-oder selbst-gehostet aus dem Submodul-Font-Verzeichnis.
+oder selbst-gehostet aus dem Schriftordner des Pakets.
 """
 
 from __future__ import annotations

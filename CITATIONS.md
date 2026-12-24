@@ -41,7 +41,7 @@ Lizenzen + Quellenangaben aller verwendeten Schriften, Symbole und Inspirationsq
 - **Designer:** Tobias Fried & Helena Zhang
 - **Lizenz:** MIT License
 - **URL:** https://phosphoricons.com/
-- **Verwendung:** UI-Symbole (PUA E000–F8FF), insgesamt 1.512 Glyphen in 6 Stilen
+- **Verwendung:** UI-Symbole (PUA E000–F8FF), 1.513 Symbole je Stil; im Paket liegen 5 Stile (Regular, Light, Bold, Fill, Duotone)
 - **Beispiel:** `caret-right` (U+E13A) als Bullet-Glyph
 
 ## Bibliotheken im Paket
