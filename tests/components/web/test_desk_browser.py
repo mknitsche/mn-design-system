@@ -199,7 +199,7 @@ def test_ki_aufnahme_haengt_die_umschrift_an_den_getippten_text(browser, tmp_pat
         dialog, text = page.get_by_role("dialog"), page.locator("textarea")
         knopf, senden = page.locator("[data-aufnehmen]"), page.locator("[data-senden]")
         knopf.click()
-        expect(knopf).to_have_text("Aufnahme beenden")
+        expect(knopf).to_have_text("Beenden")
         expect(page.get_by_role("status")).to_contain_text("höchstens 10 Minuten")
         expect(page.get_by_role("status")).to_contain_text(
             "Bleibt auf dem eigenen Server."
@@ -210,7 +210,7 @@ def test_ki_aufnahme_haengt_die_umschrift_an_den_getippten_text(browser, tmp_pat
         text.fill("Vorher")
         expect(senden).to_be_disabled()
         knopf.click()
-        expect(knopf).to_have_text("Umschrift abbrechen")
+        expect(knopf).to_have_text("Abbrechen")
         assert page.evaluate(
             "[ton.bezug, ton.art, ton.aufnahme.size, ton.aufnahme.type, ton.signal.aborted, mikro.aus]"
         ) == ["b1", "karte", 3, "audio/mp4", False, 1]
@@ -223,6 +223,27 @@ def test_ki_aufnahme_haengt_die_umschrift_an_den_getippten_text(browser, tmp_pat
         page.evaluate("ton.fertig('doppelt')")
         expect(text).to_have_value("Vorher getippt. Dann gesprochen.")
         assert page.evaluate("verstoesse") == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("breite", [360, 393, 1280])
+def test_ki_aufnahme_haelt_die_knoepfe_in_einer_reihe(browser, tmp_path, breite):
+    """Die lange Statuszeile steht unter den Knöpfen: daneben blieb ihr die Breite eines Zeichens."""
+    page = _aufnahmeseite(browser, tmp_path, breite=breite)
+    try:
+        page.locator(".mn-ki__auf").click()
+        knopf, senden = page.locator("[data-aufnehmen]"), page.locator("[data-senden]")
+        status = page.get_by_role("status")
+        ruhe = knopf.bounding_box(), senden.bounding_box()
+        assert ruhe[0]["y"] == ruhe[1]["y"]
+        knopf.click()
+        expect(status).to_contain_text("Bleibt auf dem eigenen Server.")
+        assert senden.bounding_box() == ruhe[1]
+        assert knopf.bounding_box()["y"] == ruhe[0]["y"]
+        box = status.bounding_box()
+        assert box["y"] >= ruhe[1]["y"] + ruhe[1]["height"]
+        assert box["height"] < 70
     finally:
         page.close()
 
@@ -240,7 +261,7 @@ def test_ki_aufnahme_ausfall_laesst_das_schreiben_frei(browser, tmp_path, fall):
         text.fill("Getippt")
         knopf.click()
         if fall != "gesperrt":
-            expect(knopf).to_have_text("Aufnahme beenden")
+            expect(knopf).to_have_text("Beenden")
             knopf.click()
         if fall == "nichts":
             page.evaluate("ton.fertig('')")
@@ -271,13 +292,17 @@ def test_ki_aufnahme_schliessen_verwirft_und_die_grenze_beendet(browser, tmp_pat
         auf, knopf = page.locator(".mn-ki__auf"), page.locator("[data-aufnehmen]")
         auf.click()
         knopf.click()
-        expect(knopf).to_have_text("Aufnahme beenden")
+        expect(knopf).to_have_text("Beenden")
         page.get_by_text("Schließen", exact=True).click()
+        # Das Ereignis `close` kommt erst nach dem Tipp; danach ist das Mikrofon frei und nichts unterwegs.
+        page.evaluate("""async () => {
+          for (let i = 0; i < 100 && !mikro.aus; i++) await new Promise(r => setTimeout(r, 5));
+        }""")
         assert page.evaluate("[mikro.aus, typeof ton]") == [1, "undefined"]
         auf.click()
         knopf.click()
         # Ohne weiteren Tipp: nach der Grenze wird umgeschrieben, was da ist.
-        expect(knopf).to_have_text("Umschrift abbrechen")
+        expect(knopf).to_have_text("Abbrechen")
         assert page.evaluate("[mikro.aus, ton.aufnahme.size]") == [2, 3]
     finally:
         page.close()

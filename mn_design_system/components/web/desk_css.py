@@ -119,6 +119,9 @@ _KI = """
 .mn-ki__feld b, .mn-ki__feld .mn-desk-kopf > .mn-knopf { flex: none; }
 .mn-ki__feld .mn-desk-kopf > .mn-desk-meta { flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mn-ki__feld .mn-desk-kopf > [role="status"] { flex: 1; }
+.mn-ki__feld .mn-desk-kopf:has(> [data-aufnehmen]) { flex-wrap: wrap; min-height: 0; gap: var(--space-2, 8px); }
+.mn-ki__feld [data-aufnehmen] ~ [role="status"]:not(:empty) { order: 1; flex: 1 0 100%; }
+.mn-ki__feld [data-aufnehmen] ~ [data-senden] { margin-inline-start: auto; }
 .mn-ki__feld .mn-desk-aktionen { gap: var(--space-2, 8px); }
 .mn-ki__feld > :is(.mn-desk-aktionen, .mn-desk-kopf:last-child) { margin-top: var(--space-3, 12px); }
 .mn-ki__feld .mn-feld {
