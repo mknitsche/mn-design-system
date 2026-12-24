@@ -92,6 +92,33 @@ den Text. Die Gerätetastatur kann diktieren. Bei Unterstützung für lokale
 Spracherkennung erscheint zusätzlich „Diktieren“. Das Skript fordert nur
 lokale Erkennung an. Ohne verfügbares Sprachpaket bleibt die Tastatureingabe.
 
+**Aufnahme auf Wunsch der Anwendung.** Mit `data-sprache="aufnahme"` am
+Script-Tag kommt „Aufnehmen“ dazu; ohne die Angabe ändert sich nichts. Die
+Angabe wird bei jedem Öffnen gelesen, die Anwendung kann sie also auch nach dem
+Laden setzen. `data-aufnahme-sekunden` nennt die längste Aufnahme (Vorgabe 600),
+`data-sprach-hinweis` sagt beim Aufnehmen, wohin die Sprache geht. Das Feld
+bleibt durchgehend beschreibbar. Ein Tipp neben den Dialog schließt ihn beim
+Aufnehmen nicht; „Schließen“ und Escape verwerfen die Aufnahme. Solange
+aufgenommen oder umgeschrieben wird, trägt der Dialog `data-aufnahme`
+(`laeuft`, `umschrift`).
+
+Der Baustein selbst schreibt nichts um und verschickt nichts. Er löst am
+Auslöser `mn-ki-umschrift` aus (`detail`: `bezug`, `art`, `aufnahme` als Blob,
+`signal`, `fertig(text, hinweis)`). Der Text kommt ans Ende des Feldes, der
+Hinweis in die Statuszeile. `signal` bricht ab, wenn jemand nicht warten will.
+
+```js
+document.addEventListener("mn-ki-umschrift", async event => {
+  event.preventDefault()
+  const { aufnahme, signal, fertig } = event.detail
+  try {
+    fertig(await umschreiben(aufnahme, signal))
+  } catch {
+    fertig("", "Die Umschrift ist ausgefallen.")
+  }
+})
+```
+
 „Senden“ oder Strg-/Cmd-Eingabe löst am Auslöser das aufsteigende und
 abbrechbare Ereignis `mn-ki-senden` aus. Die Anwendung übernimmt es synchron
 mit `preventDefault()` und ruft nach Abschluss genau einmal `fertig` auf.

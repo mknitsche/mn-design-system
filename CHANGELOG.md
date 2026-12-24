@@ -10,6 +10,13 @@ oder Doku.
 
 ## [Unreleased]
 
+### Neu
+
+- „Sag’s Claude“ kann auf Wunsch der Anwendung aufnehmen: mit
+  `data-sprache="aufnahme"` am Script-Tag erscheint „Aufnehmen“, und die
+  Anwendung bekommt die Aufnahme über das Ereignis `mn-ki-umschrift`. Ohne die
+  Angabe bleibt der Dialog unverändert.
+
 ## [0.40.0] — 2026-12-24
 
 ### Geändert — Verlauf-Chart: ein ruhiges Bild
