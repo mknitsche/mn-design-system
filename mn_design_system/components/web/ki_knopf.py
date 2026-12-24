@@ -70,7 +70,7 @@ def render_ki_knopf_js() -> str:
       senden.disabled = text.readOnly || !!sprache || !!aufnahme || !text.value.trim();
       diktat.disabled = text.readOnly || !!aufnahme;
       aufnehmen.disabled = text.readOnly || (!!sprache && !aufnahme);
-      aufnehmen.textContent = {laeuft: 'Aufnahme beenden', umschrift: 'Umschrift abbrechen'}[aufnahme] || 'Aufnehmen';
+      aufnehmen.textContent = {laeuft: 'Beenden', umschrift: 'Abbrechen'}[aufnahme] || 'Aufnehmen';
       if (aufnahme) feld.dataset.aufnahme = aufnahme;
       else delete feld.dataset.aufnahme;
       antworten.forEach(knopf => knopf.disabled = text.readOnly || !!sprache);
