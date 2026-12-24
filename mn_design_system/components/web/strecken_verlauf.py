@@ -59,17 +59,19 @@ def strecken_verlauf_option(chart: StreckenVerlaufInput) -> dict[str, object]:
     werteachse: dict[str, object] = {
         "type": "value",
         "scale": True,
+        "splitNumber": 3,
         "inverse": chart.invertiert,
     }
     if chart.einheit:
         werteachse["name"] = chart.einheit
-        werteachse["nameLocation"] = "end"
+        # Der Name steht oben: bei umgekehrter Achse ist das ihr Anfang.
+        werteachse["nameLocation"] = "start" if chart.invertiert else "end"
         werteachse["nameTextStyle"] = {"align": "left"}
 
     option: dict[str, object] = {
         "animationDuration": 300,
         "aria": {"enabled": True, "label": {"description": chart.beschreibung_text()}},
-        "grid": {"left": 48, "right": 28, "top": 32, "bottom": 56},
+        "grid": {"left": 48, "right": 28, "top": 30, "bottom": 28},
         "xAxis": {
             "type": "value",
             "min": 0,
@@ -83,13 +85,8 @@ def strecken_verlauf_option(chart: StreckenVerlaufInput) -> dict[str, object]:
         "series": [_reihe_option(r) for r in chart.reihen],
         "tooltip": {"trigger": "axis", "renderMode": "richText", "confine": True},
     }
-    if len(chart.reihen) > 1:
-        option["legend"] = {"show": True, "top": 0, "right": 12}
     if chart.hat_werte():
-        option["dataZoom"] = [
-            {"type": "inside", "zoomOnMouseWheel": "ctrl"},
-            {"type": "slider", "height": 18, "bottom": 6},
-        ]
+        option["dataZoom"] = [{"type": "inside", "zoomOnMouseWheel": "ctrl"}]
     else:
         option["graphic"] = {
             "type": "text",

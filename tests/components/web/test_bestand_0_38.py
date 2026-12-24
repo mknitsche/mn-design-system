@@ -1,4 +1,5 @@
-"""UTF-8-Prüfsummen aller bisherigen Web-Renderer, erhoben auf 78bbe49 (0.38.0)."""
+"""UTF-8-Prüfsummen aller bisherigen Web-Renderer, erhoben auf 78bbe49 (0.38.0); die vier Ausgaben des
+Verlauf-Diagramms (HTML, CSS, Loader, Strecken-HTML) neu erhoben mit 0.40.0 (neues Bild)."""
 
 import json
 from hashlib import sha256

@@ -959,6 +959,10 @@ class VerlaufChartInput(BaseModel):
        Klasse; ein `style=`-Attribut gibt es bewusst nie).
     beschreibung: aria-label der Flaeche; ohne Angabe liefert
        `beschreibung_text()` einen Text aus Titel, Einheit, Letztstand, Zeitraum.
+    form: "linie" (Default) oder "spanne" (0.40.0) — zwei Messreihen, die zusammen
+       gemessen werden (oberer und unterer Wert): je Zeitpunkt ein senkrechter Strich
+       zwischen beiden Werten statt zweier Linien. Genau zwei Reihen, die erste ist
+       der obere Wert.
     """
 
     model_config = {"extra": "forbid", "frozen": True}
@@ -974,11 +978,20 @@ class VerlaufChartInput(BaseModel):
     dezimalstellen: int = Field(default=1, ge=0, le=3)
     hoehe: Literal[180, 220, 260, 320, 400, 600] = 260
     beschreibung: str | None = None
+    form: Literal["linie", "spanne"] = "linie"
 
     @model_validator(mode="after")
     def _fenster_und_zielband(self) -> VerlaufChartInput:
         if self.von >= self.bis:
             raise ValueError("von muss vor bis liegen")
+        if self.form == "spanne" and (
+            len(self.reihen) != 2
+            or any(r.art != "messung" or r.achse != "links" for r in self.reihen)
+        ):
+            raise ValueError(
+                'form "spanne" braucht genau zwei Messreihen auf der linken Achse '
+                "(oberer Wert, unterer Wert)"
+            )
         if self.reihen[0].achse != "links":
             raise ValueError(
                 "die erste Reihe liegt auf der linken Achse (sie traegt Zielband, "
