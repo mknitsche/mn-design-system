@@ -14,7 +14,8 @@ oder Doku.
 
 - „Sag’s Claude“ kann auf Wunsch der Anwendung aufnehmen: mit
   `data-sprache="aufnahme"` am Script-Tag erscheint „Aufnehmen“, und die
-  Anwendung bekommt die Aufnahme über das Ereignis `mn-ki-umschrift`. Ohne die
+  Anwendung bekommt die Aufnahme über das Ereignis `mn-ki-umschrift`. Sie bleibt
+  im Speicher der Seite, bis ihr Text da ist oder jemand sie verwirft. Ohne die
   Angabe bleibt der Dialog unverändert.
 
 ## [0.40.0] — 2026-12-24
