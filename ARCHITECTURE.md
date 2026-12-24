@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-12-24 (v0.39.1). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-24 (v0.40.0). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >
@@ -120,7 +120,7 @@ auf `color.tier.<tier>.*`: **bibliothek, atelier, kabinett, start, observatorium
 | `sparkline` | Kleines Verlaufs-SVG |
 | `wetter_strip` | Wetter-Tabelle mit Phosphor-Icons |
 | `zeitraum_leiste` | Segment-Leiste aus Links (`?tage=30\|90\|365`), ohne Skript |
-| `verlauf_chart` | Zeitreihen-Diagramm auf Apache ECharts: `verlauf_chart_option()` liefert die Option als reines JSON, das Rendern uebernimmt die vendorte Bibliothek |
+| `verlauf_chart` | Zeitreihen-Diagramm auf Apache ECharts: `verlauf_chart_option()` liefert die Option als reines JSON, das Rendern uebernimmt die vendorte Bibliothek. Seit 0.40.0 traegt eine kraeftige Linie das Bild (Messwerte als helle Punkte dahinter, juengster Wert beschriftet, Luecken unterbrechen die Linie); Form `spanne` fuer zwei zusammen gemessene Werte |
 | `strecken_verlauf` | Diagramm ueber die Strecke (0.26.0): waagerechte Achse in km, Luecke statt Wert, Werteachse umkehrbar, Wertformat Minuten:Sekunden; Loader und CSS des Verlauf-Charts (`data-achse="strecke"`) |
 | `streckenform` | Streckenform (0.26.0): Linie aus normierten Rasterpunkten als Server-SVG mit Start- und Zielmarke, ohne Karte und ohne Skript |
 | `chat_composer`, `chat_stream`, `status_banner`, `stream_cursor` | Bausteine des Twin-Chats (`/kabinett/chat`); Contracts in `chat_contracts.py`, Nachrichten werden clientseitig eingehaengt |

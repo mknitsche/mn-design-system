@@ -151,6 +151,30 @@ def _diagramme() -> dict[str, VerlaufChartInput]:
             dezimalstellen=0,
             **fenster,
         ),
+        # 0.40.0: zwei Werte je Messung als Spanne (erfundene Werte)
+        "druck": VerlaufChartInput(
+            titel="Druck",
+            einheit="mmHg",
+            reihen=[
+                VerlaufReihe(
+                    label="oben",
+                    punkte=[
+                        VerlaufPunkt(t=d, wert=126 + (i % 5))
+                        for i, d in enumerate(tage[::3])
+                    ],
+                ),
+                VerlaufReihe(
+                    label="unten",
+                    punkte=[
+                        VerlaufPunkt(t=d, wert=82 + (i % 4))
+                        for i, d in enumerate(tage[::3])
+                    ],
+                ),
+            ],
+            dezimalstellen=0,
+            form="spanne",
+            **fenster,
+        ),
         "leer": VerlaufChartInput(
             titel="HRV",
             einheit="ms",
@@ -409,8 +433,11 @@ class TestBausteine:
     def test_linie_in_der_theme_farbe(self, seite):
         assert seite.pixel("puls", _rgb("color.diagram.indigo.base")) > 200
 
-    def test_gleitende_reihe_zweite_theme_farbe(self, seite):
-        assert seite.pixel("gewicht", _rgb("color.diagram.teal.base")) > 100
+    def test_glaettung_in_der_farbe_ihrer_messreihe(self, seite):
+        """0.40.0: Mittel und Messwerte sind dieselbe Groesse und tragen eine Farbe —
+        die zweite Theme-Farbe kommt in diesem Diagramm nicht mehr vor."""
+        assert seite.pixel("gewicht", _rgb("color.diagram.indigo.base")) > 100
+        assert seite.pixel("gewicht", _rgb("color.diagram.teal.base")) < 10
 
     def test_mark_area_zielband(self, seite):
         zielband = _rgb("color.status.success-bg")
@@ -438,18 +465,85 @@ class TestBausteine:
         assert spalte("2026-09-20") > 30
         assert spalte("2026-09-28") < 10  # Gegenprobe: eine Woche daneben keine Linie
 
-    def test_legende_nur_bei_mehreren_reihen(self, seite):
-        band = (500, 0, 1000, 28)  # rechts oben
-        assert seite.pixel("gewicht", region=band) > 100
-        assert seite.pixel("puls", region=band) == 0
+    def test_legende_steht_unter_dem_bild_mit_der_farbe_der_reihe(self, seite):
+        """0.40.0: keine Legende im Bild; die Marke vor dem Legendeneintrag traegt die
+        Farbe, die der Loader der Reihe gibt."""
+        assert not seite.chart_js(
+            "gewicht", "(c) => (c.getOption().legend || []).length"
+        )
+        marke = seite.js(
+            """() => getComputedStyle(document.querySelector(
+                 '[data-verlauf-chart=druck] .verlauf-chart__reihe--f1'), '::before')
+               .backgroundColor"""
+        )
+        r, g, b = _rgb("color.diagram.teal.base")
+        assert marke == f"rgb({r}, {g}, {b})"
+        farbe = seite.chart_js(
+            "druck", "(c) => c.getOption().series[2].itemStyle.color"
+        )
+        assert farbe == get("color.diagram.teal.base")
 
-    def test_zoom_slider_zeichnet_sich(self, seite):
-        slider = (0, 230, 1000, 260)  # bottom: 6, height: 18 in einer 260-px-Flaeche
-        akzent_weich = _rgb("color.light.accent-soft")
-        assert seite.pixel("gewicht", akzent_weich, region=slider, toleranz=2) > 10000
+    def test_kein_schieberegler(self, seite):
+        typen = seite.chart_js(
+            "gewicht", "(c) => c.getOption().dataZoom.map(z => z.type)"
+        )
+        assert typen == ["inside"]
+
+    def test_auftraege_an_den_loader_sind_umgesetzt_und_entfernt(self, seite):
+        reste = seite.chart_js(
+            "gewicht",
+            "(c) => c.getOption().series.flatMap("
+            "s => Object.keys(s).filter(k => k.startsWith('mn')))",
+        )
+        assert reste == []
+
+    def test_juengster_wert_steht_beschriftet_rechts_der_linie(self, seite):
+        """Rechts der Zeichenflaeche steht die Zahl in der Textfarbe (nicht gedaempft)."""
+        breite = seite.js(
+            "document.querySelector('[data-verlauf-chart=puls] canvas').width"
+        )
+        plot_rechts = seite.chart_js(
+            "puls",
+            "(c) => { const r = c.getModel().getComponent('grid', 0)"
+            ".coordinateSystem.getRect(); return r.x + r.width; }",
+        )
+        rand = (round(plot_rechts) + 6, 0, breite, 220)
         assert (
-            seite.pixel("leer", akzent_weich, toleranz=2) == 0
-        )  # ohne Daten kein Slider
+            seite.pixel("puls", _rgb("color.light.text"), region=rand, toleranz=12) > 20
+        )
+
+    def test_spanne_zeichnet_beide_enden_und_schweigt_im_tooltip(self, seite):
+        assert seite.pixel("druck", _rgb("color.diagram.indigo.base")) > 60
+        assert seite.pixel("druck", _rgb("color.diagram.teal.base")) > 60
+        text = seite.chart_js(
+            "druck",
+            """(c) => c.getOption().tooltip[0].formatter([
+              {axisValue: new Date(2026, 6, 20).getTime(), marker: '*', seriesIndex: 0,
+               seriesName: 'Spanne', value: ['2026-07-20', 84]},
+              {axisValue: new Date(2026, 6, 20).getTime(), marker: '*', seriesIndex: 1,
+               seriesName: 'oben', value: ['2026-07-20', 128]}
+            ])""",
+        )
+        assert text == "20.07.2026\n* oben: 128 mmHg"
+
+    def test_luecke_bleibt_im_tooltip_ohne_zeile(self, seite):
+        text = seite.chart_js(
+            "gewicht",
+            """(c) => c.getOption().tooltip[0].formatter([
+              {axisValue: 0, marker: '*', seriesIndex: 0, seriesName: 'Waage',
+               value: ['2026-09-01T00:00:00', null]}
+            ])""",
+        )
+        assert text == ""
+
+    def test_zeitachse_nennt_deutsche_monate(self, seite):
+        namen = seite.chart_js(
+            "gewicht",
+            "(c) => c.getModel().getComponent('xAxis', 0).axis.getViewLabels()"
+            ".map(l => l.formattedLabel)",
+        )
+        # die Achsenenden zaehlt ECharts mit; gezeichnet werden sie nicht (kein runder Wert)
+        assert namen[1:-1] == ["Aug", "Sep", "Okt"], namen
 
     def test_zoom_inside_mit_strg_und_mausrad(self, browser, server):
         """Eigene Seite: das Zoomen veraendert den Zustand und soll keinen anderen
@@ -474,6 +568,9 @@ class TestBausteine:
             s.page.wait_for_timeout(300)
             start, ende = zoom()
             assert ende - start < 100, (start, ende)  # herangezoomt
+            s.page.mouse.dblclick(*s.mitte("puls", 0.5, 0.45))  # 0.40.0: zurueck
+            s.page.wait_for_timeout(300)
+            assert zoom() == [0, 100]
         finally:
             ctx.close()
 
@@ -539,18 +636,20 @@ class TestZweiteWerteachse:
         assert text == ["1.235", "1.235", "80"]  # dezimalstellen=0: kein Komma, Punkt
 
     def test_jede_reihe_nutzt_ihre_eigene_skala(self, seite):
-        """Teilten sie eine Achse (0..80), laege die Tageslinie (bis 12) nur im unteren
-        Sechstel. Mit eigener Skala reicht sie in das obere Drittel der Flaeche, und die
+        """Teilten sie eine Achse (0..80), laege der hoechste Tageswert (12) nur im unteren
+        Sechstel. Mit eigener Skala liegt er im oberen Drittel der Flaeche, und die
         Summe (30..80) ist ueberhaupt zu sehen."""
-        breite = seite.js(
-            "document.querySelector('[data-verlauf-chart=zwei-achsen] canvas').width"
+        y_tag, y_summe, oben, hoehe = seite.chart_js(
+            "zwei-achsen",
+            """(c) => {
+              const r = c.getModel().getComponent('grid', 0).coordinateSystem.getRect();
+              return [c.convertToPixel({yAxisIndex: 0}, 12),
+                      c.convertToPixel({yAxisIndex: 1}, 80), r.y, r.height];
+            }""",
         )
-        oben = (0, 32, breite, 32 + 60)  # oberes Drittel der Plotflaeche (32..204)
-        assert (
-            seite.pixel("zwei-achsen", _rgb("color.diagram.indigo.base"), region=oben)
-            > 15
-        )
-        assert seite.pixel("zwei-achsen", _rgb("color.diagram.teal.base")) > 100
+        assert y_tag < oben + hoehe / 3
+        assert y_summe < oben + hoehe / 3
+        assert seite.pixel("zwei-achsen", _rgb("color.diagram.indigo.base")) > 100
 
     def test_beschriftung_der_rechten_achse_steht_im_rechten_rand(self, seite):
         """Der Plot endet 48 px vor dem rechten Rand; in diesem Streifen stehen Zahlen
@@ -585,7 +684,7 @@ class TestErsteReiheOhnePunkte:
         assert seite.pixel("erste-leer", zielband, toleranz=0) > 5000
 
     def test_zweite_reihe_wird_gezeichnet(self, seite):
-        assert seite.pixel("erste-leer", _rgb("color.diagram.teal.base")) > 100
+        assert seite.pixel("erste-leer", _rgb("color.diagram.indigo.base")) > 100
 
     def test_kein_hinweis_leeres_fenster(self, seite):
         """Es gibt Werte im Fenster (die zweite Reihe): kein „keine Werte"-Text, dafuer

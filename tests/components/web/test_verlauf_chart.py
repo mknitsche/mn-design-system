@@ -87,6 +87,13 @@ def _hex_alle(node) -> set[str]:
     return set(re.findall(r"#[0-9a-fA-F]{3,8}\b", json.dumps(node)))
 
 
+def _caption_text(html: str) -> str:
+    """Text der Legende: die Eintraege (``<span>``) mit „ · “ verbunden, ohne Tags."""
+    caption = html.split("<figcaption>")[1].split("</figcaption>")[0]
+    teile = re.findall(r"<span[^>]*>(.*?)</span>", caption)
+    return " · ".join(re.sub(r"<[^>]+>", "", t) for t in teile)
+
+
 def _daten_block(html: str) -> str:
     m = re.search(
         r'<script type="application/json" id="[a-z0-9-]+-daten">(.*?)</script>',
@@ -162,13 +169,145 @@ class TestOption:
         data = verlauf_chart_option(_chart(reihen=[reihe]))["series"][0]["data"]
         assert [d[1] for d in data] == [1.0, 2, 3.0]
 
-    def test_gleitend_ist_gestrichelt_ohne_symbole(self):
+    def test_glaettung_traegt_das_bild_messwerte_stehen_als_punkte_dahinter(self):
+        """0.40.0: die Glaettung ist die kraeftige Linie (durchgezogen, ohne Symbole,
+        juengster Wert beschriftet), die Messreihe daneben nur helle Punkte ohne Linie —
+        beide in derselben Farbe."""
         c = _chart(reihen=[_reihe("Messung"), _reihe("7-Tage", art="gleitend")])
         mess, gleit = verlauf_chart_option(c)["series"]
-        assert gleit["lineStyle"]["type"] == "dashed"
-        assert gleit["symbol"] == "none"
+        assert gleit["lineStyle"] == {"width": 2.5}
         assert gleit["showSymbol"] is False
-        assert mess.get("lineStyle", {}).get("type") != "dashed"
+        assert gleit["mnEndwert"] is True
+        assert gleit["markPoint"]["data"] == [{"coord": ["2026-10-16", 79.0]}]
+        assert mess["lineStyle"] == {"opacity": 0}
+        assert mess["showSymbol"] is True and mess["mnForm"] == "hintergrund"
+        assert "mnEndwert" not in mess and "markPoint" not in mess
+        assert mess["mnFarbe"] == gleit["mnFarbe"] == 0
+
+    def test_mittel_traegt_die_farbe_der_ersten_quelle(self):
+        c = _chart(
+            reihen=[_reihe("Uhr"), _reihe("Ring"), _reihe("Mittel", art="gleitend")]
+        )
+        assert [s["mnFarbe"] for s in verlauf_chart_option(c)["series"]] == [0, 1, 0]
+
+    def test_messreihe_allein_ist_die_linie(self):
+        serie = verlauf_chart_option(_chart())["series"][0]
+        assert "lineStyle" not in serie and "mnForm" not in serie
+        assert serie["mnEndwert"] is True and serie["mnFarbe"] == 0
+
+    def test_mehrere_linien_ohne_beschriftung_im_bild(self):
+        """Die Beschriftungen laegen aufeinander: der juengste Wert steht in der Legende."""
+        c = _chart(reihen=[_reihe("A"), _reihe("B")])
+        option = verlauf_chart_option(c)
+        assert all("mnEndwert" not in s for s in option["series"])
+        assert all("markPoint" in s for s in option["series"])
+        assert option["grid"]["right"] == 16
+
+    # ---- 0.40.0: Luecken -------------------------------------------------
+
+    def test_grosse_luecke_unterbricht_die_linie(self):
+        """Taeglich gemessen, dann zehn Tage nichts: die Linie bricht ab (Paar ohne
+        Wert), statt die Luecke mit einem Strich zu ueberbruecken."""
+        tage = [1, 2, 3, 4, 14, 15, 16]
+        daten = verlauf_chart_option(
+            _chart(reihen=[_reihe(punkte=[_p(t, 80.0) for t in tage])])
+        )["series"][0]["data"]
+        assert [d[1] for d in daten] == [80.0] * 4 + [None] + [80.0] * 3
+        assert daten[4][0] == "2026-10-09T00:00:00"  # mitten in der Luecke
+        assert verlauf_chart_option(_chart())["series"][0]["connectNulls"] is False
+
+    def test_uebliche_abstaende_sind_keine_luecke(self):
+        """Wochenwerte: sieben Tage Abstand sind dort der Normalfall."""
+        daten = verlauf_chart_option(
+            _chart(reihen=[_reihe(punkte=[_p(t, 80.0) for t in (1, 8, 15)])])
+        )["series"][0]["data"]
+        assert all(d[1] is not None for d in daten)
+
+    def test_einzelner_wert_zwischen_luecken_bleibt_sichtbar(self):
+        """Eine Linie braucht zwei Punkte: steht ein Wert allein, bekommt die Reihe
+        Symbole — auch die Glaettung und eine dichte Reihe."""
+        tage = [1, 2, 3, 4, 5, 6, 7, 8, 17]
+        gleit = _reihe("M", art="gleitend", punkte=[_p(t, 80.0) for t in tage])
+        serie = verlauf_chart_option(_chart(reihen=[_reihe(), gleit]))["series"][1]
+        assert serie["data"][-2][1] is None
+        assert serie["showSymbol"] is True
+
+    def test_flaeche_nur_unter_einer_durchgehenden_einzelnen_linie(self):
+        dicht = [_p(t, 80.0) for t in range(1, 15)]
+        allein = verlauf_chart_option(_chart(reihen=[_reihe(punkte=dicht)]))
+        assert allein["series"][0]["areaStyle"] == {"opacity": 0.08}
+        for c in (
+            _chart(reihen=[_reihe(punkte=dicht[:5] + dicht[10:])]),  # Luecke
+            _chart(reihen=[_reihe(punkte=dicht), _reihe("B", punkte=dicht)]),
+            _chart(reihen=[_reihe(punkte=dicht)], zielband_min=78.0, zielband_max=81.0),
+            _chart(reihen=[_reihe()]),  # drei Punkte
+        ):
+            assert all("areaStyle" not in s for s in verlauf_chart_option(c)["series"])
+
+    def test_hintergrund_punkte_bekommen_keine_luecke(self):
+        tage = [1, 2, 3, 4, 14, 15, 16]
+        c = _chart(
+            reihen=[
+                _reihe(punkte=[_p(t, 80.0) for t in tage]),
+                _reihe("M", art="gleitend"),
+            ]
+        )
+        assert len(verlauf_chart_option(c)["series"][0]["data"]) == len(tage)
+
+    # ---- 0.40.0: Form "spanne" -------------------------------------------
+
+    def test_spanne_zeichnet_striche_zwischen_den_wertepaaren(self):
+        oben = _reihe("oben", punkte=[_p(3, 130.0), _p(9, 124.0), _p(12, 128.0)])
+        unten = _reihe("unten", punkte=[_p(3, 85.0), _p(9, 80.0)])
+        striche, o, u = verlauf_chart_option(
+            _chart(reihen=[oben, unten], form="spanne")
+        )["series"]
+        assert striche["data"] == [
+            ["2026-10-03", 85.0],
+            ["2026-10-03", 130.0],
+            ["2026-10-03", None],
+            ["2026-10-09", 80.0],
+            ["2026-10-09", 124.0],
+            ["2026-10-09", None],
+        ]
+        assert striche["mnForm"] == "spanne" and striche["tooltip"] == {"show": False}
+        # die Werte selbst: Punkte ohne Linie, der Wert ohne Gegenstueck bleibt stehen
+        assert [d[1] for d in o["data"]] == [130.0, 124.0, 128.0]
+        assert o["lineStyle"] == u["lineStyle"] == {"opacity": 0}
+        assert (o["name"], u["name"]) == ("oben", "unten")
+        assert (o["mnFarbe"], u["mnFarbe"]) == (0, 1)
+        assert o["mnEndwert"] is True and u["mnEndwert"] is True
+
+    @pytest.mark.parametrize(
+        "reihen",
+        [
+            [_reihe("A")],
+            [_reihe("A"), _reihe("B"), _reihe("C")],
+            [_reihe("A"), _reihe("B", art="gleitend")],
+            [_reihe("A"), _reihe("B", achse="rechts")],
+        ],
+    )
+    def test_spanne_braucht_genau_zwei_messreihen_links(self, reihen):
+        with pytest.raises(ValueError, match="spanne"):
+            _chart(reihen=reihen, form="spanne")
+
+    # ---- 0.40.0: Achsen ---------------------------------------------------
+
+    def test_kurzes_fenster_beschriftet_tage_langes_nur_monate(self):
+        kurz = verlauf_chart_option(_chart())["xAxis"]
+        lang = verlauf_chart_option(_chart(von=date(2026, 1, 1)))["xAxis"]
+        assert "minInterval" not in kurz
+        assert kurz["axisLabel"]["formatter"]["month"] == "{d}. {MMM}"
+        assert lang["minInterval"] == 28 * 24 * 3600 * 1000
+        assert lang["axisLabel"]["formatter"]["month"] == "{MMM}"
+
+    def test_werteachse_beginnt_nie_unter_null_wenn_nichts_darunter_liegt(self):
+        """Band 0..115 und Werte um 110: die Luft nach unten ergaebe sonst −50."""
+        reihe = _reihe(punkte=[_p(3, 104.0), _p(9, 131.0)])
+        y = verlauf_chart_option(
+            _chart(reihen=[reihe], zielband_min=0.0, zielband_max=115.0)
+        )["yAxis"]
+        assert y["min"] == 0.0
 
     def test_symbole_nur_bis_60_punkte(self):
         wenig = _reihe(punkte=[_p(1 + i % 17, float(i), monat=10) for i in range(60)])
@@ -199,7 +338,7 @@ class TestOption:
         y = verlauf_chart_option(
             _chart(reihen=[daten], zielband_min=78.0, zielband_max=81.0)
         )["yAxis"]
-        assert (y["min"], y["max"]) == (77.0, 84.0)
+        assert (y["min"], y["max"], y["interval"]) == (76.0, 84.0, 2.0)
 
     def test_werteachse_ohne_zielband_hat_keine_festen_grenzen(self):
         y = verlauf_chart_option(_chart())["yAxis"]
@@ -222,7 +361,7 @@ class TestOption:
         option = verlauf_chart_option(c)
         assert isinstance(option["yAxis"], dict)
         assert all("yAxisIndex" not in s for s in option["series"])
-        assert option["grid"]["right"] == 12
+        assert option["grid"]["right"] == 16
 
     def test_rechte_reihe_bekommt_eine_zweite_werteachse(self):
         option = verlauf_chart_option(_tage_und_summe())
@@ -263,7 +402,7 @@ class TestOption:
 
     def test_rechter_rand_macht_platz_fuer_die_beschriftung(self):
         grid = verlauf_chart_option(_tage_und_summe())["grid"]
-        assert grid["left"] == 48 and grid["right"] == 48
+        assert grid["left"] == 44 and grid["right"] == 48
 
     def test_zielband_haengt_an_der_linken_achse_und_ignoriert_die_rechte_skala(self):
         """Die Summen (bis 80) duerfen die linke Achse nicht aufblasen: die Grenzen
@@ -300,9 +439,10 @@ class TestOption:
         assert mit["data"][0]["xAxis"] == "2026-10-10"
         assert mit["data"][0]["label"]["formatter"] == "Marathon"
 
-    def test_zoom_inside_und_slider(self):
+    def test_zoom_nur_inside_ohne_schieberegler(self):
+        """0.40.0: den Zeitraum waehlt die Seite; im Bild bleibt nur der Fingerzoom."""
         zoom = verlauf_chart_option(_chart())["dataZoom"]
-        assert [z["type"] for z in zoom] == ["inside", "slider"]
+        assert [z["type"] for z in zoom] == ["inside"]
 
     def test_mausrad_zoomt_nur_mit_taste(self):
         """Ohne Taste wuerde das Mausrad die Seite nicht mehr scrollen, sobald der
@@ -316,10 +456,11 @@ class TestOption:
         assert tip["renderMode"] == "richText"
         assert tip["confine"] is True
 
-    def test_legende_nur_bei_mehreren_reihen(self):
-        assert "legend" not in verlauf_chart_option(_chart())
+    def test_keine_legende_im_bild(self):
+        """0.40.0: die Legende steht unter dem Diagramm (HTML), nie im Bild — dort lag
+        sie auf der Einheit."""
         zwei = verlauf_chart_option(_chart(reihen=[_reihe("A"), _reihe("B")]))
-        assert zwei["legend"]["show"] is True
+        assert "legend" not in zwei
 
     def test_aria_mit_beschreibung(self):
         aria = verlauf_chart_option(_chart(beschreibung="Eigener Text"))["aria"]
@@ -335,7 +476,9 @@ class TestOption:
 
     def test_grid_kompakt(self):
         grid = verlauf_chart_option(_chart())["grid"]
-        assert grid["left"] == 48 and grid["right"] == 12
+        assert grid["left"] == 44 and grid["bottom"] == 28
+        # rechts: Platz fuer den beschrifteten juengsten Wert („79,0")
+        assert 40 <= grid["right"] <= 60
 
     def test_leeres_fenster_zeigt_text_statt_daten(self):
         leer = _chart(reihen=[_reihe(punkte=[])])
@@ -457,8 +600,26 @@ class TestHtml:
     def test_caption_nennt_reihen_und_gleitend(self):
         c = _chart(reihen=[_reihe("Waage"), _reihe("7-Tage-Mittel", art="gleitend")])
         caption = render_verlauf_chart_html(c, kennung="g").split("<figcaption>")[1]
-        assert "Waage" in caption
-        assert "7-Tage-Mittel (gestrichelt)" in caption
+        assert (
+            '<span class="verlauf-chart__reihe verlauf-chart__reihe--f0 '
+            'verlauf-chart__reihe--punkt">Waage</span>'
+            '<span class="verlauf-chart__reihe verlauf-chart__reihe--f0">'
+            "7-Tage-Mittel</span>"
+        ) in caption
+
+    def test_caption_nennt_bei_mehreren_linien_den_juengsten_wert(self):
+        c = _chart(
+            reihen=[_reihe("A"), _reihe("B", punkte=[_p(5, 1234.5)])],
+            dezimalstellen=1,
+        )
+        caption = _caption_text(render_verlauf_chart_html(c, kennung="g"))
+        assert caption == "A 79,0 · B 1.234,5"
+
+    def test_caption_eine_linie_ohne_wert(self):
+        """Der Wert steht dann am Ende der Linie im Bild."""
+        assert (
+            _caption_text(render_verlauf_chart_html(_chart(), kennung="g")) == "Gewicht"
+        )
 
     def test_caption_nennt_zielband_mit_einheit(self):
         c = _chart(zielband_min=78.0, zielband_max=80.5)
@@ -488,20 +649,17 @@ class TestHtml:
             zielband_max=hi,
             dezimalstellen=stellen,
         )
-        html = render_verlauf_chart_html(c, kennung="g")
-        caption = html.split("<figcaption>")[1].split("</figcaption>")[0]
+        caption = _caption_text(render_verlauf_chart_html(c, kennung="g"))
         assert caption.endswith(soll), caption
 
     def test_caption_nennt_die_rechte_achse(self):
         html = render_verlauf_chart_html(_tage_und_summe(), kennung="g")
-        caption = html.split("<figcaption>")[1].split("</figcaption>")[0]
-        assert caption == "Tag · 7-Tage-Summe (gestrichelt, rechte Achse)"
+        assert _caption_text(html) == "Tag · 7-Tage-Summe (rechte Achse)"
 
     def test_caption_rechte_messreihe_ohne_gestrichelt(self):
         c = _chart(reihen=[_reihe("A"), _reihe("B", achse="rechts")])
         html = render_verlauf_chart_html(c, kennung="g")
-        caption = html.split("<figcaption>")[1].split("</figcaption>")[0]
-        assert caption == "A · B (rechte Achse)"
+        assert _caption_text(html) == "A 79,0 · B (rechte Achse) 79,0"
 
     def test_caption_ohne_zielband_kein_zielband_satz(self):
         caption = render_verlauf_chart_html(_chart(), kennung="g").split(
