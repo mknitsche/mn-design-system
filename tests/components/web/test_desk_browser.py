@@ -8,7 +8,7 @@ from mn_design_system.components._patterns import contracts as c
 expect = pytest.importorskip("playwright.sync_api").expect
 
 
-def _seite(browser, tmp_path, breite, schema, inhalt):
+def _seite(browser, tmp_path, breite, schema, inhalt, finger=False):
     (tmp_path / "desk.css").write_text(w.render_desk_css(), encoding="utf-8")
     (tmp_path / "ki.js").write_text(w.render_ki_knopf_js(), encoding="utf-8")
     datei = tmp_path / "index.html"
@@ -23,8 +23,8 @@ def _seite(browser, tmp_path, breite, schema, inhalt):
     page = browser.new_page(
         viewport={"width": breite, "height": 800},
         color_scheme=schema,
-        has_touch=breite < 500,
-        is_mobile=breite < 500,
+        has_touch=finger or breite < 500,
+        is_mobile=finger or breite < 500,
         reduced_motion="reduce",
     )
     page.add_init_script("""window.verstoesse = [];
@@ -50,11 +50,13 @@ def test_ki_tastatur_antwort_und_bestaetigung(browser, tmp_path, breite, schema)
         page.keyboard.press("Enter")
         dialog = page.get_by_role("dialog")
         text = dialog.get_by_role("textbox")
-        expect(text).to_be_focused()
         box = dialog.bounding_box()
         if breite == 393:
-            assert box["y"] + box["height"] == 800 and box["width"] == 393
+            # Am Finger springt nichts ins Feld (sonst öffnet die Tastatur); das Blatt hängt oben.
+            expect(dialog).to_be_focused()
+            assert box["y"] == 0 and box["width"] == 393
         else:
+            expect(text).to_be_focused()
             assert box["width"] <= 360 and box["y"] < 100
         page.keyboard.press("Tab")
         assert dialog.evaluate("d=>d.contains(document.activeElement)")
@@ -85,6 +87,33 @@ def test_ki_tastatur_antwort_und_bestaetigung(browser, tmp_path, breite, schema)
         expect(status).to_have_text("angekommen")
         expect(text).to_have_value("")
         assert page.evaluate("verstoesse") == []
+    finally:
+        page.close()
+
+
+def test_ki_am_tablet_oben_ohne_tastatur(browser, tmp_path):
+    """Knopf weit unten, Finger: Das Feld steht im oberen Teil und nur ein Tippen hinein holt die Tastatur."""
+    html = w.render_ki_knopf_html(c.KiKnopfInput(bezug="z", art="zeile", klein=True))
+    platz = "<br>" * 60
+    page = _seite(browser, tmp_path, 1180, "light", platz + html + platz, finger=True)
+    try:
+        auf = page.locator(".mn-ki__auf")
+        auf.scroll_into_view_if_needed()
+        vorher = page.evaluate("scrollY")
+        auf.click()
+        dialog, text = page.get_by_role("dialog"), page.get_by_role("textbox")
+        expect(dialog).to_be_focused()
+        box = dialog.bounding_box()
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 800 * 0.4
+        dialog.get_by_text("Gut so", exact=True).click()
+        expect(text).to_have_value("Gut so")
+        expect(text).not_to_be_focused()
+        dialog.get_by_text("Anders, nämlich …", exact=True).click()
+        expect(text).to_be_focused()
+        assert (
+            float(text.evaluate("e => parseFloat(getComputedStyle(e).fontSize)")) >= 16
+        )
+        assert page.evaluate("scrollY") == vorher and dialog.bounding_box() == box
     finally:
         page.close()
 

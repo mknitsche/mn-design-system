@@ -115,13 +115,15 @@ _KI = """
   box-shadow: 0 var(--space-2, 8px) var(--space-8, 32px) color-mix(in srgb, var(--color-dark-bg, #0a0a0d) 16%, transparent);
 }
 .mn-ki__feld::backdrop { background: transparent; }
-.mn-ki__feld > label, .mn-ki__feld > :is(.mn-desk-aktionen,button,.mn-desk-kopf:last-child) {
-  margin-top: var(--space-4, 16px);
-}
-.mn-ki__feld > label { display: block; }
+.mn-ki__feld:focus { outline: none; }
+.mn-ki__feld b, .mn-ki__feld .mn-desk-kopf > .mn-knopf { flex: none; }
+.mn-ki__feld .mn-desk-kopf > .mn-desk-meta { flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-ki__feld .mn-desk-kopf > [role="status"] { flex: 1; }
+.mn-ki__feld .mn-desk-aktionen { gap: var(--space-2, 8px); }
+.mn-ki__feld > :is(.mn-desk-aktionen, .mn-desk-kopf:last-child) { margin-top: var(--space-3, 12px); }
 .mn-ki__feld .mn-feld {
   display: block;
-  margin-top: var(--space-1, 4px);
+  margin-top: var(--space-3, 12px);
   width: 100%;
   resize: vertical;
   background: var(--d-grund);
@@ -129,17 +131,20 @@ _KI = """
   border-color: var(--d-offen);
 }
 .mn-ki__feld [role="status"] { color: var(--d-meta); }
+@media (pointer: coarse) { .mn-ki__feld { width: 30rem; } }
 @media (max-width: BP_MOBIL) {
   .mn-ki__feld {
     --blatt: 1;
-    inset: auto 0 0;
+    inset: 0 0 auto;
     width: 100%;
-    padding-bottom: calc(var(--space-4, 16px) + env(safe-area-inset-bottom));
-    border-radius: var(--radius-card, 4px) var(--radius-card, 4px) 0 0;
+    padding-top: calc(var(--space-4, 16px) + env(safe-area-inset-top));
+    border-radius: 0 0 var(--radius-card, 4px) var(--radius-card, 4px);
   }
   .mn-ki__feld::backdrop { background: color-mix(in srgb, var(--color-dark-bg, #0a0a0d) 36%, transparent); }
   .mn-ki__feld .mn-feld { font-size: var(--web-text-body, 17px); }
 }
+/* Unter 16 px vergrößert iOS beim Tippen die ganze Seite. */
+@media (pointer: coarse) { .mn-ki__feld .mn-feld { font-size: var(--web-text-body, 17px); } }
 @media (prefers-reduced-motion: reduce) {
   .mn-desk, .mn-desk * { animation: none; transition: none; scroll-behavior: auto; }
 }

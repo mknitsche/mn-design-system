@@ -10,6 +10,15 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.39.1] — 2026-12-24
+
+### Behoben
+
+- „Sag’s Claude“ öffnet am Finger nicht mehr sofort die Bildschirmtastatur. Das
+  Feld steht kompakter im oberen Teil des Bildschirms (am Telefon als Blatt am
+  oberen Rand), „Senden“ bleibt über der Tastatur sichtbar, die Seite dahinter
+  bewegt und vergrößert sich nicht.
+
 ## [0.39.0] — 2026-12-23
 
 ### Neu

@@ -83,8 +83,10 @@ automatisch. Die Werte für `data-art` sind `karte`, `zeile`, `buehne`,
 in der Anwendung. Der sichtbare Kontext hilft, ihn wiederzuerkennen.
 
 `render_ki_knopf_js() -> str` öffnet einen nativen Dialog beim Knopf, bis
-`web.layout.bp-mobile` ein Blatt am unteren Rand. Der Fokus beginnt im
-Textfeld. Tab bewegt sich im Dialog, Escape schließt und gibt den Fokus
+`web.layout.bp-mobile` ein Blatt am oberen Rand. Mit Maus und Tastatur beginnt
+der Fokus im Textfeld. Am Finger bleibt das Feld in den oberen 40 % des
+Bildschirms, und die Bildschirmtastatur kommt erst beim Tippen ins Feld, damit
+sich nichts verschiebt. Tab bewegt sich im Dialog, Escape schließt und gibt den Fokus
 zurück. Auch beim Schließen bleibt der Entwurf erhalten. Kurzantworten ergänzen
 den Text. Die Gerätetastatur kann diktieren. Bei Unterstützung für lokale
 Spracherkennung erscheint zusätzlich „Diktieren“. Das Skript fordert nur

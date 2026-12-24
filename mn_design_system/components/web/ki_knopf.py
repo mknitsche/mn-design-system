@@ -25,15 +25,16 @@ def render_ki_knopf_html(input: KiKnopfInput, *, inline_css: bool = False) -> st
         'stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">'
         '<path d="M4 20v-4a8 8 0 0 1-1-4V9a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v3a6 6 0 0 1-6 6H9Z"/>'
         '<path d="M8 9h8m-8 4h5"/></svg><span>Sag’s Claude</span></button>'
-        f'<dialog class="mn-ki__feld" aria-label="{label}">'
+        f'<dialog class="mn-ki__feld" tabindex="-1" aria-label="{label}">'
         '<div class="mn-desk-kopf"><b>Sag’s Claude</b>'
-        '<button type="button" class="mn-knopf mn-knopf--still" data-zu>Schließen</button></div>'
         f'<div class="mn-desk-meta">{kontext}</div>'
-        "<label>Schreiben oder diktieren"
-        '<textarea class="mn-feld" rows="3" autofocus></textarea></label>'
-        '<button type="button" class="mn-knopf" data-diktat hidden>Diktieren</button>'
+        '<button type="button" class="mn-knopf mn-knopf--still" data-zu>Schließen</button></div>'
+        '<textarea class="mn-feld" rows="2" aria-label="Schreiben oder diktieren" '
+        'placeholder="Schreiben oder diktieren"></textarea>'
         f'<div class="mn-desk-aktionen">{antworten}</div>'
-        '<div class="mn-desk-kopf"><span role="status"></span>'
+        '<div class="mn-desk-kopf">'
+        '<button type="button" class="mn-knopf" data-diktat hidden>Diktieren</button>'
+        '<span role="status"></span>'
         '<button type="button" class="mn-knopf mn-knopf--haupt" data-senden disabled>Senden</button>'
         "</div></dialog></div>"
     )
@@ -49,6 +50,8 @@ def render_ki_knopf_js() -> str:
     const senden = feld.querySelector('[data-senden]');
     const diktat = feld.querySelector('[data-diktat]');
     const antworten = feld.querySelectorAll('[data-antwort]');
+    // Am Finger öffnet ein Fokus im Feld die Bildschirmtastatur. Sie kommt erst, wenn jemand ins Feld tippt.
+    const finger = matchMedia('(pointer: coarse)');
     let sprache = null;
 
     function aktualisieren() {
@@ -64,9 +67,11 @@ def render_ki_knopf_js() -> str:
       const x = Math.min(r.right - feld.offsetWidth, innerWidth - feld.offsetWidth - rand);
       const oben = r.top - feld.offsetHeight - rand;
       const unten = r.bottom + rand;
-      const y = unten + feld.offsetHeight + rand > innerHeight && oben >= rand ? oben : unten;
+      // Am Finger bleibt das Feld im oberen Teil: Die Tastatur deckt es nicht zu und verschiebt darum nichts.
+      const hoehe = finger.matches ? innerHeight * .4 : innerHeight;
+      const y = !finger.matches && unten + feld.offsetHeight + rand > hoehe && oben >= rand ? oben : unten;
       feld.style.setProperty('--x', Math.max(rand, x) + 'px');
-      feld.style.setProperty('--y', Math.max(rand, Math.min(y, innerHeight - feld.offsetHeight - rand)) + 'px');
+      feld.style.setProperty('--y', Math.max(rand, Math.min(y, hoehe - feld.offsetHeight - rand)) + 'px');
     }
 
     feld.querySelector('[data-zu]').addEventListener('click', () => feld.close());
@@ -89,7 +94,7 @@ def render_ki_knopf_js() -> str:
     antworten.forEach(knopf => knopf.addEventListener('click', () => {
       const satz = knopf.textContent.replace(/…$/, '');
       text.value += (text.value ? ' ' : '') + satz;
-      text.focus();
+      if (!finger.matches || knopf.textContent.endsWith('…')) text.focus({preventScroll: true});
       text.setSelectionRange(text.value.length, text.value.length);
       text.dispatchEvent(new Event('input'));
     }));
@@ -134,7 +139,7 @@ def render_ki_knopf_js() -> str:
         if (ok === true) text.value = '';
         text.readOnly = false;
         aktualisieren();
-        if (feld.open) text.focus();
+        if (feld.open && !finger.matches) text.focus();
       }
       const {bezug, art} = auf.dataset;
       const ereignis = new CustomEvent('mn-ki-senden', {
@@ -150,8 +155,9 @@ def render_ki_knopf_js() -> str:
     });
     return () => {
       feld.showModal();
-      text.focus();
+      (finger.matches ? feld : text).focus({preventScroll: true});
       position();
+      if (finger.matches) return;
       addEventListener('resize', position);
       addEventListener('scroll', position, true);
     };
