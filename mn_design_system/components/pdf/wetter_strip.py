@@ -24,7 +24,7 @@ from mn_design_system.components._patterns.contracts import (
 from mn_design_system.helpers import font_family
 from mn_design_system.tokens import get as token_get
 
-# Phosphor-Codepoints fuer Wetter-Symbole (verifiziert via Phosphor.json).
+# Phosphor-Codepoints fuer Wetter-Symbole (https://phosphoricons.com/).
 _ICON_MAP: dict[WetterCategory, str] = {
     WetterCategory.SONNIG: "",  # sun
     WetterCategory.HEITER: "",  # cloud-sun

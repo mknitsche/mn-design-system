@@ -10,6 +10,12 @@ oder Doku.
 
 ## [Unreleased]
 
+### Entfernt
+
+- `fonts/phosphor/Phosphor-Thin.ttf` und `Phosphor.json`: der Schnitt war nie registriert, die
+  Glyphenliste (8 MB) las kein Code. Beide liegen beim Hersteller und in der Git-Historie (Tag `v0.41.0`).
+- Workflow `build-tokens.yml`: `validate-tokens.yml` prüft jetzt alle fünf Ausgaben, schon im Pull Request.
+
 ## [0.41.0] — 2026-12-24
 
 ### Neu

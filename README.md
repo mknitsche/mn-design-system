@@ -42,7 +42,7 @@ SCHICHT 2 — Typography + Symbole (Geist, Source Serif, JetBrains Mono, STIX, P
 SCHICHT 1 — Tokens (Color, Type, Spacing, Radii, Strokes — SSoT)
 ```
 
-Details: **`ARCHITECTURE.md`** · Spec im claudeAI-Repo: `docs/superpowers/specs/2026-04-29-mn-design-system-v3-konsolidierung-design.md`.
+Details: **`ARCHITECTURE.md`** · Spec im claudeAI-Repo: `docs/superpowers/specs/_archiv/2026-04-29-mn-design-system-v3-konsolidierung-design.md`.
 
 ## Stack
 
@@ -90,7 +90,8 @@ Inter und Noto Sans entfielen in 0.19.1; die Dateien liegen in der Git-Historie 
 2. Color-Token Hex-Format
 3. Required-Tokens vorhanden
 
-Github Action läuft auf jeden Push — siehe `.github/workflows/validate-tokens.yml`.
+Die GitHub Action `.github/workflows/validate-tokens.yml` läuft auf jeden Pull Request und jeden Push auf
+`main`. Sie prüft außerdem, dass alle fünf erzeugten Ausgaben zu `tokens/` passen.
 
 ## Silbentrennung
 
@@ -306,7 +307,7 @@ App-Flaeche mindestens 4,5:1, Akzent, Status und Diagrammreihe auf der Tafel min
 ## Verwandte Dokumente (im claudeAI-Repo)
 
 - ADR-008 Fundament-Entscheidung
-- Spec v3 — `docs/superpowers/specs/2026-04-29-mn-design-system-v3-konsolidierung-design.md`
+- Spec v3 — `docs/superpowers/specs/_archiv/2026-04-29-mn-design-system-v3-konsolidierung-design.md`
 - BACKGROUND-NOTES — `system/referenz/background-notes/design-system.md` (Werdegang)
 - Konsum-Anleitung — `docs/anleitungen/2026-04-29-ANL-012-token-konsumieren-richtig.md`
 
