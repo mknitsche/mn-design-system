@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-12-24 (v0.40.0). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-24 (v0.41.0). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >

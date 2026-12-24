@@ -10,6 +10,8 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.41.0] — 2026-12-24
+
 ### Neu
 
 - „Sag’s Claude“ kann auf Wunsch der Anwendung aufnehmen: mit
