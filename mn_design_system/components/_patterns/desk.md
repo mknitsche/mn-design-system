@@ -97,15 +97,27 @@ Script-Tag kommt „Aufnehmen“ dazu; ohne die Angabe ändert sich nichts. Die
 Angabe wird bei jedem Öffnen gelesen, die Anwendung kann sie also auch nach dem
 Laden setzen. `data-aufnahme-sekunden` nennt die längste Aufnahme (Vorgabe 600),
 `data-sprach-hinweis` sagt beim Aufnehmen, wohin die Sprache geht. Das Feld
-bleibt durchgehend beschreibbar. Ein Tipp neben den Dialog schließt ihn beim
-Aufnehmen nicht; „Schließen“ und Escape verwerfen die Aufnahme. Solange
-aufgenommen oder umgeschrieben wird, trägt der Dialog `data-aufnahme`
-(`laeuft`, `umschrift`).
+bleibt durchgehend beschreibbar, und getippter Text lässt sich jederzeit
+senden. Ein Tipp neben den Dialog schließt ihn beim Aufnehmen nicht;
+„Schließen“ und Escape beenden die Aufnahme wie „Beenden“. Solange eine
+Aufnahme läuft, umgeschrieben wird oder noch ohne ganzen Text daliegt, trägt der
+Dialog `data-aufnahme` (`laeuft`, `umschrift`, `behalten`).
+
+**Eine Aufnahme geht nicht verloren.** Sie steht nur im Speicher der Seite und
+bleibt dort, bis ihr Text da ist oder jemand „Verwerfen“ wählt. Nach einem
+Ausfall oder „Abbrechen“ steht dort „Noch einmal umschreiben“; vor dem Verlassen
+der Seite fragt der Browser nach. Endet die Aufnahme ohne Zutun (Anruf,
+Sperrbildschirm, Rekorderfehler), wird umgeschrieben, was da ist, mit einem
+Hinweis auf die mögliche Lücke. Bis zum Ende der Umschrift bleibt der Bildschirm
+an.
 
 Der Baustein selbst schreibt nichts um und verschickt nichts. Er löst am
 Auslöser `mn-ki-umschrift` aus (`detail`: `bezug`, `art`, `aufnahme` als Blob,
-`signal`, `fertig(text, hinweis)`). Der Text kommt ans Ende des Feldes, der
-Hinweis in die Statuszeile. `signal` bricht ab, wenn jemand nicht warten will.
+`signal`, `fertig(text, hinweis, unvollstaendig)`). Der Text kommt ans Ende des
+Feldes, der Hinweis in die Statuszeile. Ohne Text oder mit
+`unvollstaendig = true` bleibt die Aufnahme liegen; der Text des nächsten
+Versuchs ersetzt dann den halben. `signal` bricht ab, wenn jemand nicht warten
+will.
 
 ```js
 document.addEventListener("mn-ki-umschrift", async event => {

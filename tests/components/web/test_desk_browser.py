@@ -143,17 +143,33 @@ def test_ki_lokales_diktat_ohne_empfaenger(browser, tmp_path):
 
 
 _AUFNAHME = """() => {
-  window.mikro = {an: 0, aus: 0};
+  window.mikro = {an: 0, aus: 0, wach: 0, stroeme: []};
+  const strom = () => {
+    const spur = {stop() { mikro.aus++; }};
+    mikro.an++;
+    mikro.stroeme.push(spur);
+    return {getTracks: () => [spur]};
+  };
   Object.defineProperty(navigator, 'mediaDevices', {value: {getUserMedia: async () => {
     if (window.gesperrt) throw new DOMException('', 'NotAllowedError');
-    mikro.an++;
-    return {getTracks: () => [{stop() { mikro.aus++; }}]};
+    if (window.wartet) await new Promise(ja => { window.erlauben = ja; });
+    return strom();
+  }}});
+  Object.defineProperty(navigator, 'wakeLock', {value: {request: async () => {
+    mikro.wach++;
+    return {release() { mikro.wach--; }};
   }}});
   window.MediaRecorder = class {
     mimeType = 'audio/mp4';
     state = 'inactive';
+    constructor() { window.rekorder = this; }
     start() { this.state = 'recording'; }
-    stop() { this.state = 'inactive'; this.ondataavailable({data: new Blob(['ton'])}); this.onstop(); }
+    stop() {
+      this.state = 'inactive';
+      if (window.stumm) return;
+      this.ondataavailable({data: new Blob(window.leer ? [] : ['ton'])});
+      this.onstop();
+    }
   };
 }"""
 _EMPFANG = """document.addEventListener('mn-ki-umschrift', e => {
@@ -163,6 +179,10 @@ _EMPFANG = """document.addEventListener('mn-ki-umschrift', e => {
 _MIT_AUFNAHME = (
     'data-sprache="aufnahme" data-sprach-hinweis="Bleibt auf dem eigenen Server."'
 )
+
+
+# So lange zählt ein zweiter Tipp nach „Beenden“ nicht.
+_FOLGETIPP = 900
 
 
 def _aufnahmeseite(browser, tmp_path, skript=_MIT_AUFNAHME, breite=393):
@@ -208,7 +228,7 @@ def test_ki_aufnahme_haengt_die_umschrift_an_den_getippten_text(browser, tmp_pat
         page.mouse.click(200, 780)
         expect(dialog).to_be_visible()
         text.fill("Vorher")
-        expect(senden).to_be_disabled()
+        expect(senden).to_be_enabled()
         knopf.click()
         expect(knopf).to_have_text("Abbrechen")
         assert page.evaluate(
@@ -266,10 +286,17 @@ def test_ki_aufnahme_ausfall_laesst_das_schreiben_frei(browser, tmp_path, fall):
         if fall == "nichts":
             page.evaluate("ton.fertig('')")
         elif fall == "abbruch":
+            page.wait_for_timeout(_FOLGETIPP)
             knopf.click()
             assert page.evaluate("ton.signal.aborted")
             page.evaluate("ton.fertig('zu spät')")
-        expect(knopf).to_have_text("Aufnehmen")
+        if fall == "gesperrt":
+            expect(knopf).to_have_text("Aufnehmen")
+        else:
+            expect(knopf).to_have_text("Noch einmal umschreiben")
+            expect(page.get_by_role("status")).to_contain_text(
+                "Die Aufnahme ist noch da."
+            )
         satz = {
             "gesperrt": "Mikrofon",
             "ohne_empfaenger": "nicht erreichbar",
@@ -283,29 +310,241 @@ def test_ki_aufnahme_ausfall_laesst_das_schreiben_frei(browser, tmp_path, fall):
         page.close()
 
 
-def test_ki_aufnahme_schliessen_verwirft_und_die_grenze_beendet(browser, tmp_path):
+def _nimm_auf(page):
+    knopf = page.locator("[data-aufnehmen]")
+    page.locator(".mn-ki__auf").click()
+    knopf.click()
+    expect(page.get_by_role("status")).to_contain_text("Nimmt auf")
+    return knopf, page.locator("textarea"), page.get_by_role("status")
+
+
+def test_ki_aufnahme_bleibt_bis_der_text_da_ist(browser, tmp_path):
+    """Nach einem Ausfall geht dieselbe Aufnahme noch einmal ab; der ganze Text ersetzt den halben."""
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(_EMPFANG)
+        knopf, text, status = _nimm_auf(page)
+        text.fill("Getippt.")
+        knopf.click()
+        page.evaluate("erste = ton.aufnahme; ton.fertig('', 'Keine Verbindung.')")
+        expect(status).to_have_text("Keine Verbindung. Die Aufnahme ist noch da.")
+        expect(text).to_have_value("Getippt.")
+        # Schließen und Öffnen ändern daran nichts, die Seite fragt vor dem Verlassen nach.
+        page.get_by_text("Schließen", exact=True).click()
+        assert page.evaluate(
+            "!dispatchEvent(new Event('beforeunload', {cancelable: true}))"
+        )
+        page.locator(".mn-ki__auf").click()
+        page.wait_for_timeout(_FOLGETIPP)
+        knopf.click()
+        page.evaluate("ton.fertig('Anfang', 'Der Schluss fehlt.', true)")
+        expect(status).to_have_text("Der Schluss fehlt. Die Aufnahme ist noch da.")
+        expect(text).to_have_value("Getippt. Anfang")
+        page.wait_for_timeout(_FOLGETIPP)
+        knopf.click()
+        assert page.evaluate("ton.aufnahme === erste")
+        page.evaluate("ton.fertig('Anfang und $& Schluss')")
+        expect(text).to_have_value("Getippt. Anfang und $& Schluss")
+        expect(knopf).to_have_text("Aufnehmen")
+        expect(page.locator("[data-verwerfen]")).to_be_hidden()
+        assert page.evaluate(
+            "[mikro.an, dispatchEvent(new Event('beforeunload', {cancelable: true}))]"
+        ) == [1, True]
+    finally:
+        page.close()
+
+
+def test_ki_aufnahme_verwerfen_ist_ein_eigener_knopf(browser, tmp_path):
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(_EMPFANG)
+        knopf, text, status = _nimm_auf(page)
+        verwerfen = page.locator("[data-verwerfen]")
+        expect(verwerfen).to_be_hidden()
+        knopf.click()
+        page.evaluate("ton.fertig('')")
+        verwerfen.click()
+        expect(status).to_have_text("Aufnahme verworfen.")
+        expect(knopf).to_have_text("Aufnehmen")
+        expect(verwerfen).to_be_hidden()
+        expect(text).to_have_value("")
+    finally:
+        page.close()
+
+
+def test_ki_aufnahme_doppeltipp_auf_beenden_bricht_nicht_ab(browser, tmp_path):
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(_EMPFANG)
+        knopf, text, _ = _nimm_auf(page)
+        knopf.dblclick()
+        expect(knopf).to_have_text("Abbrechen")
+        assert not page.evaluate("ton.signal.aborted")
+        page.evaluate("ton.fertig('Da.')")
+        expect(text).to_have_value("Da.")
+    finally:
+        page.close()
+
+
+def test_ki_aufnahme_haelt_den_bildschirm_bis_zum_text_wach(browser, tmp_path):
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(_EMPFANG)
+        knopf, _, _ = _nimm_auf(page)
+        assert page.evaluate("mikro.wach") == 1
+        knopf.click()
+        expect(knopf).to_have_text("Abbrechen")
+        assert page.evaluate("mikro.wach") == 1
+        page.evaluate("ton.fertig('Da.')")
+        expect(knopf).to_have_text("Aufnehmen")
+        assert page.evaluate("mikro.wach") == 0
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize(
+    "stoerung",
+    [
+        "mikro.stroeme[0].onmute()",
+        "mikro.stroeme[0].onended()",
+        "rekorder.onerror()",
+        "rekorder.stop()",  # der Rekorder endet von selbst
+        # Der Rekorder meldet sein Ende nie: es zählt, was in Stücken schon da war.
+        "stumm = true; rekorder.ondataavailable({data: new Blob(['ton'])}); rekorder.onerror()",
+    ],
+)
+def test_ki_aufnahme_unterbrechung_rettet_den_text_und_nennt_die_luecke(
+    browser, tmp_path, stoerung
+):
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(_EMPFANG)
+        knopf, text, status = _nimm_auf(page)
+        page.evaluate("s => { eval(s) }", stoerung)
+        assert page.evaluate("mikro.aus") >= 1
+        expect(knopf).to_have_text("Abbrechen", timeout=8000)
+        assert page.evaluate("ton.aufnahme.size") == 3
+        page.evaluate("ton.fertig('Gerettet.')")
+        expect(text).to_have_value("Gerettet.")
+        expect(status).to_have_text(
+            "Die Aufnahme wurde unterbrochen, vielleicht fehlt etwas."
+        )
+    finally:
+        page.close()
+
+
+def test_ki_aufnahme_ohne_ton_sagt_es(browser, tmp_path):
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(_EMPFANG + ", window.leer = true")
+        knopf, _, status = _nimm_auf(page)
+        knopf.click()
+        expect(status).to_have_text("Es kam kein Ton an. Bitte noch einmal aufnehmen.")
+        expect(knopf).to_have_text("Aufnehmen")
+        assert page.evaluate("[mikro.aus, typeof ton]") == [1, "undefined"]
+    finally:
+        page.close()
+
+
+def test_ki_aufnahme_beenden_vor_der_mikrofonerlaubnis(browser, tmp_path):
+    """Der Dialog ist sofort frei; ein spätes Mikrofon geht aus und stört die nächste Aufnahme nicht."""
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(_EMPFANG + ", window.wartet = true")
+        page.locator(".mn-ki__auf").click()
+        knopf, text = page.locator("[data-aufnehmen]"), page.locator("textarea")
+        text.fill("Getippt")
+        knopf.click()
+        expect(page.get_by_role("status")).to_contain_text("Wartet auf das Mikrofon")
+        expect(page.locator("[data-senden]")).to_be_enabled()
+        knopf.click()
+        expect(knopf).to_have_text("Aufnehmen")
+        expect(page.get_by_role("status")).to_be_empty()
+        page.evaluate("spaet = erlauben; wartet = false")
+        knopf.click()
+        expect(page.get_by_role("status")).to_contain_text("Nimmt auf")
+        page.evaluate("spaet()")
+        page.wait_for_function("mikro.an === 2")
+        # Aus ist nur das späte Mikrofon, die neue Aufnahme läuft weiter.
+        assert page.evaluate("[mikro.aus, rekorder.state]") == [1, "recording"]
+        expect(knopf).to_have_text("Beenden")
+        knopf.click()
+        page.evaluate("ton.fertig('und gesprochen')")
+        expect(text).to_have_value("Getippt und gesprochen")
+        assert page.evaluate("mikro.aus") == 2
+    finally:
+        page.close()
+
+
+def test_ki_senden_waehrend_der_umschrift_verliert_nichts(browser, tmp_path):
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(
+            _EMPFANG
+            + """;
+            document.addEventListener('mn-ki-senden', e => { e.preventDefault(); window.post = e.detail; })"""
+        )
+        knopf, text, _ = _nimm_auf(page)
+        text.fill("Getippt")
+        page.locator("[data-senden]").click()
+        expect(knopf).to_be_enabled()  # Beenden geht auch beim Senden
+        knopf.click()
+        page.evaluate("ton.fertig('Gesprochen'); post.fertig(true)")
+        assert page.evaluate("post.text") == "Getippt"
+        expect(text).to_have_value("Gesprochen")
+        expect(page.locator("[data-senden]")).to_be_enabled()
+    finally:
+        page.close()
+
+
+def test_ki_aufnahme_schliessen_und_die_grenze_beenden_ohne_verlust(browser, tmp_path):
     page = _aufnahmeseite(
         browser, tmp_path, skript=_MIT_AUFNAHME + ' data-aufnahme-sekunden="1"'
     )
     try:
         page.evaluate(_EMPFANG)
-        auf, knopf = page.locator(".mn-ki__auf"), page.locator("[data-aufnehmen]")
-        auf.click()
-        knopf.click()
-        expect(knopf).to_have_text("Beenden")
+        knopf, text, _ = _nimm_auf(page)
         page.get_by_text("Schließen", exact=True).click()
-        # Das Ereignis `close` kommt erst nach dem Tipp; danach ist das Mikrofon frei und nichts unterwegs.
-        page.evaluate("""async () => {
-          for (let i = 0; i < 100 && !mikro.aus; i++) await new Promise(r => setTimeout(r, 5));
-        }""")
-        assert page.evaluate("[mikro.aus, typeof ton]") == [1, "undefined"]
-        auf.click()
+        # Das Ereignis `close` kommt erst nach dem Tipp.
+        page.wait_for_function("window.ton")
+        assert page.evaluate("[mikro.aus, ton.aufnahme.size]") == [1, 3]
+        page.evaluate("ton.fertig('Beim Schließen.')")
+        page.locator(".mn-ki__auf").click()
+        expect(text).to_have_value("Beim Schließen.")
+        page.wait_for_timeout(_FOLGETIPP)
         knopf.click()
         # Ohne weiteren Tipp: nach der Grenze wird umgeschrieben, was da ist.
         expect(knopf).to_have_text("Abbrechen")
         assert page.evaluate("[mikro.aus, ton.aufnahme.size]") == [2, 3]
     finally:
         page.close()
+
+
+def test_ki_aufnahme_mit_echtem_rekorder(browser, tmp_path):
+    """Chromium mit gestelltem Mikrofon: die Stücke ergeben eine abspielbare Aufnahme, das Mikrofon geht aus."""
+    echt = browser.browser_type.launch(
+        args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
+    )
+    try:
+        html = w.render_ki_knopf_html(c.KiKnopfInput(bezug="b1", art="karte"))
+        page = _seite(echt, tmp_path, 393, "light", html, skript=_MIT_AUFNAHME)
+        page.evaluate("""() => {
+          const hol = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+          navigator.mediaDevices.getUserMedia = async a => window.strom = await hol(a);
+        }""")
+        page.evaluate(_EMPFANG)
+        knopf, _, _ = _nimm_auf(page)
+        page.wait_for_timeout(6000)  # länger als ein Stück
+        knopf.click()
+        page.wait_for_function("window.ton")
+        dauer = page.evaluate("""async () => {
+          const roh = await ton.aufnahme.arrayBuffer();
+          return (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(roh)).duration;
+        }""")
+        assert dauer > 5.5
+        assert page.evaluate("strom.getTracks().map(s => s.readyState)") == ["ended"]
+    finally:
+        echt.close()
 
 
 def test_liste_ab_achter_zeile_per_tastatur(seite_laden):

@@ -44,7 +44,8 @@ def render_ki_knopf_js() -> str:
     """Die Anwendung bestätigt über detail.fertig(true|false). Ohne Empfänger bleibt der Text.
 
     Mit `data-sprache="aufnahme"` am Script-Tag kommt „Aufnehmen“ dazu: Das Ereignis `mn-ki-umschrift` gibt die
-    Aufnahme an die Anwendung, `detail.fertig(text, hinweis)` bringt den Text zurück.
+    Aufnahme an die Anwendung, `detail.fertig(text, hinweis, unvollstaendig)` bringt den Text zurück. Ohne ganzen Text
+    bleibt die Aufnahme im Speicher der Seite, bis sie noch einmal umgeschrieben oder verworfen ist.
     """
     return """
 (() => {
@@ -58,19 +59,27 @@ def render_ki_knopf_js() -> str:
     // Am Finger öffnet ein Fokus im Feld die Bildschirmtastatur. Sie kommt erst, wenn jemand ins Feld tippt.
     const finger = matchMedia('(pointer: coarse)');
     let sprache = null;
-    // Aufnahme: '' (ruht), 'laeuft' oder 'umschrift'. Steht als data-aufnahme am Dialog, damit die Anwendung
-    // ihn so lange nicht schließt.
-    let aufnahme = '', umschrift = null;
+    // Aufnahme: '' (ruht), 'laeuft', 'umschrift' oder 'behalten' (aufgenommen, der ganze Text fehlt noch). Steht als
+    // data-aufnahme am Dialog, damit die Anwendung ihn so lange nicht schließt.
+    let aufnahme = '', lauf = null, umschrift = null, gesprochen = null, wach = null, tippAb = 0;
     const aufnehmen = document.createElement('button');
     aufnehmen.type = 'button';
     aufnehmen.className = 'mn-knopf';
     aufnehmen.dataset.aufnehmen = '';
+    const verwerfen = document.createElement('button');
+    verwerfen.type = 'button';
+    verwerfen.className = 'mn-knopf mn-knopf--still';
+    verwerfen.dataset.verwerfen = '';
+    verwerfen.textContent = 'Verwerfen';
 
     function aktualisieren() {
-      senden.disabled = text.readOnly || !!sprache || !!aufnahme || !text.value.trim();
-      diktat.disabled = text.readOnly || !!aufnahme;
-      aufnehmen.disabled = text.readOnly || (!!sprache && !aufnahme);
-      aufnehmen.textContent = {laeuft: 'Beenden', umschrift: 'Abbrechen'}[aufnahme] || 'Aufnehmen';
+      senden.disabled = text.readOnly || !!sprache || !text.value.trim();
+      diktat.disabled = text.readOnly || aufnahme === 'laeuft' || aufnahme === 'umschrift';
+      aufnehmen.disabled = !aufnahme && (text.readOnly || !!sprache);
+      aufnehmen.textContent = {
+        laeuft: 'Beenden', umschrift: 'Abbrechen', behalten: 'Noch einmal umschreiben'
+      }[aufnahme] || 'Aufnehmen';
+      verwerfen.hidden = aufnahme !== 'behalten';
       if (aufnahme) feld.dataset.aufnahme = aufnahme;
       else delete feld.dataset.aufnahme;
       antworten.forEach(knopf => knopf.disabled = text.readOnly || !!sprache);
@@ -101,6 +110,7 @@ def render_ki_knopf_js() -> str:
       removeEventListener('resize', position);
       removeEventListener('scroll', position, true);
       sprache?.abort();
+      lauf?.stop();
       auf.focus({preventScroll: true});
     });
     text.addEventListener('input', () => {
@@ -143,94 +153,164 @@ def render_ki_knopf_js() -> str:
     }
 
     // Zusätzlich zur Tastatur und nur, wenn die Anwendung es am Script-Tag angibt: aufnehmen, die Anwendung schreibt
-    // um. Das Feld bleibt dabei immer beschreibbar; der Text kommt ans Ende.
+    // um. Tippen und Senden gehen dabei immer; der Text kommt ans Ende. Eine Aufnahme steht nur im Speicher der Seite
+    // und bleibt dort, bis ihr Text da ist oder jemand sie verwirft.
+    const warnen = event => event.preventDefault();
+
+    function zustand(neu, satz) {
+      aufnahme = neu;
+      status.textContent = satz;
+      // Ein Bildschirm, der sich abschaltet, beendet am Telefon die Aufnahme und trennt die Umschrift.
+      const vorher = wach;
+      wach = (neu === 'laeuft' || neu === 'umschrift') && navigator.wakeLock
+        ? navigator.wakeLock.request('screen').catch(() => null) : null;
+      if (vorher) vorher.then(sperre => sperre && sperre.release());
+      if (neu) addEventListener('beforeunload', warnen);
+      else removeEventListener('beforeunload', warnen);
+      aktualisieren();
+    }
+
     async function aufnahmeStarten() {
       const sekunden = Number(eigen.aufnahmeSekunden) || 600;
       const teile = [];
-      let rekorder = null, strom = null, wach = null, uhr = 0, zuEnde = false, verworfen = false;
-      function stop() {
-        zuEnde = true;
-        if (rekorder && rekorder.state === 'recording') rekorder.stop();
-      }
-      function freigeben() {
-        clearTimeout(uhr);
+      let strom = null, rekorder = null, uhr = 0, zuEnde = false, luecke = false;
+      const diese = lauf = {stop};
+      function mikrofonAus() {
         if (strom) strom.getTracks().forEach(spur => spur.stop());
-        if (wach) wach.then(sperre => sperre && sperre.release());
-        sprache = null;
-        aufnahme = '';
       }
-      sprache = {stop, abort() { verworfen = true; stop(); }};
-      aufnahme = 'laeuft';
-      aktualisieren();
+      function stop() {
+        if (zuEnde) return;
+        zuEnde = true;
+        clearTimeout(uhr);
+        if (!rekorder) {
+          // Die Frage nach dem Mikrofon ist noch offen. Kommt es später, geht es unten sofort wieder aus.
+          lauf = null;
+          zustand('', '');
+          return;
+        }
+        if (rekorder.state !== 'inactive') rekorder.stop();
+        mikrofonAus();
+        // Meldet der Rekorder sein Ende nicht, zählt, was da ist.
+        setTimeout(() => {
+          luecke = true;
+          abschliessen();
+        }, 5000);
+      }
+      // Anruf, Sperrbildschirm, abgezogenes Mikrofon: was da ist, wird gerettet und als lückenhaft genannt.
+      function unterbrochen() {
+        if (zuEnde) return;
+        luecke = true;
+        stop();
+      }
+      function abschliessen() {
+        if (lauf !== diese) return;
+        lauf = null;
+        const ton = new Blob(teile, {type: rekorder.mimeType});
+        if (!ton.size) {
+          zustand('', 'Es kam kein Ton an. Bitte noch einmal aufnehmen.');
+          return;
+        }
+        gesprochen = {ton, luecke, teil: ''};
+        umschreiben();
+      }
+      zustand('laeuft', 'Wartet auf das Mikrofon …');
       try {
         strom = await navigator.mediaDevices.getUserMedia({audio: true});
-        if (zuEnde) {
-          freigeben();
-          aktualisieren();
+        if (lauf !== diese) {
+          mikrofonAus();
           return;
         }
         rekorder = new MediaRecorder(strom, {audioBitsPerSecond: 64000});
         rekorder.ondataavailable = event => { if (event.data.size) teile.push(event.data); };
+        rekorder.onerror = unterbrochen;
         rekorder.onstop = () => {
-          freigeben();
-          if (verworfen) aktualisieren();
-          else umschreiben(new Blob(teile, {type: rekorder.mimeType}));
+          unterbrochen();
+          abschliessen();
         };
-        rekorder.start();
+        strom.getTracks().forEach(spur => { spur.onmute = spur.onended = unterbrochen; });
+        // In Stücken: fällt der Rekorder aus, ist das bisher Gesprochene schon da.
+        rekorder.start(5000);
       } catch {
-        freigeben();
-        aktualisieren();
-        status.textContent = 'Das Mikrofon ist nicht verfügbar. Schreiben geht wie gewohnt.';
+        mikrofonAus();
+        if (lauf !== diese) return;
+        lauf = null;
+        zuEnde = true;
+        zustand('', 'Das Mikrofon ist nicht verfügbar. Schreiben geht wie gewohnt.');
         return;
       }
       uhr = setTimeout(stop, sekunden * 1000);
-      // Ein Bildschirm, der sich beim Sprechen abschaltet, beendet am Telefon die Aufnahme.
-      if (navigator.wakeLock) wach = navigator.wakeLock.request('screen').catch(() => null);
       status.textContent = `Nimmt auf, höchstens ${Math.ceil(sekunden / 60)} Minuten. ${eigen.sprachHinweis || ''}`.trim();
     }
 
-    function umschreiben(ton) {
+    function behalten(satz) {
+      zustand('behalten', satz + ' Die Aufnahme ist noch da.');
+    }
+
+    function umschreiben() {
       const abbruch = umschrift = new AbortController();
-      aufnahme = 'umschrift';
-      aktualisieren();
-      status.textContent = 'Wird umgeschrieben …';
-      function fertig(satz, hinweis) {
+      const diese = gesprochen;
+      // Der zweite Tipp eines Doppeltipps auf „Beenden“ träfe sonst „Abbrechen“ an derselben Stelle.
+      tippAb = performance.now() + 800;
+      zustand('umschrift', 'Wird umgeschrieben …');
+      function fertig(satz, hinweis, unvollstaendig) {
         if (umschrift !== abbruch) return;
         umschrift = null;
-        aufnahme = '';
         const neu = typeof satz === 'string' ? satz.trim() : '';
-        if (neu) {
-          text.value += (text.value && !/\\s$/.test(text.value) ? ' ' : '') + neu;
+        // Beim zweiten Versuch ersetzt der längere Text den Anfang, der vom ersten schon dasteht.
+        if (neu && !(unvollstaendig && neu.length <= diese.teil.length)) {
+          if (diese.teil && !text.readOnly && text.value.includes(diese.teil)) {
+            text.value = text.value.replace(diese.teil, () => neu);
+          } else {
+            text.value += (text.value && !/\\s$/.test(text.value) ? ' ' : '') + neu;
+          }
+          diese.teil = neu;
           text.dispatchEvent(new Event('input'));
         }
-        aktualisieren();
-        status.textContent = hinweis || (neu ? '' : 'Nichts verstanden. Noch einmal aufnehmen oder schreiben.');
+        const luecke = neu && diese.luecke ? 'Die Aufnahme wurde unterbrochen, vielleicht fehlt etwas.' : '';
+        const ende = [luecke, hinweis || (neu ? '' : 'Nichts verstanden.')].filter(Boolean).join(' ');
+        if (!neu || unvollstaendig) {
+          behalten(ende);
+        } else {
+          gesprochen = null;
+          zustand('', ende);
+        }
       }
       const {bezug, art} = auf.dataset;
       const ereignis = new CustomEvent('mn-ki-umschrift', {
-        bubbles: true, cancelable: true, detail: {bezug, art, aufnahme: ton, signal: abbruch.signal, fertig}
+        bubbles: true, cancelable: true, detail: {bezug, art, aufnahme: diese.ton, signal: abbruch.signal, fertig}
       });
-      if (auf.dispatchEvent(ereignis)) fertig('', 'Die Umschrift ist nicht erreichbar. Schreiben geht wie gewohnt.');
+      if (auf.dispatchEvent(ereignis)) fertig('', 'Die Umschrift ist nicht erreichbar.');
     }
 
     aufnehmen.addEventListener('click', () => {
+      if (performance.now() < tippAb) return;
       if (umschrift) {
-        umschrift.abort();
+        const abbruch = umschrift;
         umschrift = null;
-        aufnahme = '';
-        aktualisieren();
-        status.textContent = 'Umschrift abgebrochen.';
-      } else if (sprache) {
-        sprache.stop();
+        abbruch.abort();
+        behalten('Umschrift abgebrochen.');
+      } else if (lauf) {
+        lauf.stop();
+      } else if (gesprochen) {
+        umschreiben();
       } else {
         aufnahmeStarten();
       }
     });
+    verwerfen.addEventListener('click', () => {
+      gesprochen = null;
+      zustand('', 'Aufnahme verworfen.');
+      aufnehmen.focus({preventScroll: true});
+    });
 
     function aufnahmeAnbieten() {
       const medien = navigator.mediaDevices;
-      if (eigen.sprache === 'aufnahme' && medien && medien.getUserMedia && window.MediaRecorder) diktat.after(aufnehmen);
-      else if (!aufnahme) aufnehmen.remove();
+      if (eigen.sprache === 'aufnahme' && medien && medien.getUserMedia && window.MediaRecorder) {
+        diktat.after(aufnehmen, verwerfen);
+      } else if (!aufnahme) {
+        aufnehmen.remove();
+        verwerfen.remove();
+      }
     }
 
     senden.addEventListener('click', () => {
@@ -239,11 +319,13 @@ def render_ki_knopf_js() -> str:
       status.textContent = 'wird gesendet';
       aktualisieren();
       let offen = true;
+      const gesendet = text.value;
       function fertig(ok) {
         if (!offen) return;
         offen = false;
         status.textContent = ok === true ? 'angekommen' : 'nicht angekommen';
-        if (ok === true) text.value = '';
+        // Kam beim Senden eine Umschrift dazu, bleibt sie stehen.
+        if (ok === true) text.value = text.value.slice(gesendet.length).trimStart();
         text.readOnly = false;
         aktualisieren();
         if (feld.open && !finger.matches) text.focus();
