@@ -41,9 +41,14 @@ def render_ki_knopf_html(input: KiKnopfInput, *, inline_css: bool = False) -> st
 
 
 def render_ki_knopf_js() -> str:
-    """Die Anwendung bestätigt über detail.fertig(true|false). Ohne Empfänger bleibt der Text."""
+    """Die Anwendung bestätigt über detail.fertig(true|false). Ohne Empfänger bleibt der Text.
+
+    Mit `data-sprache="aufnahme"` am Script-Tag kommt „Aufnehmen“ dazu: Das Ereignis `mn-ki-umschrift` gibt die
+    Aufnahme an die Anwendung, `detail.fertig(text, hinweis)` bringt den Text zurück.
+    """
     return """
 (() => {
+  const eigen = document.currentScript ? document.currentScript.dataset : {};
   function einrichten(auf, feld) {
     const text = feld.querySelector('textarea');
     const status = feld.querySelector('[role=status]');
@@ -53,10 +58,21 @@ def render_ki_knopf_js() -> str:
     // Am Finger öffnet ein Fokus im Feld die Bildschirmtastatur. Sie kommt erst, wenn jemand ins Feld tippt.
     const finger = matchMedia('(pointer: coarse)');
     let sprache = null;
+    // Aufnahme: '' (ruht), 'laeuft' oder 'umschrift'. Steht als data-aufnahme am Dialog, damit die Anwendung
+    // ihn so lange nicht schließt.
+    let aufnahme = '', umschrift = null;
+    const aufnehmen = document.createElement('button');
+    aufnehmen.type = 'button';
+    aufnehmen.className = 'mn-knopf';
+    aufnehmen.dataset.aufnehmen = '';
 
     function aktualisieren() {
-      senden.disabled = text.readOnly || !!sprache || !text.value.trim();
-      diktat.disabled = text.readOnly;
+      senden.disabled = text.readOnly || !!sprache || !!aufnahme || !text.value.trim();
+      diktat.disabled = text.readOnly || !!aufnahme;
+      aufnehmen.disabled = text.readOnly || (!!sprache && !aufnahme);
+      aufnehmen.textContent = {laeuft: 'Aufnahme beenden', umschrift: 'Umschrift abbrechen'}[aufnahme] || 'Aufnehmen';
+      if (aufnahme) feld.dataset.aufnahme = aufnahme;
+      else delete feld.dataset.aufnahme;
       antworten.forEach(knopf => knopf.disabled = text.readOnly || !!sprache);
     }
 
@@ -76,7 +92,7 @@ def render_ki_knopf_js() -> str:
 
     feld.querySelector('[data-zu]').addEventListener('click', () => feld.close());
     feld.addEventListener('click', event => {
-      if (event.target !== feld) return;
+      if (event.target !== feld || aufnahme === 'laeuft') return;
       const r = feld.getBoundingClientRect();
       if (event.clientX < r.left || event.clientX > r.right ||
           event.clientY < r.top || event.clientY > r.bottom) feld.close();
@@ -126,6 +142,97 @@ def render_ki_knopf_js() -> str:
       });
     }
 
+    // Zusätzlich zur Tastatur und nur, wenn die Anwendung es am Script-Tag angibt: aufnehmen, die Anwendung schreibt
+    // um. Das Feld bleibt dabei immer beschreibbar; der Text kommt ans Ende.
+    async function aufnahmeStarten() {
+      const sekunden = Number(eigen.aufnahmeSekunden) || 600;
+      const teile = [];
+      let rekorder = null, strom = null, wach = null, uhr = 0, zuEnde = false, verworfen = false;
+      function stop() {
+        zuEnde = true;
+        if (rekorder && rekorder.state === 'recording') rekorder.stop();
+      }
+      function freigeben() {
+        clearTimeout(uhr);
+        if (strom) strom.getTracks().forEach(spur => spur.stop());
+        if (wach) wach.then(sperre => sperre && sperre.release());
+        sprache = null;
+        aufnahme = '';
+      }
+      sprache = {stop, abort() { verworfen = true; stop(); }};
+      aufnahme = 'laeuft';
+      aktualisieren();
+      try {
+        strom = await navigator.mediaDevices.getUserMedia({audio: true});
+        if (zuEnde) {
+          freigeben();
+          aktualisieren();
+          return;
+        }
+        rekorder = new MediaRecorder(strom, {audioBitsPerSecond: 64000});
+        rekorder.ondataavailable = event => { if (event.data.size) teile.push(event.data); };
+        rekorder.onstop = () => {
+          freigeben();
+          if (verworfen) aktualisieren();
+          else umschreiben(new Blob(teile, {type: rekorder.mimeType}));
+        };
+        rekorder.start();
+      } catch {
+        freigeben();
+        aktualisieren();
+        status.textContent = 'Das Mikrofon ist nicht verfügbar. Schreiben geht wie gewohnt.';
+        return;
+      }
+      uhr = setTimeout(stop, sekunden * 1000);
+      // Ein Bildschirm, der sich beim Sprechen abschaltet, beendet am Telefon die Aufnahme.
+      if (navigator.wakeLock) wach = navigator.wakeLock.request('screen').catch(() => null);
+      status.textContent = `Nimmt auf, höchstens ${Math.ceil(sekunden / 60)} Minuten. ${eigen.sprachHinweis || ''}`.trim();
+    }
+
+    function umschreiben(ton) {
+      const abbruch = umschrift = new AbortController();
+      aufnahme = 'umschrift';
+      aktualisieren();
+      status.textContent = 'Wird umgeschrieben …';
+      function fertig(satz, hinweis) {
+        if (umschrift !== abbruch) return;
+        umschrift = null;
+        aufnahme = '';
+        const neu = typeof satz === 'string' ? satz.trim() : '';
+        if (neu) {
+          text.value += (text.value && !/\\s$/.test(text.value) ? ' ' : '') + neu;
+          text.dispatchEvent(new Event('input'));
+        }
+        aktualisieren();
+        status.textContent = hinweis || (neu ? '' : 'Nichts verstanden. Noch einmal aufnehmen oder schreiben.');
+      }
+      const {bezug, art} = auf.dataset;
+      const ereignis = new CustomEvent('mn-ki-umschrift', {
+        bubbles: true, cancelable: true, detail: {bezug, art, aufnahme: ton, signal: abbruch.signal, fertig}
+      });
+      if (auf.dispatchEvent(ereignis)) fertig('', 'Die Umschrift ist nicht erreichbar. Schreiben geht wie gewohnt.');
+    }
+
+    aufnehmen.addEventListener('click', () => {
+      if (umschrift) {
+        umschrift.abort();
+        umschrift = null;
+        aufnahme = '';
+        aktualisieren();
+        status.textContent = 'Umschrift abgebrochen.';
+      } else if (sprache) {
+        sprache.stop();
+      } else {
+        aufnahmeStarten();
+      }
+    });
+
+    function aufnahmeAnbieten() {
+      const medien = navigator.mediaDevices;
+      if (eigen.sprache === 'aufnahme' && medien && medien.getUserMedia && window.MediaRecorder) diktat.after(aufnehmen);
+      else if (!aufnahme) aufnehmen.remove();
+    }
+
     senden.addEventListener('click', () => {
       if (senden.disabled) return;
       text.readOnly = true;
@@ -154,6 +261,8 @@ def render_ki_knopf_js() -> str:
       }
     });
     return () => {
+      aufnahmeAnbieten();
+      aktualisieren();
       feld.showModal();
       (finger.matches ? feld : text).focus({preventScroll: true});
       position();

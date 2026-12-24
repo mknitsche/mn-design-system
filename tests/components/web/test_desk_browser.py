@@ -8,7 +8,7 @@ from mn_design_system.components._patterns import contracts as c
 expect = pytest.importorskip("playwright.sync_api").expect
 
 
-def _seite(browser, tmp_path, breite, schema, inhalt, finger=False):
+def _seite(browser, tmp_path, breite, schema, inhalt, finger=False, skript=""):
     (tmp_path / "desk.css").write_text(w.render_desk_css(), encoding="utf-8")
     (tmp_path / "ki.js").write_text(w.render_ki_knopf_js(), encoding="utf-8")
     datei = tmp_path / "index.html"
@@ -16,7 +16,7 @@ def _seite(browser, tmp_path, breite, schema, inhalt, finger=False):
         '<!doctype html><html lang="de"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width">'
         "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; connect-src 'none'\">"
-        '<link rel="stylesheet" href="desk.css"><script defer src="ki.js"></script>'
+        f'<link rel="stylesheet" href="desk.css"><script defer src="ki.js" {skript}></script>'
         f"</head><body>{inhalt}</body></html>",
         encoding="utf-8",
     )
@@ -138,6 +138,147 @@ def test_ki_lokales_diktat_ohne_empfaenger(browser, tmp_path):
         page.get_by_role("button", name="Schließen").click()
         page.locator(".mn-ki__auf").first.click()
         expect(page.get_by_role("textbox")).to_have_value("")
+    finally:
+        page.close()
+
+
+_AUFNAHME = """() => {
+  window.mikro = {an: 0, aus: 0};
+  Object.defineProperty(navigator, 'mediaDevices', {value: {getUserMedia: async () => {
+    if (window.gesperrt) throw new DOMException('', 'NotAllowedError');
+    mikro.an++;
+    return {getTracks: () => [{stop() { mikro.aus++; }}]};
+  }}});
+  window.MediaRecorder = class {
+    mimeType = 'audio/mp4';
+    state = 'inactive';
+    start() { this.state = 'recording'; }
+    stop() { this.state = 'inactive'; this.ondataavailable({data: new Blob(['ton'])}); this.onstop(); }
+  };
+}"""
+_EMPFANG = """document.addEventListener('mn-ki-umschrift', e => {
+  e.preventDefault();
+  window.ton = e.detail;
+})"""
+_MIT_AUFNAHME = (
+    'data-sprache="aufnahme" data-sprach-hinweis="Bleibt auf dem eigenen Server."'
+)
+
+
+def _aufnahmeseite(browser, tmp_path, skript=_MIT_AUFNAHME, breite=393):
+    html = w.render_ki_knopf_html(c.KiKnopfInput(bezug="b1", art="karte"))
+    page = _seite(browser, tmp_path, breite, "light", html, skript=skript)
+    page.evaluate(_AUFNAHME)
+    return page
+
+
+def test_ki_aufnahme_nur_wenn_die_anwendung_sie_erlaubt(browser, tmp_path):
+    """Ohne Angabe bleibt der Dialog, wie er war. Die Angabe wirkt auch, wenn sie erst nach dem Laden kommt."""
+    page = _aufnahmeseite(browser, tmp_path, skript="")
+    try:
+        page.locator(".mn-ki__auf").click()
+        knopf = page.locator("[data-aufnehmen]")
+        expect(page.locator("textarea")).to_be_editable()
+        expect(knopf).to_have_count(0)
+        page.get_by_text("Schließen", exact=True).click()
+        page.evaluate(
+            "document.querySelector('script[src]').dataset.sprache = 'aufnahme'"
+        )
+        page.locator(".mn-ki__auf").click()
+        expect(knopf).to_have_text("Aufnehmen")
+        assert page.evaluate("mikro.an") == 0
+    finally:
+        page.close()
+
+
+def test_ki_aufnahme_haengt_die_umschrift_an_den_getippten_text(browser, tmp_path):
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        page.evaluate(_EMPFANG)
+        page.locator(".mn-ki__auf").click()
+        dialog, text = page.get_by_role("dialog"), page.locator("textarea")
+        knopf, senden = page.locator("[data-aufnehmen]"), page.locator("[data-senden]")
+        knopf.click()
+        expect(knopf).to_have_text("Aufnahme beenden")
+        expect(page.get_by_role("status")).to_contain_text("höchstens 10 Minuten")
+        expect(page.get_by_role("status")).to_contain_text(
+            "Bleibt auf dem eigenen Server."
+        )
+        # Ein Tipp neben das Blatt kostet keine Aufnahme.
+        page.mouse.click(200, 780)
+        expect(dialog).to_be_visible()
+        text.fill("Vorher")
+        expect(senden).to_be_disabled()
+        knopf.click()
+        expect(knopf).to_have_text("Umschrift abbrechen")
+        assert page.evaluate(
+            "[ton.bezug, ton.art, ton.aufnahme.size, ton.aufnahme.type, ton.signal.aborted, mikro.aus]"
+        ) == ["b1", "karte", 3, "audio/mp4", False, 1]
+        text.fill("Vorher getippt.")
+        page.evaluate("ton.fertig(' Dann gesprochen. ', 'Der Schluss fehlt.')")
+        expect(text).to_have_value("Vorher getippt. Dann gesprochen.")
+        expect(page.get_by_role("status")).to_have_text("Der Schluss fehlt.")
+        expect(knopf).to_have_text("Aufnehmen")
+        expect(senden).to_be_enabled()
+        page.evaluate("ton.fertig('doppelt')")
+        expect(text).to_have_value("Vorher getippt. Dann gesprochen.")
+        assert page.evaluate("verstoesse") == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("fall", ["gesperrt", "ohne_empfaenger", "nichts", "abbruch"])
+def test_ki_aufnahme_ausfall_laesst_das_schreiben_frei(browser, tmp_path, fall):
+    page = _aufnahmeseite(browser, tmp_path)
+    try:
+        if fall == "gesperrt":
+            page.evaluate("window.gesperrt = true")
+        elif fall != "ohne_empfaenger":
+            page.evaluate(_EMPFANG)
+        page.locator(".mn-ki__auf").click()
+        text, knopf = page.locator("textarea"), page.locator("[data-aufnehmen]")
+        text.fill("Getippt")
+        knopf.click()
+        if fall != "gesperrt":
+            expect(knopf).to_have_text("Aufnahme beenden")
+            knopf.click()
+        if fall == "nichts":
+            page.evaluate("ton.fertig('')")
+        elif fall == "abbruch":
+            knopf.click()
+            assert page.evaluate("ton.signal.aborted")
+            page.evaluate("ton.fertig('zu spät')")
+        expect(knopf).to_have_text("Aufnehmen")
+        satz = {
+            "gesperrt": "Mikrofon",
+            "ohne_empfaenger": "nicht erreichbar",
+            "nichts": "Nichts verstanden",
+            "abbruch": "abgebrochen",
+        }[fall]
+        expect(page.get_by_role("status")).to_contain_text(satz)
+        expect(text).to_have_value("Getippt")
+        expect(page.locator("[data-senden]")).to_be_enabled()
+    finally:
+        page.close()
+
+
+def test_ki_aufnahme_schliessen_verwirft_und_die_grenze_beendet(browser, tmp_path):
+    page = _aufnahmeseite(
+        browser, tmp_path, skript=_MIT_AUFNAHME + ' data-aufnahme-sekunden="1"'
+    )
+    try:
+        page.evaluate(_EMPFANG)
+        auf, knopf = page.locator(".mn-ki__auf"), page.locator("[data-aufnehmen]")
+        auf.click()
+        knopf.click()
+        expect(knopf).to_have_text("Aufnahme beenden")
+        page.get_by_text("Schließen", exact=True).click()
+        assert page.evaluate("[mikro.aus, typeof ton]") == [1, "undefined"]
+        auf.click()
+        knopf.click()
+        # Ohne weiteren Tipp: nach der Grenze wird umgeschrieben, was da ist.
+        expect(knopf).to_have_text("Umschrift abbrechen")
+        assert page.evaluate("[mikro.aus, ton.aufnahme.size]") == [2, 3]
     finally:
         page.close()
 
