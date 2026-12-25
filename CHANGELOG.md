@@ -18,13 +18,15 @@ oder Doku.
   Balken, „Entfernen“ und „Noch einmal“ je Datei (`render_anhang_html`,
   `render_anhang_js`, `render_anhang_css`, `AnhangInput`). Annahme, Zweck und
   Grenzen nennt die Anwendung, `window.mnAnhang` gibt Formularen den Stand
-  und zeigt gespeicherte Dateien zum Öffnen.
+  und zeigt gespeicherte Dateien zum Öffnen. Mit `dateien` und `uebernehmen`
+  überstehen hochgeladene Dateien in einem Entwurf das Neuladen.
 - „Sag’s Claude“ zeigt die Büroklammer auf Wunsch der Anwendung (`data-anhang`
   am Script-Tag). „Senden“ geht erst, wenn alle Dateien da sind;
   `detail.anhang` nennt ihre Kennungen. Ohne die Angabe bleibt der Dialog unverändert.
 
 ### Behoben
 
+- Ein Textfeld (`mn-feld`) in `.mn-desk` war im Dunkelmodus weiß. Hell ändert sich nichts.
 - Baustein-Doku: Die Token-Abschnitte nannten Tokens, die es nicht gibt
   (`font.body`, `font.italic`, `web.stroke-focus`, `web.color-focus-ring`), und
   die Stand-Zeile ihre alte Schriftgröße. Ein Test hält die Namen nun fest.

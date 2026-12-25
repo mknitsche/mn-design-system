@@ -76,6 +76,11 @@ _BASIS = """
   color: var(--d-meta);
   border-color: transparent;
 }
+.mn-desk .mn-feld {
+  color: var(--d-text);
+  background: var(--d-grund);
+  border-color: light-dark(var(--web-color-separator, #b4bcc8), var(--color-dark-text-muted, #888894));
+}
 .mn-desk .mn-knopf:disabled { color: var(--d-meta); background: var(--d-ton); border-color: var(--d-offen); }
 .mn-desk :is(.mn-knopf, .mn-feld, summary):focus-visible {
   outline-color: var(--d-jetzt);

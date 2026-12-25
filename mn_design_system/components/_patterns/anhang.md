@@ -61,14 +61,25 @@ Formular. `mnAnhang.bauen()` erzeugt einen neuen Baustein, dessen
 | Name | Bedeutung |
 |---|---|
 | `ids` | Kennungen der hochgeladenen Dateien, in der Reihenfolge der Liste |
+| `dateien` | dieselben Dateien als Liste von `id`, `name`, `mime`, `bytes`, etwa für einen Entwurf |
 | `anzahl` | alle Zeilen, auch wartende und gescheiterte |
 | `laedt` | etwas wartet, lädt oder wird geprüft |
 | `fehler` | mindestens eine Datei ist nicht angekommen |
 | `leeren()` | nach dem Senden: Liste leeren, hochgeladene Dateien bleiben auf dem Server |
 | `sperren(ja)` | beim Senden: kein Hinzufügen, kein Entfernen, keine Nachfrage beim Verlassen |
 | `verbinden(fläche)` | Dateien auf die Fläche ziehen oder dort einfügen |
-| `annehmen(dateien)` | Dateien aus eigener Quelle |
+| `annehmen(dateien)` | Dateien aus eigener Quelle hochladen |
+| `uebernehmen(dateien)` | schon hochgeladene Dateien wieder in die Liste setzen, in der Form von `dateien` |
 | `knopf`, `element` | der Knopf darf an eine andere Stelle, etwa neben das Diktat |
+
+**Entwurf.** Die Anwendung legt `dateien` bei jedem `mn-anhang` ab und gibt die
+Liste nach dem Neuladen an `uebernehmen`. Die Zeilen stehen als „fertig“ da,
+zählen in `ids` und `anzahl` und lassen sich entfernen; hochgeladen wird nichts.
+Das geht auch vor `data-mb`, aber nicht, solange gesperrt ist. Schon vorhandene
+Kennungen fallen weg. Einträge ohne UUID, Namen oder Größe und alles über
+`data-dateien` bleiben draußen, mit einem Satz dazu. `mn-anhang` kommt höchstens
+einmal. Ob die Annahme eine Datei noch hat, zeigt sich erst beim Senden. Was beim
+Neuladen noch lud, ist nicht im Entwurf.
 
 `mnAnhang.zeigen(dateien, adresse)` macht aus einer Liste von `id`, `name`,
 `mime`, `bytes` eine Dateiliste nur zum Öffnen: `<ul>` mit Verweisen auf
