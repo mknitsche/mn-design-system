@@ -22,6 +22,11 @@ Eine Webseite weicht ab, indem ihre Gruppe denselben CSS-Namen neu setzt: `unter
 - `mn-chip`: Filterchip 28 px; gewaehlt mit `aria-pressed="true"` oder `aria-current` getoent.
 - `mn-etikett`: Angabe ohne Klick, 20 px, 12/500, Flaeche ohne Rahmen.
 - `mn-feld`: `<input>`, `<select>`, `<textarea>`; 36 px, am Finger 44 px mit 16 px Schrift (darunter zoomt das iPhone).
+  Seit 0.43.0:
+  - Der Rand ist im Dunkeln heller als die Kartenlinie (`color.dark.text-subtle`); welches Schema gilt, sagt `color-scheme`. Der Platzhalter steht im gedaempften Ton.
+  - `<select>` zeichnet Flaeche und Pfeil selbst, sonst malt Safari es grau. Eigene Regeln setzen dort `background-color`, nie `background`: das loescht den Pfeil. Mit `multiple` oder `size` bleibt es das Feld des Browsers.
+  - In `<textarea>` steht eine Zeile in der Mitte. `--feld-luft` ist der Innenabstand oben und unten, auch fuer eigene Mindesthoehen.
+  - `type="date"` und `type="time"` zeigen den Fokusrahmen auch in Safari.
 
 ## Finger
 
@@ -29,4 +34,4 @@ Gezeichnet wird klein (Knopf 32 px), getroffen wird gross: `::after` legt `web.t
 
 ## Verwendete Tokens
 
-`bedien.*`, `web.text.ui`, `web.leading.ui`, `web.stroke.*`, `web.touch-target`, `space.1`, `space.2`, `color.light.accent`, `color.light.h2`, `color.light.text-muted`, `color.light.surface`.
+`bedien.*`, `web.text.ui`, `web.leading.ui`, `web.stroke.*`, `web.touch-target`, `space.1`, `space.2`, `color.light.accent`, `color.light.h2`, `color.light.text-muted`, `color.light.surface`, `color.dark.text-subtle`, `color.status.text-muted-on-surface`.

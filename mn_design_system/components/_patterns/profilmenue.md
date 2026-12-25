@@ -10,6 +10,7 @@
   Formular `form.mn-profilmenue__formular` (`action=href`) mit `<button type="submit" class="mn-profilmenue__link">` — fuer Wege, die etwas aendern (Abmelden).
   Mit Eintraegen stehen „Profil ansehen“ (falls gesetzt) und die Eintraege in `div.mn-profilmenue__eintraege` untereinander; ohne Eintraege ist die Ausgabe byte-gleich zu 0.35.
   Dazu `render_profilmenue_css(eintraege=True)` (haengt die Regeln der Eintraege an; ohne Argument byte-gleich).
+- Seit 0.43.0: `render_profilmenue_css(kompakt=True)` — Schalter 30 px, Eintraege in einer Zeile mit Linie darueber; am Finger 44 px unsichtbar. Ohne Argument byte-gleich.
 - `render_profil_knopf_html()` (0.36.0 oeffentlich): Knopf und Rueckfall-Link wie im Masthead, fuer Seiten mit eigenem Kopf.
 - `MastheadInput.profil: ProfilMenueInput | None = None`. Gesetzt: im Kontext-Slot steht der Knopf `<button class="mn-masthead__profil" type="button" popovertarget="profilmenue"
   aria-label="Profil und Darstellung">` (am Rechner und am Handy) samt Rueckfall-Link `a.mn-masthead__profil-link` auf `#profilmenue`; das CSS zeigt genau einen.

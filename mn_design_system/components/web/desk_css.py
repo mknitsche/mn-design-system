@@ -78,9 +78,9 @@ _BASIS = """
 }
 .mn-desk .mn-feld {
   color: var(--d-text);
-  background: var(--d-grund);
-  border-color: light-dark(var(--web-color-separator, #b4bcc8), var(--color-dark-text-muted, #888894));
+  background-color: var(--d-grund);
 }
+.mn-desk .mn-feld::placeholder { color: var(--d-meta); }
 .mn-desk .mn-knopf:disabled { color: var(--d-meta); background: var(--d-ton); border-color: var(--d-offen); }
 .mn-desk :is(.mn-knopf, .mn-feld, summary):focus-visible {
   outline-color: var(--d-jetzt);
@@ -134,17 +134,20 @@ _KI = """
 .mn-ki__feld .mn-desk-kopf:has(> :is([data-aufnehmen], .mn-anhang__knopf:not([hidden]))) { flex-wrap: wrap; justify-content: flex-start; min-height: 0; gap: var(--space-2, 8px); }
 .mn-ki__feld .mn-desk-kopf:has(> :is([data-aufnehmen], .mn-anhang__knopf:not([hidden]))) > [role="status"]:not(:empty) { order: 1; flex: 1 0 100%; }
 .mn-ki__feld :is([data-aufnehmen], .mn-anhang__knopf) ~ [data-senden] { margin-inline-start: auto; }
-.mn-ki__feld .mn-desk-aktionen { gap: var(--space-2, 8px); }
-.mn-ki__feld > :is(.mn-desk-aktionen, .mn-desk-kopf:has(> [data-senden])) { margin-top: var(--space-3, 12px); }
+/* Die Tippflaeche der Knoepfe reicht unsichtbar in die Luecken, die Reihen sind darum so hoch wie die Knoepfe. */
+.mn-ki__feld.mn-ki__feld :is(.mn-desk-kopf, .mn-desk-aktionen) { min-height: 0; row-gap: var(--space-2, 8px); }
+.mn-ki__feld .mn-desk-aktionen { column-gap: var(--space-2, 8px); }
+.mn-ki__feld > .mn-desk-aktionen { margin-top: var(--space-2, 8px); }
+.mn-ki__feld > .mn-desk-kopf:has(> [data-senden]) { margin-top: var(--space-3, 12px); }
 .mn-ki__feld .mn-feld {
   display: block;
-  margin-top: var(--space-3, 12px);
+  margin-top: var(--space-2, 8px);
   width: 100%;
   resize: vertical;
-  background: var(--d-grund);
-  color: var(--d-text);
-  border-color: var(--d-offen);
 }
+/* Faengt mit einer Zeile an und waechst beim Schreiben und Diktieren, bis die Knoepfe darunter noch im Bild bleiben; dann rollt es. */
+.mn-ki__feld textarea.mn-feld { field-sizing: content; max-height: 40dvh; }
+@supports (field-sizing: content) { .mn-ki__feld textarea.mn-feld { resize: none; } }
 .mn-ki__feld [role="status"] { color: var(--d-meta); }
 @media (pointer: coarse) { .mn-ki__feld { width: 30rem; } }
 @media (max-width: BP_MOBIL) {
@@ -152,7 +155,7 @@ _KI = """
     --blatt: 1;
     inset: 0 0 auto;
     width: 100%;
-    padding-top: calc(var(--space-4, 16px) + env(safe-area-inset-top));
+    padding-block: calc(var(--space-3, 12px) + env(safe-area-inset-top)) var(--space-3, 12px);
     border-radius: 0 0 var(--radius-card, 4px) var(--radius-card, 4px);
   }
   .mn-ki__feld::backdrop { background: color-mix(in srgb, var(--color-dark-bg, #0a0a0d) 36%, transparent); }

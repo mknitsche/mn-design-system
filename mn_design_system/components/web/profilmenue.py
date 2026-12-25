@@ -168,11 +168,70 @@ _EINTRAEGE_CSS = """
 """
 
 
-def render_profilmenue_css(*, eintraege: bool = False) -> str:
+_KOMPAKT_CSS = """
+.mn-profilmenue__titel {
+  margin-bottom: var(--space-1, 4px);
+}
+.mn-profilmenue__wahlen + .mn-profilmenue__titel {
+  margin-top: var(--space-3, 12px);
+}
+.mn-profilmenue__wahlen {
+  gap: calc(var(--space-1, 4px) * 1.5);
+}
+.mn-profilmenue__wahl {
+  position: relative;
+  min-height: calc(var(--bedien-hoehe, 1.75rem) + var(--space-1, 4px) / 2);
+  padding-inline: calc(var(--space-1, 4px) * 2.5);
+}
+.mn-profilmenue__eintraege {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-4, 16px);
+  margin-top: var(--space-3, 12px);
+  padding-top: var(--space-2, 8px);
+  border-top: var(--web-stroke-line, 1px) solid var(--web-color-separator, #b4bcc8);
+}
+.mn-profilmenue__link,
+.mn-profilmenue__eintraege .mn-profilmenue__link {
+  position: relative;
+  min-height: var(--bedien-hoehe, 1.75rem);
+}
+@media (any-pointer: coarse) {
+  .mn-profilmenue__wahlen + .mn-profilmenue__titel {
+    margin-top: var(--space-4, 16px);
+  }
+  .mn-profilmenue__eintraege {
+    margin-top: var(--space-4, 16px);
+  }
+  .mn-profilmenue :is(.mn-profilmenue__wahl, .mn-profilmenue__link)::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--web-touch-target, 44px);
+    transform: translateY(-50%);
+  }
+}
+@supports selector(:popover-open) {
+  .mn-profilmenue {
+    padding: var(--space-3, 12px) var(--space-3, 12px) var(--space-2, 8px);
+  }
+}
+"""
+
+
+def render_profilmenue_css(*, eintraege: bool = False, kompakt: bool = False) -> str:
     """Komponenten-CSS — Menue, Profil-Knopf im Kopf, Chips am Handy verborgen.
 
-    `eintraege=True` (0.36.0) haengt die Regeln der eigenen Eintraege an; ohne das Argument byte-gleich zu 0.35."""
-    return _basis_css() + (_EINTRAEGE_CSS.rstrip() if eintraege else "")
+    `eintraege=True` (0.36.0) haengt die Regeln der eigenen Eintraege an; ohne das Argument byte-gleich zu 0.35.
+    `kompakt=True` (0.43.0) zeichnet die Schalter 30 px hoch und die Eintraege in einer Zeile; am Finger bleibt die
+    Tippflaeche unsichtbar 44 px hoch. Ohne das Argument byte-gleich zu 0.42."""
+    return (
+        _basis_css()
+        + (_EINTRAEGE_CSS.rstrip() if eintraege else "")
+        + (_KOMPAKT_CSS.rstrip() if kompakt else "")
+    )
 
 
 def _basis_css() -> str:
