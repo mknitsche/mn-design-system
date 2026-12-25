@@ -3,6 +3,7 @@
 from html import escape
 
 from mn_design_system.components._patterns.contracts import KiKnopfInput
+from mn_design_system.components.web.anhang import render_anhang_js
 from mn_design_system.components.web.desk_css import render_ki_knopf_css
 
 
@@ -46,8 +47,13 @@ def render_ki_knopf_js() -> str:
     Mit `data-sprache="aufnahme"` am Script-Tag kommt „Aufnehmen“ dazu: Das Ereignis `mn-ki-umschrift` gibt die
     Aufnahme an die Anwendung, `detail.fertig(text, hinweis, unvollstaendig)` bringt den Text zurück. Ohne ganzen Text
     bleibt die Aufnahme im Speicher der Seite, bis sie noch einmal umgeschrieben oder verworfen ist.
+
+    Mit `data-anhang` (Adresse der Annahme), `data-anhang-zweck` und `data-anhang-mb` kommt die Büroklammer dazu;
+    `mn-ki-senden` nennt dann in `detail.anhang` die Kennungen der Dateien. Das Skript enthält `render_anhang_js()`.
     """
-    return """
+    return (
+        render_anhang_js()
+        + """
 (() => {
   const eigen = document.currentScript ? document.currentScript.dataset : {};
   function einrichten(auf, feld) {
@@ -59,6 +65,11 @@ def render_ki_knopf_js() -> str:
     // Am Finger öffnet ein Fokus im Feld die Bildschirmtastatur. Sie kommt erst, wenn jemand ins Feld tippt.
     const finger = matchMedia('(pointer: coarse)');
     let sprache = null;
+    // Büroklammer, sobald die Anwendung sie angibt.
+    let anhang = null;
+    const FRAGE = 'Sag dazu, was ich damit tun soll.';
+    const FEHLT = '„Senden“ geht wieder, sobald die fehlende Datei hochgeladen oder entfernt ist.';
+    const LAEDT = '„Senden“ geht, sobald die Dateien hochgeladen sind.';
     // Aufnahme: '' (ruht), 'laeuft', 'umschrift' oder 'behalten' (aufgenommen, der ganze Text fehlt noch). Steht als
     // data-aufnahme am Dialog, damit die Anwendung ihn so lange nicht schließt.
     let aufnahme = '', lauf = null, umschrift = null, gesprochen = null, wach = null, tippAb = 0;
@@ -73,7 +84,7 @@ def render_ki_knopf_js() -> str:
     verwerfen.textContent = 'Verwerfen';
 
     function aktualisieren() {
-      senden.disabled = text.readOnly || !!sprache || !text.value.trim();
+      senden.disabled = text.readOnly || !!sprache || !text.value.trim() || !!(anhang?.laedt || anhang?.fehler);
       diktat.disabled = text.readOnly || aufnahme === 'laeuft' || aufnahme === 'umschrift';
       aufnehmen.disabled = !aufnahme && (text.readOnly || !!sprache);
       aufnehmen.textContent = {
@@ -114,7 +125,7 @@ def render_ki_knopf_js() -> str:
       auf.focus({preventScroll: true});
     });
     text.addEventListener('input', () => {
-      status.textContent = '';
+      status.textContent = dateiSatz();
       aktualisieren();
     });
     antworten.forEach(knopf => knopf.addEventListener('click', () => {
@@ -313,9 +324,42 @@ def render_ki_knopf_js() -> str:
       }
     }
 
+    // Was als Nächstes zu tun ist, damit „Senden“ geht; leer, wenn nichts im Weg steht.
+    function dateiSatz() {
+      if (!anhang?.anzahl) return '';
+      if (anhang.fehler) return FEHLT;
+      if (!text.value.trim()) return FRAGE;
+      return anhang.laedt ? LAEDT : '';
+    }
+
+    function anhangAnbieten() {
+      if (!anhang) {
+        if (!eigen.anhang || !(Number(eigen.anhangMb) > 0)) return;
+        anhang = mnAnhang.bauen();
+        // Die erste Statuszeile im Dialog bleibt die des Knopfs: Die Anwendung schreibt hinein.
+        status.before(anhang.knopf);
+        status.parentElement.after(anhang.element);
+        anhang.verbinden(feld);
+        feld.addEventListener('mn-anhang', anhangGeaendert);
+      }
+      Object.assign(anhang.element.dataset, {
+        adresse: eigen.anhang || '', zweck: eigen.anhangZweck || '',
+        mb: eigen.anhangMb || '', dateien: eigen.anhangDateien || ''
+      });
+    }
+
+    function anhangGeaendert() {
+      if (feld.getBoundingClientRect().bottom > innerHeight) position();
+      // Ein Satz zur Aufnahme oder zum Senden bleibt stehen; der eigene kommt und geht mit den Dateien.
+      const satz = dateiSatz(), eigener = [FRAGE, FEHLT, LAEDT].includes(status.textContent);
+      if (!text.readOnly && (eigener || !status.textContent || satz && !aufnahme)) status.textContent = satz;
+      aktualisieren();
+    }
+
     senden.addEventListener('click', () => {
       if (senden.disabled) return;
       text.readOnly = true;
+      anhang?.sperren(true);
       status.textContent = 'wird gesendet';
       aktualisieren();
       let offen = true;
@@ -327,12 +371,15 @@ def render_ki_knopf_js() -> str:
         // Kam beim Senden eine Umschrift dazu, bleibt sie stehen.
         if (ok === true) text.value = text.value.slice(gesendet.length).trimStart();
         text.readOnly = false;
+        if (ok === true) anhang?.leeren();
+        anhang?.sperren(false);
         aktualisieren();
         if (feld.open && !finger.matches) text.focus();
       }
       const {bezug, art} = auf.dataset;
       const ereignis = new CustomEvent('mn-ki-senden', {
-        bubbles: true, cancelable: true, detail: {bezug, art, text: text.value, fertig}
+        bubbles: true, cancelable: true,
+        detail: {bezug, art, text: text.value, anhang: anhang ? anhang.ids : [], fertig}
       });
       if (auf.dispatchEvent(ereignis)) fertig(false);
     });
@@ -344,6 +391,7 @@ def render_ki_knopf_js() -> str:
     });
     return () => {
       aufnahmeAnbieten();
+      anhangAnbieten();
       aktualisieren();
       feld.showModal();
       (finger.matches ? feld : text).focus({preventScroll: true});
@@ -362,4 +410,5 @@ def render_ki_knopf_js() -> str:
     oeffnen.get(auf)();
   });
 })();
-""".strip()
+""".rstrip()
+    )

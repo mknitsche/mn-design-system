@@ -20,6 +20,10 @@ Status: Erst-Implementierung (Welle E.0). Foto-Homepage ist erster Konsument
 ab PRJ-9.
 """
 
+from mn_design_system.components.web.anhang import (
+    render_anhang_html,
+    render_anhang_js,
+)
 from mn_design_system.components.web.ansicht import (
     render_ansicht_css,
     render_ansicht_html,
@@ -57,6 +61,7 @@ from mn_design_system.components.web.desk import (
     render_ziellinie_html,
 )
 from mn_design_system.components.web.desk_css import (
+    render_anhang_css,
     render_desk_css,
     render_ki_knopf_css,
 )
@@ -207,6 +212,9 @@ __all__ = [
     "render_wochenkaestchen_html",
     "render_ziellinie_html",
     "render_desk_css",
+    "render_anhang_css",
+    "render_anhang_html",
+    "render_anhang_js",
     "render_ki_knopf_css",
     "render_ki_knopf_html",
     "render_ki_knopf_js",

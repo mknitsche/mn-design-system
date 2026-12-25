@@ -4,9 +4,16 @@ from mn_design_system.components.web.bedien import render_bedien_css
 from mn_design_system.tokens import get
 
 
+def render_anhang_css() -> str:
+    """Büroklammer mit Dateiliste einschließlich Bedien-Bausteinen und Schema."""
+    return f"{render_bedien_css()}\n{_BASIS}\n{_ANHANG}".replace(
+        "BP_MOBIL", get("web.layout.bp-mobile")
+    )
+
+
 def render_ki_knopf_css() -> str:
-    """Einzelner KI-Knopf einschließlich Bedien-Bausteinen und Schema."""
-    return f"{render_bedien_css()}\n{_BASIS}\n{_KI}".replace(
+    """Einzelner KI-Knopf einschließlich Bedien-Bausteinen, Schema und Anhang."""
+    return f"{render_bedien_css()}\n{_BASIS}\n{_KI}\n{_ANHANG}".replace(
         "BP_MOBIL", get("web.layout.bp-mobile")
     )
 
@@ -119,11 +126,11 @@ _KI = """
 .mn-ki__feld b, .mn-ki__feld .mn-desk-kopf > .mn-knopf { flex: none; }
 .mn-ki__feld .mn-desk-kopf > .mn-desk-meta { flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mn-ki__feld .mn-desk-kopf > [role="status"] { flex: 1; }
-.mn-ki__feld .mn-desk-kopf:has(> [data-aufnehmen]) { flex-wrap: wrap; justify-content: flex-start; min-height: 0; gap: var(--space-2, 8px); }
-.mn-ki__feld [data-aufnehmen] ~ [role="status"]:not(:empty) { order: 1; flex: 1 0 100%; }
-.mn-ki__feld [data-aufnehmen] ~ [data-senden] { margin-inline-start: auto; }
+.mn-ki__feld .mn-desk-kopf:has(> :is([data-aufnehmen], .mn-anhang__knopf:not([hidden]))) { flex-wrap: wrap; justify-content: flex-start; min-height: 0; gap: var(--space-2, 8px); }
+.mn-ki__feld .mn-desk-kopf:has(> :is([data-aufnehmen], .mn-anhang__knopf:not([hidden]))) > [role="status"]:not(:empty) { order: 1; flex: 1 0 100%; }
+.mn-ki__feld :is([data-aufnehmen], .mn-anhang__knopf) ~ [data-senden] { margin-inline-start: auto; }
 .mn-ki__feld .mn-desk-aktionen { gap: var(--space-2, 8px); }
-.mn-ki__feld > :is(.mn-desk-aktionen, .mn-desk-kopf:last-child) { margin-top: var(--space-3, 12px); }
+.mn-ki__feld > :is(.mn-desk-aktionen, .mn-desk-kopf:has(> [data-senden])) { margin-top: var(--space-3, 12px); }
 .mn-ki__feld .mn-feld {
   display: block;
   margin-top: var(--space-3, 12px);
@@ -150,6 +157,55 @@ _KI = """
 @media (pointer: coarse) { .mn-ki__feld .mn-feld { font-size: var(--web-text-body, 17px); } }
 @media (prefers-reduced-motion: reduce) {
   .mn-desk, .mn-desk * { animation: none; transition: none; scroll-behavior: auto; }
+}
+""".strip()
+
+_ANHANG = """
+.mn-anhang [hidden], .mn-anhang__knopf[hidden] { display: none; }
+.mn-anhang__knopf { flex: none; width: var(--bedien-hoehe, 1.75rem); padding: 0; }
+.mn-anhang__liste { list-style: none; margin: 0; padding: 0; }
+.mn-anhang__liste:not(:empty) { margin-top: var(--space-2, 8px); }
+.mn-anhang__datei {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3, 12px);
+  padding-block: var(--space-2, 8px);
+  border-top: var(--web-stroke-line, 1px) solid var(--d-rand);
+}
+.mn-anhang__name { grid-area: 1 / 1; display: flex; min-width: 0; white-space: pre; }
+a.mn-anhang__name { color: var(--d-jetzt); text-decoration: none; }
+a.mn-anhang__name:hover { text-decoration: underline; }
+a.mn-anhang__name::after { content: ""; position: absolute; inset: 0; }
+a.mn-anhang__name:focus-visible { outline: none; }
+a.mn-anhang__name:focus-visible::after { outline: var(--web-stroke-focus, 2px) solid var(--d-jetzt); }
+.mn-anhang__name > span { flex: none; }
+.mn-anhang__name > span:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mn-anhang__datei > .mn-desk-meta { grid-area: 2 / 1; font-variant-numeric: tabular-nums; }
+.mn-anhang__knoepfe { grid-area: 1 / 2 / span 2; display: flex; gap: var(--space-3, 12px); }
+.mn-anhang__balken, .mn-anhang__satz { grid-column: 1 / -1; }
+.mn-anhang__balken {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--space-1, 4px);
+  margin-top: var(--space-1, 4px);
+  border: 0;
+  border-radius: var(--radius-subtle, 2px);
+  overflow: hidden;
+  background: var(--d-rand);
+}
+.mn-anhang__balken::-webkit-progress-bar { background: var(--d-rand); }
+.mn-anhang__balken::-webkit-progress-value { background: var(--d-jetzt); }
+.mn-anhang__balken::-moz-progress-bar { background: var(--d-jetzt); }
+.mn-anhang__satz { color: light-dark(var(--color-status-error-on-surface, #a43439), var(--color-dark-status-error, #f15f97)); }
+.mn-anhang__satz:empty { display: none; }
+.mn-anhang__stand { display: block; color: var(--d-meta); }
+.mn-anhang__stand:not(:empty) { margin-top: var(--space-2, 8px); }
+[data-ablegen] { outline: var(--web-stroke-focus, 2px) dashed var(--web-color-focus-ring, #4F46E5); }
+@media (pointer: coarse), (max-width: BP_MOBIL) {
+  .mn-anhang__datei { min-height: var(--web-touch-target, 44px); }
 }
 """.strip()
 

@@ -1186,6 +1186,21 @@ class KiKnopfInput(_DeskInput):
     klein: bool = False
 
 
+class AnhangInput(_DeskInput):
+    """adresse: interner Pfad der Annahme. zweck: Wort für die Annahme. mb: Grenze je Datei; ohne sie bleibt die
+    Büroklammer verborgen, bis die Anwendung `data-mb` setzt. dateien: Grenze je Sendung."""
+
+    adresse: str
+    zweck: str
+    mb: int | None = Field(default=None, gt=0)
+    dateien: int = Field(default=8, gt=0)
+
+    @field_validator("adresse")
+    @classmethod
+    def _adresse_intern(cls, v: str) -> str:
+        return _interner_pfad(v)
+
+
 class KreisInput(_DeskInput):
     n: int = Field(ge=0, strict=True)
     m: int = Field(gt=0, strict=True)
