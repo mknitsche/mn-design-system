@@ -53,6 +53,13 @@ def test_css_nennt_nur_vorhandene_tokens_und_kommt_mit_dem_ki_knopf():
     assert eigen in w.render_ki_knopf_css() and eigen in w.render_desk_css()
 
 
+def test_js_ist_eingesetzt_und_traegt_die_schnittstelle():
+    js = w.render_anhang_js()
+    assert "VORLAGE" not in js and "mn-anhang__knopf" in js
+    for name in ("uebernehmen", "get dateien()", "annehmen", "leeren()", "zeigen"):
+        assert name in js
+
+
 def test_ki_knopf_html_bleibt_ohne_bueroklammer():
     html = w.render_ki_knopf_html(c.KiKnopfInput(bezug="b", art="karte"))
     assert "anhang" not in html

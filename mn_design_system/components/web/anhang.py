@@ -46,6 +46,7 @@ _JS = r"""
   if (window.mnAnhang) return;
   const ZUGLEICH = 2;
   const FRIST = 20 * 60 * 1000;
+  const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   const eingerichtet = new WeakMap();
   // Eine Reihe für die ganze Seite: Die Annahme zählt je Person, nicht je Formular.
   const reihe = [];
@@ -228,7 +229,10 @@ _JS = r"""
           // Während der Prüfung entfernt: Erst nach der Antwort gibt es dort etwas zu löschen.
           if (z.uebertragen && (da || z.ungewiss)) loeschen(z.id, z.name, !da);
         } else if (da) {
-          setzen(z, 'fertig', {bytes: antwort.bytes > 0 ? antwort.bytes : z.bytes});
+          setzen(z, 'fertig', {
+            bytes: antwort.bytes > 0 ? antwort.bytes : z.bytes,
+            mime: typeof antwort.mime === 'string' ? antwort.mime : z.datei.type
+          });
         } else {
           setzen(z, 'fehler', {
             grund: typeof antwort.satz === 'string' && antwort.satz || eigenerSatz(status, angaben.mb),
@@ -265,18 +269,19 @@ _JS = r"""
     function herausnehmen(z) {
       zeilen = zeilen.filter(x => x !== z);
       z.zeile.remove();
-      const platz = reihe.indexOf(z.auftrag);
-      if (platz >= 0) reihe.splice(platz, 1);
+      const stelle = reihe.indexOf(z.auftrag);
+      if (stelle >= 0) reihe.splice(stelle, 1);
       // Ist alles übertragen, käme ein Abbruch zu spät: hochladen() räumt die Datei nach der Antwort weg.
       if (z.anfrage && z.zustand !== 'prueft') z.anfrage.abort();
     }
 
-    function neueZeile(datei) {
+    // Ohne `id` eine neue Datei.
+    function neueZeile(datei, id = crypto.randomUUID()) {
       // Der Mac zerlegt Umlaute in Dateinamen; so kommen sie als ein Zeichen an.
       const lesbar = datei.name.normalize('NFC');
       const name = lesbar.toWellFormed ? lesbar.toWellFormed() : lesbar;
       // Die Kennung entsteht hier und bleibt bei „Noch einmal“: Eine Wiederholung legt keine zweite Datei an.
-      const z = {id: crypto.randomUUID(), datei, name, bytes: datei.size, prozent: 0};
+      const z = {id, datei, name, bytes: datei.size, prozent: 0};
       z.zeile = el('li', 'mn-anhang__datei');
       const titel = mitNamen(el('span', 'mn-anhang__name'), name);
       z.meta = el('span', 'mn-desk-meta');
@@ -311,15 +316,45 @@ _JS = r"""
       return z;
     }
 
+    function platz(anzahl) {
+      return Math.max(0, Math.min(anzahl, hoechstens() - zeilen.length));
+    }
+
+    function zuvielSatz(zuviel) {
+      return zuviel ? `Höchstens ${hoechstens()} Dateien auf einmal. ` +
+        (zuviel === 1 ? 'Eine ist nicht dabei.' : zuviel + ' sind nicht dabei.') : '';
+    }
+
+    // Aus einem Entwurf: Die Dateien liegen schon auf dem Server. Geht auch, bevor die Grenze je Datei bekannt ist.
+    function uebernehmen(dateien) {
+      if (gesperrt) return;
+      const gut = dateien.filter(d => d && UUID.test(d.id) && typeof d.name === 'string' && d.name && d.bytes >= 0);
+      const kennungen = new Set(zeilen.map(z => z.id));
+      const neu = gut.filter(d => {
+        const id = d.id.toLowerCase(), fremd = !kennungen.has(id);
+        kennungen.add(id);
+        return fremd;
+      });
+      const passt = neu.slice(0, platz(neu.length)), schlecht = dateien.length - gut.length;
+      hinweis = [
+        schlecht ? zaehlt(schlecht, 'ließ sich nicht übernehmen.', 'ließen sich nicht übernehmen.') : '',
+        zuvielSatz(neu.length - passt.length)
+      ].filter(Boolean).join(' ');
+      passt.forEach(d => {
+        const z = neueZeile({name: d.name, size: d.bytes}, d.id.toLowerCase());
+        Object.assign(z, {zustand: 'fertig', mime: d.mime || ''});
+        zeichnen(z);
+      });
+      melden();
+    }
+
     function annehmen(dateien, ordner) {
       if (gesperrt || !an()) return;
       dateien = Array.from(dateien);
-      const passt = dateien.slice(0, Math.max(0, hoechstens() - zeilen.length));
-      const zuviel = dateien.length - passt.length;
+      const passt = dateien.slice(0, platz(dateien.length));
       hinweis = [
         ordner ? 'Ordner gehen nicht, nur einzelne Dateien.' : '',
-        zuviel ? `Höchstens ${hoechstens()} Dateien auf einmal. ` +
-          (zuviel === 1 ? 'Eine ist nicht dabei.' : zuviel + ' sind nicht dabei.') : ''
+        zuvielSatz(dateien.length - passt.length)
       ].filter(Boolean).join(' ');
       passt.forEach(datei => {
         const z = neueZeile(datei);
@@ -375,10 +410,12 @@ _JS = r"""
       element: wurzel,
       knopf,
       get ids() { return lage().ids; },
+      get dateien() { return mit('fertig').map(({id, name, mime, bytes}) => ({id, name, mime, bytes})); },
       get anzahl() { return zeilen.length; },
       get laedt() { return lage().laedt; },
       get fehler() { return lage().fehler; },
       annehmen: dateien => annehmen(dateien),
+      uebernehmen,
       verbinden,
       sperren(ja) {
         gesperrt = !!ja;

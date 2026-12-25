@@ -478,6 +478,87 @@ def test_ki_sendet_nie_ohne_die_fehlende_datei(seite, annahme):
     assert len(page.evaluate("empfang[0].anhang")) == 1
 
 
+_U1 = "11111111-1111-4111-8111-111111111111"
+_U2 = "22222222-2222-4222-8222-222222222222"
+_UEBERNEHMEN = """liste => {
+  window.gemeldet = [];
+  document.addEventListener('mn-anhang', e => gemeldet.push(e.detail));
+  mnAnhang.fuer(document.querySelector('form')).uebernehmen(liste);
+}"""
+_DATEIEN = "mnAnhang.fuer(document.querySelector('form')).dateien"
+
+
+def _alt(kennung, name="alt.pdf"):
+    return {"id": kennung, "name": name, "mime": "application/pdf", "bytes": 2048}
+
+
+def test_entwurf_ueberlebt_das_neuladen(seite, annahme):
+    page = seite(_formular())
+    page.locator("input[type=file]").set_input_files(
+        [_datei("a.txt"), _datei("leer.txt", b"")]
+    )
+    expect(page.locator("[data-zustand=fertig]")).to_have_count(1)
+    entwurf = page.evaluate(_DATEIEN)
+    kennung = annahme.posts[0][1]["id"]
+    # Nur, was wirklich auf dem Server liegt.
+    assert entwurf == [
+        {"id": kennung, "name": "a.txt", "mime": "text/plain", "bytes": 6}
+    ]
+    page.goto(annahme.adresse)
+    page.evaluate(_UEBERNEHMEN, [*entwurf, _alt(_U1)])
+    stand = {"ids": [kennung, _U1], "anzahl": 2, "laedt": False, "fehler": False}
+    assert page.evaluate("gemeldet") == [stand]
+    assert page.evaluate(_DATEIEN) == [*entwurf, _alt(_U1)]
+    expect(page.locator("[data-zustand=fertig]")).to_have_count(2)
+    expect(page.locator(".mn-anhang li").last).to_contain_text("2\u00a0KB · fertig")
+    expect(page.get_by_role("status")).to_have_text("2 Dateien hängen an.")
+    assert len(annahme.posts) == 1
+    # Schon abgeräumt (404) heißt entfernt, ohne Hinweis auf einen Rest.
+    annahme.loesch_status = 404
+    page.get_by_role("button", name="Entfernen: alt.pdf").click()
+    page.wait_for_timeout(150)
+    expect(page.get_by_role("status")).to_have_text("Eine Datei hängt an.")
+    assert annahme.geloescht == [f"/annahme/{_U1}"]
+    # Neue Dateien kommen dazu wie sonst.
+    page.locator("input[type=file]").set_input_files(_datei("neu.txt"))
+    expect(page.get_by_role("status")).to_have_text("2 Dateien hängen an.")
+
+
+def test_uebernehmen_prueft_kennung_doppelte_und_grenze(seite, annahme):
+    # Auch bevor die Anwendung die Grenze je Datei nennt: Der Entwurf ist früher da.
+    page = seite(_formular(dateien=2, mb=None))
+    page.evaluate(
+        _UEBERNEHMEN,
+        [_alt(_U1), _alt(_U1.upper()), _alt("../fremd"), {"id": _U2}, None],
+    )
+    assert page.evaluate("gemeldet.map(d => d.ids)") == [[_U1]]
+    expect(page.get_by_role("status")).to_have_text(
+        "3 Dateien ließen sich nicht übernehmen. Eine Datei hängt an."
+    )
+    page.evaluate(
+        _UEBERNEHMEN, [_alt(_U1), _alt(_U2), _alt(_U2.replace("2222-4", "2223-4"))]
+    )
+    assert page.evaluate(_STAND) == [[_U1, _U2], 2, False, False]
+    expect(page.get_by_role("status")).to_contain_text(
+        "Höchstens 2 Dateien auf einmal. Eine ist nicht dabei."
+    )
+    page.evaluate(_UEBERNEHMEN, [])
+    assert page.evaluate("gemeldet") == []
+    assert annahme.posts == annahme.geloescht == []
+
+
+@pytest.mark.parametrize("schema", ["light", "dark"])
+def test_textfeld_folgt_dem_schema(seite, schema):
+    page = seite('<div class="mn-desk"><input class="mn-feld"></div>', schema=schema)
+    grund, schrift = page.locator(".mn-feld").evaluate(
+        "e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]"
+    )
+    assert (grund, schrift) == {
+        "light": ("rgb(255, 255, 255)", "rgb(30, 27, 75)"),
+        "dark": ("rgb(20, 20, 26)", "rgb(245, 245, 247)"),
+    }[schema]
+
+
 def test_vorhandene_dateien_nur_zum_oeffnen(seite):
     page = seite('<main class="mn-desk"></main>', breite=393)
     page.evaluate("""document.querySelector('main').append(mnAnhang.zeigen([
