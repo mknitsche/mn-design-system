@@ -34,5 +34,5 @@ Briefing, Sektion Politik                   <- h1 der Seite
 ## Verwendete Tokens
 
 `web.text.ui`, `color.light.text-muted`, `color.light.accent` (Hover), `web.touch-target`
-(Mindesthoehe), `space.4` (Abstand unten), `web.stroke-focus` / `web.color-focus-ring` (Tastatur-Fokus).
+(Mindesthoehe), `space.4` (Abstand unten), `web.stroke.focus` / `web.color.focus-ring` (Tastatur-Fokus).
 Keine Literalfarbe ausser als `var()`-Rueckfall.

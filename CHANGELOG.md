@@ -10,6 +10,13 @@ oder Doku.
 
 ## [Unreleased]
 
+### Behoben
+
+- Baustein-Doku: Die Token-Abschnitte nannten Tokens, die es nicht gibt
+  (`font.body`, `font.italic`, `web.stroke-focus`, `web.color-focus-ring`), und
+  die Stand-Zeile ihre alte Schriftgröße. Ein Test hält die Namen nun fest.
+- README: Das Swift-Beispiel nennt die aktuelle Fassung.
+
 ### Entfernt
 
 - `fonts/phosphor/Phosphor-Thin.ttf` und `Phosphor.json`: der Schnitt war nie registriert, die

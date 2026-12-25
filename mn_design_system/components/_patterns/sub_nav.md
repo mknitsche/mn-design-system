@@ -59,7 +59,7 @@ weiss (Barrierefreiheit). Der aktive Tab sieht aus wie ein Tier-Chip.
 - `color.light.border` — untere Trennlinie
 - `color.light.text` — Textfarbe inaktiver Tabs
 - `radius.subtle` — Eck-Radius der Tabs
-- `font.body` — Schrift
+- `web.font.sans` — Schrift
 
 ## Verhalten
 

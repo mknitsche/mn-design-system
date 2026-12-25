@@ -43,7 +43,7 @@ beliebig viele Content-Cards ein.
 
 ## Verwendete Tokens
 
-- `font.body` — Schrift von Titel und Text
+- `web.font.sans` — Schrift von Titel und Text
 - `color.light.surface` — Karten-Hintergrund
 - `color.light.border` — Karten-Border (Default, ohne Tier)
 - `color.light.h1` — Titelfarbe

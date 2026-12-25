@@ -36,7 +36,7 @@ keine Ueberschrift — der Block ist bewusst leise.
 - `color.light.text-muted` — Farbe des Hinweistexts
 - `color.tier.<tier>.border` — Akzentstrich-Farbe bei gesetztem `tier`
 - `radius.subtle` — Eck-Radius
-- `font.body` — Schrift
+- `web.font.sans` — Schrift
 
 ## Verhalten
 
