@@ -10,6 +10,31 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.43.0] — 2026-12-25
+
+### Neu
+
+- Auswahlfelder (`<select class="mn-feld">`) zeichnen Fläche und Pfeil selbst.
+  Safari malte sie grau und mit eigenem Pfeil; jetzt sehen sie überall aus wie
+  die übrigen Felder.
+- Profilmenü kompakt: `render_profilmenue_css(kompakt=True)` zeichnet die
+  Schalter 30 px hoch und die Einträge in einer Zeile. Am Finger bleibt die
+  Tippfläche unsichtbar 44 px hoch. Ohne die Angabe ändert sich nichts.
+- Tippflächen am Finger: Fußlinks und das Logo im kompakten Kopf am Telefon sind
+  44 px groß zu treffen, gezeichnet bleiben sie so klein wie zuvor.
+
+### Geändert
+
+- Textfelder: Eine Zeile Text steht in der Mitte des Felds. Eigene Höhen rechnen
+  mit `--feld-luft`.
+- „Sag’s Claude“ fängt mit einer Zeile an und wächst mit dem Text bis 40 % der
+  Fensterhöhe, dann rollt das Feld. Die Abstände im Dialog sind enger.
+
+### Behoben
+
+- Feldrand und Platzhalter sind im Dunkeln zu erkennen, auch außerhalb von `.mn-desk`.
+- Datum und Uhrzeit zeigen in Safari den Fokusrahmen.
+
 ## [0.42.0] — 2026-12-25
 
 ### Neu

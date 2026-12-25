@@ -68,6 +68,8 @@ Die "Hochstrich"-Trennlinie ueber dem Footer ist eine duenne `border-top`
 - `text`, `label`, `href`, `slot_id` und `version` werden per `html.escape()`
   (href/slot_id mit `quote=True`) XSS-sicher ausgegeben.
 - `render_footer_css()` liefert die flex-Zeile + die "Hochstrich"-Linie.
+- Am Finger ist jeder Link 44 px hoch zu treffen (0.43.0). Die Flaeche reicht unsichtbar nach oben und liegt unter dem
+  Text: die Seite waechst nicht, und bei einem Umbruch verdeckt kein Link den der Nachbarzeile.
 - Footer-Links haben einen Token-basierten `:focus-visible`-Indikator (WCAG 2.4.7).
 
 ## Varianten

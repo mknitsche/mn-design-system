@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-12-25 (v0.42.0). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-25 (v0.43.0). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >
@@ -104,7 +104,7 @@ auf `color.tier.<tier>.*`: **bibliothek, atelier, kabinett, start, observatorium
 | `desk`, `desk_css`, `ki_knopf` | Tagesstand, Ziele und Etappen, Wochenkästchen, Bühne, Karten, Listen, Anzeigen und Schritte. Rückmeldungen über das Ereignis `mn-ki-senden`. Siehe [Desk](mn_design_system/components/_patterns/desk.md). |
 | `anhang` | Büroklammer (0.42.0): lädt Dateien sofort nach der Auswahl hoch, mit Fortschritt je Datei; Annahme, Zweck und Grenzen nennt die Anwendung. Skript in `ki_knopf` enthalten. Siehe [Anhang](mn_design_system/components/_patterns/anhang.md). |
 | `kachel` | Kachel (0.24.0, streng: Aussage, Zahl, ein interner Link, kein freies HTML) mit Raster `mn-kachel-raster` (zwei Spalten ab `bp-tablet`) |
-| `profilmenue` | Profil-Menue (0.24.0): Darstellung Automatisch · Hell · Dunkel, Schriftgröße (0.30.0), auf Wunsch Zeilenbreite (0.31.0, `breite=True`) und Link „Profil ansehen“, auf Wunsch eigene Eintraege untereinander (0.36.0, `ProfilMenueEintrag`, Link oder POST-Formular); Profil-Knopf im Kopf (`MastheadInput.profil`, fuer eigene Koepfe `render_profil_knopf_html`) |
+| `profilmenue` | Profil-Menue (0.24.0): Darstellung Automatisch · Hell · Dunkel, Schriftgröße (0.30.0), auf Wunsch Zeilenbreite (0.31.0, `breite=True`) und Link „Profil ansehen“, auf Wunsch eigene Eintraege untereinander (0.36.0, `ProfilMenueEintrag`, Link oder POST-Formular), kompakt mit `render_profilmenue_css(kompakt=True)` (0.43.0); Profil-Knopf im Kopf (`MastheadInput.profil`, fuer eigene Koepfe `render_profil_knopf_html`) |
 | `schema` | Schema-Skript (0.24.0): `render_schema_js()` setzt `data-schema` (und `data-schrift`; `render_schema_ansicht_js()` dazu `data-breite`, 0.31.1) vor dem ersten Zeichnen, Wahl nur im Browser |
 | `satzspiegel` | Satzspiegel (0.31.0): `render_satzspiegel_css()` — CSS-Grid mit den Spuren `voll`, `breit`, `text`; Lesespalte `--web-satz-text` in em (ab Fensterbreite `web.satz.wachsen-ab` = 1366 px wachsend, 0.35.0), Werkbreite setzt die Seite (`--mn-satz-werk`); `.mn-satz` Anker Mitte, `.mn-satz--links` Anker links mit Randspalte, Lese- und Randspalte bleiben in der Werkbreite (0.35.1) |
 | `schrift`, `breite`, `ansicht` | Ansicht-Modul (0.30.0/0.31.0): Regler Schriftgröße (`data-schrift`) und Zeilenbreite (`data-breite`, drei Stufen `web.satz.text-stufen.*`); `render_ansicht_css/_html/_js()` fuer Seiten mit eigenem Menue, Wahl im `localStorage` je Adresse |

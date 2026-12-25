@@ -433,7 +433,17 @@ def _kompakt_css() -> str:
     display: none;
   }}
   .mn-masthead--kompakt .mn-masthead__emblem {{
+    position: relative;
     padding: var(--space-1, 4px);
+  }}
+  .mn-masthead--kompakt .mn-masthead__emblem::after {{
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--web-touch-target, 44px));
+    height: max(100%, var(--web-touch-target, 44px));
+    transform: translate(-50%, -50%);
   }}
   .mn-masthead--kompakt .mn-masthead__tiers {{
     flex: 1 1 auto;

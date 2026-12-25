@@ -110,6 +110,24 @@ def render_footer_css() -> str:
   outline: var(--web-stroke-focus, 2px) solid var(--web-color-focus-ring, #4F46E5);
   outline-offset: 2px;
 }
+/* Am Finger reicht die Tippflaeche unsichtbar nach oben ueber die Zeile hinaus (nach unten wuechse die Seite). Sie liegt
+   unter dem Text, damit bei einem Umbruch kein Link den der Nachbarzeile verdeckt. */
+@media (pointer: coarse) {
+  .mn-footer__meta {
+    isolation: isolate;
+  }
+  .mn-footer__link {
+    position: relative;
+  }
+  .mn-footer__link::after {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    inset-inline: calc(var(--space-1, 4px) * -1);
+    bottom: 0;
+    height: var(--web-touch-target, 44px);
+  }
+}
 .mn-footer__version {
   color: var(--color-light-text-subtle, #9ca3af);
 }

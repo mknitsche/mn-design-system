@@ -10,6 +10,8 @@
 - **Filterchip** `mn-chip`: waehlbar, gewaehlt getoent (`aria-pressed="true"` oder `aria-current`).
 - **Etikett** `mn-etikett`: Angabe ohne Klick, Flaeche ohne Rahmen, damit es nicht wie ein Knopf aussieht.
 - **Feld** `mn-feld`: Texteingabe und Auswahl; am Finger 16 px Schrift, sonst zoomt das iPhone beim Antippen.
+  Seit 0.43.0: Rand und Platzhalter sind auch im Dunkeln zu erkennen, eine Zeile Text steht im `<textarea>` in der
+  Mitte, und `<select>` zeichnet Flaeche und Pfeil selbst (Safari malt es sonst grau).
 
 Gezeichnete Groesse und Trefferflaeche sind zweierlei: am Finger (`pointer: coarse`) liegt ueber Knopf und
 Textweg eine unsichtbare Flaeche von `web.touch-target`; gezeichnet bleibt klein.
@@ -178,17 +180,46 @@ def render_bedien_css() -> str:
   line-height: var(--web-leading-ui, 1.35);
   color: var(--color-light-text, #1e1b4b);
   background: var(--color-light-surface, #ffffff);
-  border: var(--web-stroke-line, 1px) solid var(--web-color-separator, #b4bcc8);
+  border: var(--web-stroke-line, 1px) solid light-dark(var(--web-color-separator, #b4bcc8), var(--color-dark-text-subtle, #555560));
   border-radius: var(--mn-r-flaeche, 4px);
 }
+.mn-feld::placeholder {
+  color: light-dark(var(--color-status-text-muted-on-surface, #5b6372), var(--color-light-text-muted, #6b7280));
+  opacity: 1;
+}
+/* Eine Zeile Text steht in der Mitte eines Felds, das so hoch ist wie die einzeiligen. */
 textarea.mn-feld {
-  padding-block: var(--space-2, 8px);
+  --feld-hoehe: var(--bedien-feld-hoehe, 2.25rem);
+  --feld-luft: max(var(--space-2, 8px) - var(--web-stroke-line, 1px), (var(--feld-hoehe) - 1lh) / 2 - var(--web-stroke-line, 1px));
+  padding-block: var(--feld-luft);
+}
+/* Safari zeichnet Auswahlfelder sonst selbst: graue Flaeche, eigener Pfeil. */
+select.mn-feld:not([multiple], [size]) {
+  --feld-pfeil: calc(var(--bedien-winkel, 0.5rem) * 0.75);
+  --feld-strich: calc(var(--web-stroke-line-strong, 2px) / 2);
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: calc(var(--bedien-innen, 0.625rem) + 2 * var(--feld-pfeil) + var(--space-2, 8px));
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - var(--feld-strich)), currentColor calc(50% - var(--feld-strich)) calc(50% + var(--feld-strich)), transparent calc(50% + var(--feld-strich))),
+    linear-gradient(-45deg, transparent calc(50% - var(--feld-strich)), currentColor calc(50% - var(--feld-strich)) calc(50% + var(--feld-strich)), transparent calc(50% + var(--feld-strich)));
+  background-size: var(--feld-pfeil) var(--feld-pfeil);
+  background-position:
+    right calc(var(--bedien-innen, 0.625rem) + var(--feld-pfeil) - var(--feld-strich)) center,
+    right var(--bedien-innen, 0.625rem) center;
+  background-repeat: no-repeat;
 }
 .mn-knopf:focus-visible,
 .mn-chip:focus-visible,
 .mn-feld:focus-visible,
 .mn-weg:focus-visible,
 .mn-aufklapper > summary:focus-visible {
+  outline: var(--web-stroke-focus, 2px) solid var(--web-color-focus-ring, #4F46E5);
+  outline-offset: 2px;
+}
+/* Safari legt den Fokus in Datum und Uhrzeit auf ein Teilfeld und meldet am Feld kein :focus-visible. */
+input.mn-feld:is([type="date"], [type="time"]):focus-within {
   outline: var(--web-stroke-focus, 2px) solid var(--web-color-focus-ring, #4F46E5);
   outline-offset: 2px;
 }
@@ -213,6 +244,9 @@ textarea.mn-feld {
   .mn-feld {
     min-height: var(--web-touch-target, 44px);
     font-size: max(16px, var(--web-text-ui, 14px));
+  }
+  textarea.mn-feld {
+    --feld-hoehe: var(--web-touch-target, 44px);
   }
 }
 """.strip()
