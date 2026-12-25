@@ -27,7 +27,7 @@ Inhalts-Kopf, keine Navigation und keine Interaktion.
 
 - `color.light.h1` — Farbe des H1-Titels
 - `color.light.text-muted` — Farbe des Lead-Absatzes
-- `font.body` — Schrift
+- `web.font.sans` — Schrift
 
 Schriftgroessen sind in `rem` direkt im Komponenten-CSS gesetzt, nicht ueber
 `var(--font-size-*)`: die `font.size.*`-Tokens sind print-orientiert (pt). Web

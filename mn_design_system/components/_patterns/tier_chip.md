@@ -34,7 +34,7 @@ in der Tier-Border-Farbe. Kein Icon, keine Interaktivitaet im Primitiv selbst.
 - `color.tier.<tier>.text` — Chip-Textfarbe pro Tier
 - `color.tier.<tier>.border` — Rahmenfarbe bei `bordered=True`
 - `radius.subtle` — Eck-Radius des Chips
-- `font.body` — Schrift
+- `web.font.sans` — Schrift
 
 ## Verhalten
 

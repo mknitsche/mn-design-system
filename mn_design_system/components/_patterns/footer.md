@@ -52,7 +52,7 @@ Die "Hochstrich"-Trennlinie ueber dem Footer ist eine duenne `border-top`
 - `color.light.text-subtle` — Farbe der Version
 - `color.light.accent` — `:focus-visible`-Outline der Links
 - `stroke.thin` — Staerke der Trennlinie
-- `font.body` — Schrift
+- `web.font.sans` — Schrift
 
 ## Verhalten
 

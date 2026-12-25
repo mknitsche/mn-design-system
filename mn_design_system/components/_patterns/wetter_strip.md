@@ -43,8 +43,7 @@ Optional: ein Erzaehl-Satz oberhalb (z.B. von Wetterochs-Mail) im Italic-Stil.
 
 ## Verwendete Tokens
 
-- `font.body` — Tageskachel-Zahlen
-- `font.italic` — Erzaehl-Satz
+- `web.font.sans` — Schrift; der Erzaehl-Satz steht kursiv
 - `color.light.h2` — Symbol-Farbe (Phosphor)
 - `color.light.text-muted` — Niederschlag-%
 - `space.2` — innere Padding der Kacheln

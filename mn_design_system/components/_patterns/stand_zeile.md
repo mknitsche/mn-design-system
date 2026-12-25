@@ -15,4 +15,4 @@ ist das die schlichte alte Form `<p class="mn-stand">text</p>`, sonst mit `data-
 
 ## Verwendete Tokens
 
-`web.text.caption`, `web.leading.caption`, `web.font.sans`, `color.light.text-muted`, `color.status.urgent`.
+`web.text.ui`, `web.leading.ui`, `web.font.sans`, `color.light.text-muted`, `color.status.urgent`.
