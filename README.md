@@ -194,7 +194,9 @@ flowables = build_kpi_card(
 Die [Desk-Bausteine](mn_design_system/components/_patterns/desk.md) zeigen Tagesstand,
 Etappen und Wochen in Karten und Listen. `render_desk_css()` enthält die gemeinsamen
 Bedienregeln. Für „Sag’s Claude“ liefert `render_ki_knopf_js()` das externe Skript.
-Die Anwendung beantwortet das Ereignis `mn-ki-senden`.
+Die Anwendung beantwortet das Ereignis `mn-ki-senden`. Die
+[Büroklammer](mn_design_system/components/_patterns/anhang.md) lädt Dateien dazu hoch, im
+Dialog und in eigenen Formularen.
 
 ## Sub-Nav: aktiven Reiter zentrieren (Skript einbinden)
 
@@ -296,7 +298,7 @@ vier Schriftstufen, Radien und Abstaende. `npm run build` erzeugt daraus
 das Repo zum Swift-Paket:
 
 ```swift
-.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.41.0")
+.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.42.0")
 // Ziel: .product(name: "MKNDesignTokens", package: "mn-design-system")
 ```
 

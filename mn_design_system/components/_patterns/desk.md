@@ -131,6 +131,11 @@ document.addEventListener("mn-ki-umschrift", async event => {
 })
 ```
 
+**Dateien auf Wunsch der Anwendung.** Mit `data-anhang`, `data-anhang-zweck` und
+`data-anhang-mb` am Script-Tag kommt eine Büroklammer dazu. „Senden“ geht erst,
+wenn alle Dateien hochgeladen sind; `detail.anhang` nennt ihre Kennungen. Näheres in
+[Anhang](anhang.md).
+
 „Senden“ oder Strg-/Cmd-Eingabe löst am Auslöser das aufsteigende und
 abbrechbare Ereignis `mn-ki-senden` aus. Die Anwendung übernimmt es synchron
 mit `preventDefault()` und ruft nach Abschluss genau einmal `fertig` auf.
@@ -139,9 +144,9 @@ Beispiel für das externe Skript der Anwendung mit eigener Funktion `übergeben`
 ```js
 document.addEventListener("mn-ki-senden", async event => {
   event.preventDefault()
-  const { bezug, art, text, fertig } = event.detail
+  const { bezug, art, text, anhang, fertig } = event.detail
   try {
-    fertig(await übergeben({ bezug, art, text }))
+    fertig(await übergeben({ bezug, art, text, anhang }))
   } catch {
     fertig(false)
   }
@@ -149,7 +154,7 @@ document.addEventListener("mn-ki-senden", async event => {
 ```
 
 Bis zur Bestätigung steht „wird gesendet“ im Statusfeld und ein zweiter
-Versuch ist gesperrt. Nur `fertig(true)` leert den Text und meldet
+Versuch ist gesperrt. Nur `fertig(true)` leert Text und Dateien und meldet
 „angekommen“. Bei `fertig(false)` oder ohne Empfänger bleibt der Text mit
 „nicht angekommen“ für den nächsten Versuch stehen. Die Anwendung behandelt
 auch Zeitüberschreitungen. Der Baustein selbst versendet nichts.

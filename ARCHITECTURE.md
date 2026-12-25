@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-12-24 (v0.41.0). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-25 (v0.42.0). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >
@@ -102,6 +102,7 @@ auf `color.tier.<tier>.*`: **bibliothek, atelier, kabinett, start, observatorium
 | `pfad_zeile` | Pfadzeile: Vorfahren eines Ordners als Links |
 | `raumplan` | Raumplan (0.24.0): Blatt mit allen Raeumen; kompakter Kopf (`masthead` kompakt) mit Raum-Schalter und Rueckfall-Link |
 | `desk`, `desk_css`, `ki_knopf` | Tagesstand, Ziele und Etappen, Wochenkästchen, Bühne, Karten, Listen, Anzeigen und Schritte. Rückmeldungen über das Ereignis `mn-ki-senden`. Siehe [Desk](mn_design_system/components/_patterns/desk.md). |
+| `anhang` | Büroklammer (0.42.0): lädt Dateien sofort nach der Auswahl hoch, mit Fortschritt je Datei; Annahme, Zweck und Grenzen nennt die Anwendung. Skript in `ki_knopf` enthalten. Siehe [Anhang](mn_design_system/components/_patterns/anhang.md). |
 | `kachel` | Kachel (0.24.0, streng: Aussage, Zahl, ein interner Link, kein freies HTML) mit Raster `mn-kachel-raster` (zwei Spalten ab `bp-tablet`) |
 | `profilmenue` | Profil-Menue (0.24.0): Darstellung Automatisch · Hell · Dunkel, Schriftgröße (0.30.0), auf Wunsch Zeilenbreite (0.31.0, `breite=True`) und Link „Profil ansehen“, auf Wunsch eigene Eintraege untereinander (0.36.0, `ProfilMenueEintrag`, Link oder POST-Formular); Profil-Knopf im Kopf (`MastheadInput.profil`, fuer eigene Koepfe `render_profil_knopf_html`) |
 | `schema` | Schema-Skript (0.24.0): `render_schema_js()` setzt `data-schema` (und `data-schrift`; `render_schema_ansicht_js()` dazu `data-breite`, 0.31.1) vor dem ersten Zeichnen, Wahl nur im Browser |

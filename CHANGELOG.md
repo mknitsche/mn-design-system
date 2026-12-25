@@ -10,6 +10,19 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.42.0] — 2026-12-25
+
+### Neu
+
+- Anhang: eine kleine Büroklammer lädt Dateien sofort nach der Auswahl hoch, mit
+  Balken, „Entfernen“ und „Noch einmal“ je Datei (`render_anhang_html`,
+  `render_anhang_js`, `render_anhang_css`, `AnhangInput`). Annahme, Zweck und
+  Grenzen nennt die Anwendung, `window.mnAnhang` gibt Formularen den Stand
+  und zeigt gespeicherte Dateien zum Öffnen.
+- „Sag’s Claude“ zeigt die Büroklammer auf Wunsch der Anwendung (`data-anhang`
+  am Script-Tag). „Senden“ geht erst, wenn alle Dateien da sind;
+  `detail.anhang` nennt ihre Kennungen. Ohne die Angabe bleibt der Dialog unverändert.
+
 ### Behoben
 
 - Baustein-Doku: Die Token-Abschnitte nannten Tokens, die es nicht gibt
