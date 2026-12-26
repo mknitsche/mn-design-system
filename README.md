@@ -198,6 +198,9 @@ Die Anwendung beantwortet das Ereignis `mn-ki-senden`. Die
 [Büroklammer](mn_design_system/components/_patterns/anhang.md) lädt Dateien dazu hoch, im
 Dialog und in eigenen Formularen.
 
+Kurze Eingaben am Knopf, die Zeile mit „Zurück“ und die Leerzeile beschreibt
+[Blatt](mn_design_system/components/_patterns/blatt.md).
+
 Lange Listen bekommen eine
 [Buchstabenleiste](mn_design_system/components/_patterns/buchstabenleiste.md) zum Springen und
 [Auswahl-Chips](mn_design_system/components/_patterns/auswahl_chip.md) zum Filtern. Ihre Skripte
@@ -303,7 +306,7 @@ vier Schriftstufen, Radien und Abstaende. `npm run build` erzeugt daraus
 das Repo zum Swift-Paket:
 
 ```swift
-.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.44.0")
+.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.45.0")
 // Ziel: .product(name: "MKNDesignTokens", package: "mn-design-system")
 ```
 

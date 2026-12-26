@@ -410,7 +410,8 @@ def test_rueckmeldung_zurueck_und_hervorhebung(seite):
 def test_nur_die_letzte_eingabe_laesst_sich_zuruecknehmen(seite):
     page = seite(koerper=KOERPER + w.render_rueckmeldung_html())
     page.evaluate("""() => document.querySelectorAll('.mn-rueckmeldung').forEach((z, i) =>
-        mnRueckmeldung.zeigen(z, 'Nummer ' + i, {zurueck: () => {}}))""")
+        mnRueckmeldung.zeigen(z, 'Nummer ' + i, {zurueck: () => {}, ergebnis: z}))""")
+    expect(page.locator(".mn-hervor")).to_have_count(1)
     expect(page.get_by_role("button", name="Zurück")).to_have_count(1)
     expect(page.locator(".mn-rueckmeldung").first).to_have_text("")
     expect(page.locator(".mn-rueckmeldung").last).to_contain_text("Nummer 1")

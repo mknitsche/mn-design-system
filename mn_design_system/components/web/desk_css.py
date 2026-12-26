@@ -200,7 +200,6 @@ _RUECKMELDUNG = """
   border-radius: var(--mn-r-flaeche, var(--radius-card, 4px));
   background: var(--d-ton);
 }
-.mn-rueckmeldung:has(> button) { padding-inline-end: 0; }
 .mn-rueckmeldung:focus { outline: none; }
 .mn-rueckmeldung .mn-knopf.mn-knopf--still { color: var(--d-jetzt); }
 .mn-rueckmeldung .mn-knopf[aria-disabled="true"] { opacity: .6; cursor: default; }
