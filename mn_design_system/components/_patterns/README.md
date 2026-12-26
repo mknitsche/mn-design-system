@@ -26,6 +26,8 @@ Implementierungen.
 | Desk (0.39.0) | `desk.md` | `KreisInput`, `ZiellinieInput`, `EtappenlinieInput`, `WochenkaestchenInput`, `BuehneInput`, `KarteInput`, `ListeInput`, `AnzeigeInput`, `SchrittInput`, `KiKnopfInput` | `web/desk.py`, `web/ki_knopf.py` |
 | Anhang (0.42.0) | `anhang.md` | `AnhangInput` | — (nur Web: `web/anhang.py`) |
 | Bedien-Bausteine (0.38.0) | `bedien.md` | — (nur CSS-Klassen) | — (nur Web: `web/bedien.py`) |
+| Buchstabenleiste (0.44.0) | `buchstabenleiste.md` | `BuchstabenleisteInput`, `BuchstabenZiel` | — (nur Web: `web/buchstabenleiste.py`) |
+| Auswahl-Chip (0.44.0) | `auswahl_chip.md` | `AuswahlChipInput` | — (nur Web: `web/auswahl_chip.py`) |
 | Streckenform (0.26.0) | `streckenform.md` | `StreckenformInput` | — (nur Web: `web/streckenform.py`) |
 
 ## Workflow fuer neue Patterns

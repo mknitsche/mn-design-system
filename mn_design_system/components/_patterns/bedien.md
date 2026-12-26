@@ -19,7 +19,7 @@ Eine Webseite weicht ab, indem ihre Gruppe denselben CSS-Namen neu setzt: `unter
 - `mn-weg`: Verweis ohne Rahmen, so hoch wie seine Zeile.
 - `<details class="mn-aufklapper">`: Titelzeile 32 px, Winkel am Ende, dreht sich beim Oeffnen.
 - `mn-meta`: graue Zeile direkt unter dem Titel, Angaben mit „ · “, hoechstens drei.
-- `mn-chip`: Filterchip 28 px; gewaehlt mit `aria-pressed="true"` oder `aria-current` getoent.
+- `mn-chip`: Filterchip 28 px; gewaehlt mit `aria-pressed="true"` oder `aria-current` getoent. Als fertiger Schalter mit Skript: [Auswahl-Chip](auswahl_chip.md).
 - `mn-etikett`: Angabe ohne Klick, 20 px, 12/500, Flaeche ohne Rahmen.
 - `mn-feld`: `<input>`, `<select>`, `<textarea>`; 36 px, am Finger 44 px mit 16 px Schrift (darunter zoomt das iPhone).
   Seit 0.43.0:

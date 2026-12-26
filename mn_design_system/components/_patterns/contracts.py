@@ -271,6 +271,9 @@ class SubNavTab(BaseModel):
 #: Obergrenze der kompakten Unterleiste: Reiter vor den Gruppen plus Reiter einer Gruppe.
 SUBNAV_MAX_JE_GRUPPE = 5
 
+#: Obergrenze der kompakten Unterleiste ohne Gruppen (0.44.0).
+SUBNAV_MAX_OHNE_GRUPPEN = 7
+
 
 class SubNavGruppe(BaseModel):
     """Eine Gruppe der kompakten Unterleiste (0.24.0): Name und ihre Reiter."""
@@ -297,6 +300,7 @@ class SubNavInput(BaseModel):
     gruppen: nur mit form="kompakt". `tabs` sind dann die Reiter VOR den Gruppen
           (die Uebersicht); je Gruppe hoechstens fuenf Reiter einschliesslich dieser,
           genau ein Reiter ist aktiv (ueber `tabs` und alle Gruppen).
+          Ohne Gruppen sind es bis zu sieben Reiter (0.44.0).
     """
 
     model_config = {"extra": "forbid", "frozen": True}
@@ -316,13 +320,16 @@ class SubNavInput(BaseModel):
                 raise ValueError('gruppen gibt es nur mit form="kompakt"')
             return self
         gruppen = self.gruppen or []
-        for g in gruppen or [None]:
-            anzahl = len(self.tabs) + (len(g.tabs) if g else 0)
+        if not gruppen and len(self.tabs) > SUBNAV_MAX_OHNE_GRUPPEN:
+            raise ValueError(
+                f"hoechstens sieben Reiter ohne Gruppen, gefunden: {len(self.tabs)}"
+            )
+        for g in gruppen:
+            anzahl = len(self.tabs) + len(g.tabs)
             if anzahl > SUBNAV_MAX_JE_GRUPPE:
-                wo = f"Gruppe {g.label!r}" if g else "die Reiterzeile"
                 raise ValueError(
                     f"hoechstens fuenf Reiter je Gruppe einschliesslich der Reiter vor "
-                    f"den Gruppen; {wo} hat {anzahl}"
+                    f"den Gruppen; Gruppe {g.label!r} hat {anzahl}"
                 )
         aktiv = sum(t.active for t in self.tabs) + sum(
             t.active for g in gruppen for t in g.tabs
@@ -332,6 +339,54 @@ class SubNavInput(BaseModel):
                 f"in der kompakten Form ist genau ein Reiter aktiv, gefunden: {aktiv}"
             )
         return self
+
+
+class BuchstabenZiel(BaseModel):
+    """Ein Zeichen der Buchstabenleiste (0.44.0).
+
+    zeichen: was dasteht ("A", "#").
+    ziel: die `id` des Abschnitts, zu dem es fuehrt, ohne "#".
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    zeichen: str = Field(min_length=1, max_length=2)
+    ziel: str = Field(pattern=r"^\w[\w.:-]*$")
+
+
+class BuchstabenleisteInput(BaseModel):
+    """Buchstabenleiste (0.44.0): zum Springen in einer langen Liste.
+
+    eintraege: nur Zeichen, zu denen es einen Abschnitt gibt, jedes einmal. Leer ist erlaubt:
+          dann ist die Leiste verborgen, und das Skript fuellt sie.
+    aria_label: Name des <nav> fuer die Vorlesehilfe.
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    eintraege: list[BuchstabenZiel] = Field(default_factory=list)
+    aria_label: str = Field(default="Zum Buchstaben", min_length=1)
+
+    @model_validator(mode="after")
+    def _jedes_zeichen_einmal(self) -> BuchstabenleisteInput:
+        zeichen = [e.zeichen for e in self.eintraege]
+        if len(zeichen) != len(set(zeichen)):
+            raise ValueError("jedes Zeichen steht nur einmal in der Leiste")
+        return self
+
+
+class AuswahlChipInput(BaseModel):
+    """Auswahl-Chip (0.44.0): kleiner Filterschalter, an oder aus.
+
+    label: sichtbarer Text. wert: Kennung fuer die Anwendung (`data-wert`).
+    an: der Zustand beim Laden (`aria-pressed`).
+    """
+
+    model_config = {"extra": "forbid", "frozen": True}
+
+    label: str = Field(min_length=1)
+    wert: str = Field(min_length=1)
+    an: bool = False
 
 
 class ZeitraumOption(BaseModel):

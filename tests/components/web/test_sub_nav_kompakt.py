@@ -99,15 +99,6 @@ def test_kompakt_genau_fuenf_je_gruppe_sind_erlaubt():
     )
 
 
-def test_kompakt_ohne_gruppen_hoechstens_fuenf():
-    with pytest.raises(ValidationError, match="fuenf"):
-        SubNavInput(
-            tier=WebTier.ATELIER,
-            form="kompakt",
-            tabs=_tabs("A", "B", "C", "D", "E", "F", aktiv="A"),
-        )
-
-
 @pytest.mark.parametrize("aktiv", [None, "zwei"])
 def test_kompakt_genau_ein_reiter_aktiv(aktiv):
     tabs = _tabs("Übersicht", "B", aktiv=aktiv or "Übersicht")
