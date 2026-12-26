@@ -1241,6 +1241,49 @@ class KiKnopfInput(_DeskInput):
     klein: bool = False
 
 
+class BlattInput(_DeskInput):
+    """Blatt (0.45.0): kurze Eingabe am Knopf. kennung: DOM-id, auf der Seite einmalig, `data-blatt-auf` am Knopf
+    nennt sie. fest: Wort des Hauptknopfs. breit: 26 statt 20 rem."""
+
+    kennung: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]*$")
+    titel: str
+    fest: str = "Festhalten"
+    breit: bool = False
+
+
+class BlattWahlInput(_DeskInput):
+    """Auswahl im Blatt, höchstens einer an. name: Feldname in den Daten. label: Name für die Vorlesehilfe."""
+
+    name: str
+    label: str
+    chips: tuple[AuswahlChipInput, ...] = Field(min_length=2)
+
+    @model_validator(mode="after")
+    def _eine_wahl(self) -> BlattWahlInput:
+        if sum(chip.an for chip in self.chips) > 1:
+            raise ValueError("Höchstens ein Chip einer Auswahl ist an.")
+        if len({chip.wert for chip in self.chips}) < len(self.chips):
+            raise ValueError("Jeder Chip einer Auswahl hat einen eigenen Wert.")
+        return self
+
+
+class RueckmeldungInput(_DeskInput):
+    """Rückmeldezeile (0.45.0). platz: Die Höhe einer Zeile bleibt auch leer frei, beim Erscheinen rückt nichts."""
+
+    platz: bool = False
+
+
+class LeerzeileInput(_DeskInput):
+    """Leerer Abschnitt als eine Zeile (0.45.0). wort: leise rechts, etwa „noch nichts“. form: was hier sonst steht.
+    kennung: DOM-id für Sprungziele. ebene: Stufe der Überschrift."""
+
+    titel: str
+    wort: str
+    form: Literal["karte", "aufklapper"] = "karte"
+    kennung: str | None = Field(default=None, pattern=r"^[A-Za-z][A-Za-z0-9_-]*$")
+    ebene: Literal[2, 3] = 2
+
+
 class AnhangInput(_DeskInput):
     """adresse: interner Pfad der Annahme. zweck: Wort für die Annahme. mb: Grenze je Datei; ohne sie bleibt die
     Büroklammer verborgen, bis die Anwendung `data-mb` setzt. dateien: Grenze je Sendung."""
