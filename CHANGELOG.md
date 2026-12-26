@@ -10,6 +10,28 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.45.0] — 2026-12-26
+
+### Neu
+
+- Blatt: eine kurze Eingabe geht am Knopf auf (`render_blatt_html`,
+  `render_blatt_wahl_html`, `_css`, `_js`, `BlattInput`, `BlattWahlInput`).
+  Mehrere Knöpfe können dasselbe Blatt mit eigenem Titel und eigener Vorwahl
+  öffnen. Es meldet `mn-blatt-auf` und `mn-blatt-fest`. „Sag’s Claude“ öffnet
+  über denselben Kern und bleibt, wie es war.
+- Ein eigener Dialog im Aufbau von „Sag’s Claude“ liegt mit `data-links` wie
+  ein Blatt: linksbündig am Knopf, am Finger rollt die Seite vor.
+- Rückmeldezeile: sagt am Ort der Änderung, was geschah, nimmt mit „Zurück“ die
+  letzte Eingabe weg und hebt das Ergebnis kurz hervor
+  (`render_rueckmeldung_html`, `_js`, `window.mnRueckmeldung`).
+- Leerzeile: ein leerer Abschnitt als eine Zeile, für Karte und Aufklapper
+  (`render_leerzeile_html`, `LeerzeileInput`).
+
+### Geändert
+
+- `render_desk_css()` enthält jetzt auch die Regeln des Auswahl-Chips, und
+  `render_ki_knopf_js()` enthält sein Skript.
+
 ## [0.44.0] — 2026-12-26
 
 ### Neu

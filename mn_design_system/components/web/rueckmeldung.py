@@ -19,6 +19,7 @@ _JS = """
 
   function hervorheben(ergebnis) {
     clearTimeout(uhren.get(ergebnis));
+    document.querySelectorAll('.mn-hervor').forEach(altes => altes.classList.remove('mn-hervor'));
     ergebnis.classList.add('mn-hervor');
     uhren.set(ergebnis, setTimeout(() => ergebnis.classList.remove('mn-hervor'), 6000));
   }

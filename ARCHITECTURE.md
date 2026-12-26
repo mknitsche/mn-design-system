@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-12-26 (v0.44.0). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-26 (v0.45.0). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >
@@ -99,6 +99,7 @@ auf `color.tier.<tier>.*`: **bibliothek, atelier, kabinett, start, observatorium
 | `sub_nav` | Auswahl-Navigation innerhalb eines Tiers (Reiter); kompakt bis zu sieben Reiter ohne Gruppen (0.44.0) |
 | `buchstabenleiste` | Buchstabenleiste (0.44.0): A bis Z rechts neben einer langen Liste, Tippen, Ziehen, Tastatur; ohne Skript Links. Siehe [Buchstabenleiste](mn_design_system/components/_patterns/buchstabenleiste.md). |
 | `auswahl_chip` | Auswahl-Chip (0.44.0): Filterschalter an/aus ueber dem Filterchip aus `bedien`, Ereignis `mn-auswahl`. Siehe [Auswahl-Chip](mn_design_system/components/_patterns/auswahl_chip.md). |
+| `blatt`, `rueckmeldung`, `leerzeile` | Kurze Eingabe am Knopf, Zeile mit „Zurück“ und Hervorhebung, leerer Abschnitt als eine Zeile (0.45.0). Der Kern des Blatts öffnet und platziert auch „Sag’s Claude“. Siehe [Blatt](mn_design_system/components/_patterns/blatt.md). |
 | `back_link` | Die eine Zurueck-Zeile unterhalb einer Reiterseite (nur interner Pfad) |
 | `datei_zeile` | Listenzeile fuer Ordner und Dateien (Kennung/Vorschau, Name, Meta, Aktion; ein- und zweizeilig) |
 | `pfad_zeile` | Pfadzeile: Vorfahren eines Ordners als Links |

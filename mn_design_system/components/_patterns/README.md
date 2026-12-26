@@ -28,6 +28,7 @@ Implementierungen.
 | Bedien-Bausteine (0.38.0) | `bedien.md` | — (nur CSS-Klassen) | — (nur Web: `web/bedien.py`) |
 | Buchstabenleiste (0.44.0) | `buchstabenleiste.md` | `BuchstabenleisteInput`, `BuchstabenZiel` | — (nur Web: `web/buchstabenleiste.py`) |
 | Auswahl-Chip (0.44.0) | `auswahl_chip.md` | `AuswahlChipInput` | — (nur Web: `web/auswahl_chip.py`) |
+| Blatt, Rückmeldezeile, Leerzeile (0.45.0) | `blatt.md` | `BlattInput`, `BlattWahlInput`, `RueckmeldungInput`, `LeerzeileInput` | — (nur Web: `web/blatt.py`, `web/rueckmeldung.py`, `web/leerzeile.py`) |
 | Streckenform (0.26.0) | `streckenform.md` | `StreckenformInput` | — (nur Web: `web/streckenform.py`) |
 
 ## Workflow fuer neue Patterns
