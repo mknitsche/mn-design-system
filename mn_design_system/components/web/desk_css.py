@@ -181,6 +181,8 @@ _BLATT = """
   .mn-blatt { max-height: max(calc(40dvh - 2 * var(--space-4, 16px)), 12rem); }
   .mn-blatt .mn-feld { font-size: var(--web-text-body, 17px); }
   .mn-blatt__wahl { row-gap: var(--space-3, 12px); }
+  /* Die Tippflaeche der Chips steht 6 px ueber, sonst rollte es darum. */
+  .mn-blatt__inhalt { padding-block: var(--space-2, 8px); margin-block: calc(-1 * var(--space-2, 8px)); }
 }
 @media (pointer: coarse) and (max-width: BP_MOBIL) { .mn-blatt { max-height: max(40dvh, 12rem); } }
 """.strip()

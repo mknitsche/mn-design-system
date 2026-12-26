@@ -52,6 +52,9 @@ def render_ki_knopf_js() -> str:
     Mit `data-anhang` (Adresse der Annahme), `data-anhang-zweck` und `data-anhang-mb` kommt die Büroklammer dazu;
     `mn-ki-senden` nennt dann in `detail.anhang` die Kennungen der Dateien. Das Skript enthält
     `render_anhang_js()` und `render_blatt_js()`.
+
+    Trägt ein eigener Dialog im selben Aufbau (`.mn-ki__feld`) das Attribut `data-links`, liegt er wie ein Blatt:
+    linksbündig am Knopf, am Finger rollt die Seite vor.
     """
     return (
         render_anhang_js()
@@ -103,7 +106,7 @@ def render_ki_knopf_js() -> str:
       sprache?.abort();
       lauf?.stop();
     });
-    const rahmen = mnBlatt.binden(feld, {haelt: () => aufnahme === 'laeuft'});
+    const rahmen = mnBlatt.binden(feld, {links: 'links' in feld.dataset, haelt: () => aufnahme === 'laeuft'});
     text.addEventListener('input', () => {
       status.textContent = dateiSatz();
       aktualisieren();

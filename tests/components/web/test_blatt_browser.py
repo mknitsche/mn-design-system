@@ -347,6 +347,32 @@ def test_falscher_verweis_ist_laut(seite):
     assert "gibtsnicht" in page.fehler[0] and "fax" in page.fehler[1]
 
 
+@pytest.mark.parametrize("links", [False, True])
+@pytest.mark.parametrize("finger", [False, True])
+def test_dialog_im_aufbau_von_sags_claude_liegt_mit_data_links_wie_ein_blatt(
+    seite, finger, links
+):
+    ki = w.render_ki_knopf_html(c.KiKnopfInput(bezug="p", art="seite"))
+    if links:
+        ki = ki.replace('class="mn-ki__feld"', 'class="mn-ki__feld" data-links')
+    page = seite(
+        *((820, 1180) if finger else (1440, 800)),
+        finger=finger,
+        koerper='<main><div class="zeile">' + "<br>" * 30 + f"{ki}</div></main>",
+    )
+    auf = page.locator(".mn-ki__auf")
+    vorher = auf.bounding_box()
+    auf.click()
+    k, b = auf.bounding_box(), page.get_by_role("dialog").bounding_box()
+    assert b["x"] == pytest.approx(k["x"] if links else 16, abs=1)
+    if finger:
+        assert b["y"] + b["height"] <= 1180 * 0.4
+    if finger and links:
+        assert k["y"] < vorher["y"] and 0 <= k["y"] and k["y"] + k["height"] <= b["y"]
+    else:
+        assert k["y"] == vorher["y"]
+
+
 def test_rueckmeldung_zurueck_und_hervorhebung(seite):
     page = seite()
     page.clock.install()
