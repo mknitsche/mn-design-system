@@ -1,5 +1,6 @@
 """Gemeinsame Regeln für Desk. Alle Farben und Maße kommen aus dem Kern oder desk.*."""
 
+from mn_design_system.components.web.auswahl_chip import render_auswahl_chip_css
 from mn_design_system.components.web.bedien import render_bedien_css
 from mn_design_system.tokens import get
 
@@ -13,15 +14,26 @@ def render_anhang_css() -> str:
 
 def render_ki_knopf_css() -> str:
     """Einzelner KI-Knopf einschließlich Bedien-Bausteinen, Schema und Anhang."""
-    return f"{render_bedien_css()}\n{_BASIS}\n{_KI}\n{_ANHANG}".replace(
+    return f"{render_bedien_css()}\n{_BASIS}\n{_DIALOG}\n{_KI}\n{_ANHANG}".replace(
+        "BP_MOBIL", get("web.layout.bp-mobile")
+    )
+
+
+def render_blatt_css() -> str:
+    """Einzelnes Blatt einschließlich Bedien-Bausteinen, Schema und Auswahl-Chip."""
+    return f"{render_bedien_css()}\n{_BASIS}\n{_DIALOG}\n{render_auswahl_chip_css()}\n{_BLATT}".replace(
         "BP_MOBIL", get("web.layout.bp-mobile")
     )
 
 
 def render_desk_css() -> str:
-    """Alle Desk-Bausteine einschließlich KI-Knopf und Bedien-Bausteinen."""
-    return f"{render_ki_knopf_css()}\n{_GRAFIK}\n{_KARTEN}".replace(
-        "BP_BUEHNE", get("web.satz.umbruch")
+    """Alle Desk-Bausteine einschließlich KI-Knopf, Blatt, Rückmeldezeile, Leerzeile und Bedien-Bausteinen."""
+    return (
+        (
+            f"{render_ki_knopf_css()}\n{_GRAFIK}\n{_KARTEN}\n{render_auswahl_chip_css()}\n{_BLATT}\n{_RUECKMELDUNG}\n{_LEERZEILE}"
+        )
+        .replace("BP_MOBIL", get("web.layout.bp-mobile"))
+        .replace("BP_BUEHNE", get("web.satz.umbruch"))
     )
 
 
@@ -102,18 +114,14 @@ _BASIS = """
 }
 """.strip()
 
-_KI = """
-.mn-ki { flex: none; display: inline-flex; }
-.mn-ki .mn-ki__auf { white-space: nowrap; font-size: var(--web-text-caption, 12px); }
-.mn-ki .mn-ki__auf:hover { color: var(--d-jetzt); }
-.mn-ki--klein .mn-ki__auf span, .mn-ki [hidden] { display: none; }
-.mn-ki--klein .mn-ki__auf { width: var(--bedien-hoehe, 1.75rem); }
-.mn-ki__feld {
+# Rahmen von Blatt und „Sag’s Claude“: am Knopf (--x, --y aus dem Skript), am Telefon von oben über die ganze Breite.
+_DIALOG = """
+:is(.mn-blatt, .mn-ki__feld) {
   box-sizing: border-box;
   position: fixed;
   inset: var(--y, 0) auto auto var(--x, 0);
   margin: 0;
-  width: min(var(--desk-buehne-spalte, 22rem), 100%);
+  width: min(var(--blatt-breite), 100%);
   max-width: 100%;
   max-height: calc(100dvh - 2 * var(--space-4, 16px));
   overflow: auto;
@@ -126,8 +134,109 @@ _KI = """
   text-align: left;
   box-shadow: 0 var(--space-2, 8px) var(--space-8, 32px) color-mix(in srgb, var(--color-dark-bg, #0a0a0d) 16%, transparent);
 }
-.mn-ki__feld::backdrop { background: transparent; }
-.mn-ki__feld:focus { outline: none; }
+:is(.mn-blatt, .mn-ki__feld)::backdrop { background: transparent; }
+:is(.mn-blatt, .mn-ki__feld):focus { outline: none; }
+@media (max-width: BP_MOBIL) {
+  :is(.mn-blatt, .mn-ki__feld) {
+    --blatt: 1;
+    inset: 0 0 auto;
+    width: 100%;
+    padding-block: calc(var(--space-3, 12px) + env(safe-area-inset-top)) var(--space-3, 12px);
+    border-radius: 0 0 var(--radius-card, 4px) var(--radius-card, 4px);
+  }
+  :is(.mn-blatt, .mn-ki__feld)::backdrop { background: color-mix(in srgb, var(--color-dark-bg, #0a0a0d) 36%, transparent); }
+}
+""".strip()
+
+_BLATT = """
+.mn-blatt { --blatt-breite: 20rem; overflow: hidden; }
+.mn-blatt--breit { --blatt-breite: 26rem; }
+/* Kopf und Fuss stehen, dazwischen rollt es. */
+.mn-blatt[open], .mn-blatt__form { display: flex; flex-direction: column; min-height: 0; }
+.mn-blatt__form { flex: 0 1 auto; margin: 0; gap: var(--space-2, 8px); }
+.mn-blatt .mn-desk-kopf { flex: none; min-height: 0; }
+.mn-blatt .mn-desk-kopf > .mn-knopf { flex: none; }
+/* Die Luft ringsum laesst dem Fokusrahmen Platz, der Gegenrand haelt die Kante. */
+.mn-blatt__inhalt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3, 12px);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1, 4px);
+  margin: calc(-1 * var(--space-1, 4px));
+}
+.mn-blatt__inhalt > .mn-feld { width: 100%; }
+.mn-blatt textarea.mn-feld { field-sizing: content; min-height: calc(2lh + 2 * var(--space-2, 8px)); max-height: 40dvh; resize: vertical; }
+@supports (field-sizing: content) { .mn-blatt textarea.mn-feld { resize: none; } }
+.mn-blatt__reihe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1, 4px) var(--space-3, 12px); color: var(--d-meta); }
+.mn-blatt__wahl { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); min-width: 0; }
+.mn-blatt__wahl .mn-chip { padding-inline: var(--space-2, 8px); font-size: var(--web-text-caption, 12px); }
+.mn-blatt__fuss { margin-top: var(--space-1, 4px); }
+.mn-blatt__fuss > [role="status"] { flex: 1; color: var(--d-meta); font-size: var(--web-text-caption, 12px); }
+@media (max-width: BP_MOBIL) { .mn-blatt .mn-feld { font-size: var(--web-text-body, 17px); } }
+/* Am Finger endet das Blatt bei 40 % der Hoehe, darunter liegt die Tastatur. Im Querformat bleibt es bedienbar. */
+@media (pointer: coarse) {
+  .mn-blatt { max-height: max(calc(40dvh - 2 * var(--space-4, 16px)), 12rem); }
+  .mn-blatt .mn-feld { font-size: var(--web-text-body, 17px); }
+  .mn-blatt__wahl { row-gap: var(--space-3, 12px); }
+}
+@media (pointer: coarse) and (max-width: BP_MOBIL) { .mn-blatt { max-height: max(40dvh, 12rem); } }
+""".strip()
+
+_RUECKMELDUNG = """
+.mn-rueckmeldung {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2, 8px);
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--bedien-hoehe, 1.75rem);
+  padding-inline: var(--space-3, 12px);
+  border-radius: var(--mn-r-flaeche, var(--radius-card, 4px));
+  background: var(--d-ton);
+}
+.mn-rueckmeldung:has(> button) { padding-inline-end: 0; }
+.mn-rueckmeldung:focus { outline: none; }
+.mn-rueckmeldung .mn-knopf.mn-knopf--still { color: var(--d-jetzt); }
+.mn-rueckmeldung .mn-knopf[aria-disabled="true"] { opacity: .6; cursor: default; }
+/* Leer nimmt die Zeile keinen Platz ein und bleibt der Vorlesehilfe doch bekannt. */
+.mn-rueckmeldung[data-leer]:not(.mn-rueckmeldung--platz) { position: absolute; min-height: 0; padding: 0; }
+.mn-rueckmeldung[data-leer] { background: transparent; }
+.mn-hervor {
+  --hervor: color-mix(in srgb, var(--d-jetzt, var(--color-light-accent, #4F46E5)) 12%, transparent);
+  border-radius: var(--mn-r-flaeche, var(--radius-card, 4px));
+  box-shadow: inset 0 0 0 100vmax var(--hervor), 0 0 0 var(--space-1, 4px) var(--hervor);
+}
+@media (pointer: coarse) { .mn-rueckmeldung { min-height: var(--bedien-hoehe-touch, 2rem); } }
+""".strip()
+
+_LEERZEILE = """
+.mn-leerzeile { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); }
+.mn-leerzeile > * { min-width: 0; }
+.mn-leerzeile > span { flex: none; max-width: 60%; color: var(--d-meta); font-size: var(--web-text-caption, 12px); text-align: right; }
+.mn-leerzeile--karte {
+  padding: var(--space-3, 12px) var(--space-5, 20px);
+  background: var(--d-grund);
+  border: var(--web-stroke-line, 1px) solid var(--d-rand);
+  border-radius: var(--mn-r-flaeche, var(--radius-card, 4px));
+}
+.mn-leerzeile > :is(h2, h3) { font-size: var(--web-text-body, 17px); line-height: var(--web-leading-ui, 1.35); }
+.mn-leerzeile--aufklapper { min-height: var(--bedien-aufklapper-hoehe, 2rem); }
+.mn-leerzeile--aufklapper > :is(h2, h3) { color: var(--d-jetzt); font-size: var(--web-text-ui, 14px); font-weight: 600; }
+@media (max-width: BP_BUEHNE) { .mn-leerzeile--karte { padding-inline: var(--space-4, 16px); } }
+@media (pointer: coarse) { .mn-leerzeile--aufklapper { min-height: var(--web-touch-target, 44px); } }
+""".strip()
+
+_KI = """
+.mn-ki { flex: none; display: inline-flex; }
+.mn-ki .mn-ki__auf { white-space: nowrap; font-size: var(--web-text-caption, 12px); }
+.mn-ki .mn-ki__auf:hover { color: var(--d-jetzt); }
+.mn-ki--klein .mn-ki__auf span, .mn-ki [hidden] { display: none; }
+.mn-ki--klein .mn-ki__auf { width: var(--bedien-hoehe, 1.75rem); }
+.mn-ki__feld { --blatt-breite: var(--desk-buehne-spalte, 22rem); }
 .mn-ki__feld b, .mn-ki__feld .mn-desk-kopf > .mn-knopf { flex: none; }
 .mn-ki__feld .mn-desk-kopf > .mn-desk-meta { flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mn-ki__feld .mn-desk-kopf > [role="status"] { flex: 1; }
@@ -149,16 +258,8 @@ _KI = """
 .mn-ki__feld textarea.mn-feld { field-sizing: content; max-height: 40dvh; }
 @supports (field-sizing: content) { .mn-ki__feld textarea.mn-feld { resize: none; } }
 .mn-ki__feld [role="status"] { color: var(--d-meta); }
-@media (pointer: coarse) { .mn-ki__feld { width: 30rem; } }
+@media (pointer: coarse) { .mn-ki__feld { --blatt-breite: 30rem; } }
 @media (max-width: BP_MOBIL) {
-  .mn-ki__feld {
-    --blatt: 1;
-    inset: 0 0 auto;
-    width: 100%;
-    padding-block: calc(var(--space-3, 12px) + env(safe-area-inset-top)) var(--space-3, 12px);
-    border-radius: 0 0 var(--radius-card, 4px) var(--radius-card, 4px);
-  }
-  .mn-ki__feld::backdrop { background: color-mix(in srgb, var(--color-dark-bg, #0a0a0d) 36%, transparent); }
   .mn-ki__feld .mn-feld { font-size: var(--web-text-body, 17px); }
 }
 /* Unter 16 px vergrößert iOS beim Tippen die ganze Seite. */

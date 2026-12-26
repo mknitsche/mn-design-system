@@ -4,6 +4,7 @@ from html import escape
 
 from mn_design_system.components._patterns.contracts import KiKnopfInput
 from mn_design_system.components.web.anhang import render_anhang_js
+from mn_design_system.components.web.blatt import render_blatt_js
 from mn_design_system.components.web.desk_css import render_ki_knopf_css
 
 
@@ -49,10 +50,12 @@ def render_ki_knopf_js() -> str:
     bleibt die Aufnahme im Speicher der Seite, bis sie noch einmal umgeschrieben oder verworfen ist.
 
     Mit `data-anhang` (Adresse der Annahme), `data-anhang-zweck` und `data-anhang-mb` kommt die Büroklammer dazu;
-    `mn-ki-senden` nennt dann in `detail.anhang` die Kennungen der Dateien. Das Skript enthält `render_anhang_js()`.
+    `mn-ki-senden` nennt dann in `detail.anhang` die Kennungen der Dateien. Das Skript enthält
+    `render_anhang_js()` und `render_blatt_js()`.
     """
     return (
         render_anhang_js()
+        + render_blatt_js()
         + """
 (() => {
   const eigen = document.currentScript ? document.currentScript.dataset : {};
@@ -96,34 +99,11 @@ def render_ki_knopf_js() -> str:
       antworten.forEach(knopf => knopf.disabled = text.readOnly || !!sprache);
     }
 
-    function position() {
-      if (!feld.open || getComputedStyle(feld).getPropertyValue('--blatt').trim() === '1') return;
-      const r = auf.getBoundingClientRect();
-      const rand = parseFloat(getComputedStyle(feld).paddingLeft);
-      const x = Math.min(r.right - feld.offsetWidth, innerWidth - feld.offsetWidth - rand);
-      const oben = r.top - feld.offsetHeight - rand;
-      const unten = r.bottom + rand;
-      // Am Finger bleibt das Feld im oberen Teil: Die Tastatur deckt es nicht zu und verschiebt darum nichts.
-      const hoehe = finger.matches ? innerHeight * .4 : innerHeight;
-      const y = !finger.matches && unten + feld.offsetHeight + rand > hoehe && oben >= rand ? oben : unten;
-      feld.style.setProperty('--x', Math.max(rand, x) + 'px');
-      feld.style.setProperty('--y', Math.max(rand, Math.min(y, hoehe - feld.offsetHeight - rand)) + 'px');
-    }
-
-    feld.querySelector('[data-zu]').addEventListener('click', () => feld.close());
-    feld.addEventListener('click', event => {
-      if (event.target !== feld || aufnahme === 'laeuft') return;
-      const r = feld.getBoundingClientRect();
-      if (event.clientX < r.left || event.clientX > r.right ||
-          event.clientY < r.top || event.clientY > r.bottom) feld.close();
-    });
     feld.addEventListener('close', () => {
-      removeEventListener('resize', position);
-      removeEventListener('scroll', position, true);
       sprache?.abort();
       lauf?.stop();
-      auf.focus({preventScroll: true});
     });
+    const rahmen = mnBlatt.binden(feld, {haelt: () => aufnahme === 'laeuft'});
     text.addEventListener('input', () => {
       status.textContent = dateiSatz();
       aktualisieren();
@@ -349,7 +329,7 @@ def render_ki_knopf_js() -> str:
     }
 
     function anhangGeaendert() {
-      if (feld.getBoundingClientRect().bottom > innerHeight) position();
+      if (feld.getBoundingClientRect().bottom > innerHeight) rahmen.platzieren();
       // Ein Satz zur Aufnahme oder zum Senden bleibt stehen; der eigene kommt und geht mit den Dateien.
       const satz = dateiSatz(), eigener = [FRAGE, FEHLT, LAEDT].includes(status.textContent);
       if (!text.readOnly && (eigener || !status.textContent || satz && !aufnahme)) status.textContent = satz;
@@ -393,12 +373,7 @@ def render_ki_knopf_js() -> str:
       aufnahmeAnbieten();
       anhangAnbieten();
       aktualisieren();
-      feld.showModal();
-      (finger.matches ? feld : text).focus({preventScroll: true});
-      position();
-      if (finger.matches) return;
-      addEventListener('resize', position);
-      addEventListener('scroll', position, true);
+      rahmen.oeffnen(auf, text);
     };
   }
 
