@@ -10,6 +10,25 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.44.0] — 2026-12-26
+
+### Neu
+
+- Unterleiste: Die kompakte Form nimmt ohne Gruppen bis zu sieben Reiter
+  (`SUBNAV_MAX_OHNE_GRUPPEN`), je Gruppe bleiben es fünf. Kurze Namen passen am
+  Telefon ganz hinein, sonst lässt sich die Zeile schieben.
+- Buchstabenleiste: A bis Z zum Springen in einer langen Liste, durch Tippen,
+  Ziehen oder mit der Tastatur (`render_buchstabenleiste_html`, `_css`, `_js`,
+  `BuchstabenleisteInput`). `window.mnBuchstaben.setze` tauscht die Zeichen nach
+  einem Filter.
+- Auswahl-Chip: kleiner Filterschalter, an oder aus (`render_auswahl_chip_html`,
+  `_css`, `_js`, `AuswahlChipInput`). Er meldet das Ereignis `mn-auswahl`.
+
+### Behoben
+
+- Die kompakte Unterleiste zeigt am Telefon am Rand, dass es weitergeht. Bisher
+  fehlte der Hinweis dort, wenn die Reiter nicht in die Zeile passten.
+
 ## [0.43.0] — 2026-12-25
 
 ### Neu

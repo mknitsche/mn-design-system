@@ -45,6 +45,8 @@
   --bedien-etikett-hoehe: 1.25rem; /** Etikett ohne Klick (20px) */
   --bedien-leiste-hoehe: 2rem; /** Feld der Umschalt-Leiste am Rechner (32px) */
   --bedien-leiste-hoehe-touch: 2.5rem; /** Feld der Umschalt-Leiste am Finger (40px); die Leiste rollt seitlich, eine groessere Flaeche ausserhalb gaebe es darin nicht */
+  --bedien-buchstabe-hoehe: 1.125rem; /** Zeichen der Buchstabenleiste am Rechner (18px) */
+  --bedien-buchstabe-hoehe-touch: 1.5rem; /** Zeichen der Buchstabenleiste am Finger (24px, WCAG 2.5.8); in einem niedrigen Fenster ruecken sie zusammen */
   --bedien-winkel: 0.5rem; /** Winkel am Ende der Aufklapper-Zeile */
   --bedien-meta-luft: 2px; /** Abstand der Meta-Zeile zum Titel darueber */
   --color-indigo-50: #eef2ff; /** Layer Tint */

@@ -49,6 +49,11 @@ weiss (Barrierefreiheit). Der aktive Tab sieht aus wie ein Tier-Chip.
   traegt `data-gruppe-aktiv="true|false"`, reines CSS blendet `false` aus. Eine Zeile ohne Scrollen: die Reiter nutzen am Handy
   `web.text.caption` und `space.1` Innenabstand, damit fuenf Reiter bei 390 px in eine Zeile passen (im Browser bewiesen,
   mit Geist).
+- **Ohne Gruppen bis zu sieben Reiter (0.44.0).** Ab sechs traegt das `<nav>` `mn-sub-nav--lang` und bleibt bis
+  `web.layout.bp-tablet` eine Zeile. Sind die Namen zusammen hoechstens 56 Zeichen lang (`mn-sub-nav--eng`), stehen sie am Handy
+  ab 390 px so eng, dass sie ganz hineinpassen; sonst stehen sie weiter auseinander und lassen sich schieben.
+- Passt die Zeile am Handy nicht (jede Zahl von Reitern), laesst sie sich schieben, mit dem Rand-Hinweis und dem aktiven
+  Reiter im Ausschnitt wie in der klassischen Form (unten); Safari und Firefox brauchen dafuer `render_sub_nav_js()`.
 
 ## Verwendete Tokens
 

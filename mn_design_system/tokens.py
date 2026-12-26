@@ -46,6 +46,8 @@ TOKENS = {
     "bedien.etikett-hoehe": "1.25rem",
     "bedien.leiste-hoehe": "2rem",
     "bedien.leiste-hoehe-touch": "2.5rem",
+    "bedien.buchstabe-hoehe": "1.125rem",
+    "bedien.buchstabe-hoehe-touch": "1.5rem",
     "bedien.winkel": "0.5rem",
     "bedien.meta-luft": "2px",
     "color.indigo.50": "#eef2ff",

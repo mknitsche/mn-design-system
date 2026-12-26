@@ -12,7 +12,9 @@
     "etikett-hoehe":    { "value": "1.25rem",  "comment": "Etikett ohne Klick (20px)" },
     "leiste-hoehe":       { "value": "2rem",   "comment": "Feld der Umschalt-Leiste am Rechner (32px)" },
     "leiste-hoehe-touch": { "value": "2.5rem", "comment": "Feld der Umschalt-Leiste am Finger (40px); die Leiste rollt seitlich, eine groessere Flaeche ausserhalb gaebe es darin nicht" },
-    "winkel":           { "value": "0.5rem",   "comment": "Winkel am Ende der Aufklapper-Zeile" },
+    "buchstabe-hoehe":       { "value": "1.125rem", "comment": "Zeichen der Buchstabenleiste am Rechner (18px)" },
+    "buchstabe-hoehe-touch": { "value": "1.5rem",   "comment": "Zeichen der Buchstabenleiste am Finger (24px, WCAG 2.5.8); in einem niedrigen Fenster ruecken sie zusammen" },
+    "winkel":         { "value": "0.5rem",   "comment": "Winkel am Ende der Aufklapper-Zeile" },
     "meta-luft":        { "value": "2px",      "comment": "Abstand der Meta-Zeile zum Titel darueber" }
   }
 }

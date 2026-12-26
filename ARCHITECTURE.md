@@ -1,6 +1,6 @@
 # MN PKA Design-System — Architektur
 
-> **Stand:** 2026-12-25 (v0.43.0). Beschreibt den Ist-Zustand; die Versions-Historie
+> **Stand:** 2026-12-26 (v0.44.0). Beschreibt den Ist-Zustand; die Versions-Historie
 > steht im [CHANGELOG](CHANGELOG.md), die Komponenten-Specs unter
 > `mn_design_system/components/_patterns/`.
 >
@@ -96,7 +96,9 @@ auf `color.tier.<tier>.*`: **bibliothek, atelier, kabinett, start, observatorium
 |---|---|
 | `foundation` | Globale responsive Schicht (Media-Queries an den Breakpoints `web.layout.bp-*`), die Style Dictionary nicht erzeugen kann |
 | `masthead` | Editorialer Seitenkopf: Identitaet (Wortmarke, Datum) und Tier-Navigation; auf Wunsch Post-Symbol mit Zahl links in der rechten Gruppe (0.37.0, `MastheadPost`) |
-| `sub_nav` | Auswahl-Navigation innerhalb eines Tiers (Reiter) |
+| `sub_nav` | Auswahl-Navigation innerhalb eines Tiers (Reiter); kompakt bis zu sieben Reiter ohne Gruppen (0.44.0) |
+| `buchstabenleiste` | Buchstabenleiste (0.44.0): A bis Z rechts neben einer langen Liste, Tippen, Ziehen, Tastatur; ohne Skript Links. Siehe [Buchstabenleiste](mn_design_system/components/_patterns/buchstabenleiste.md). |
+| `auswahl_chip` | Auswahl-Chip (0.44.0): Filterschalter an/aus ueber dem Filterchip aus `bedien`, Ereignis `mn-auswahl`. Siehe [Auswahl-Chip](mn_design_system/components/_patterns/auswahl_chip.md). |
 | `back_link` | Die eine Zurueck-Zeile unterhalb einer Reiterseite (nur interner Pfad) |
 | `datei_zeile` | Listenzeile fuer Ordner und Dateien (Kennung/Vorschau, Name, Meta, Aktion; ein- und zweizeilig) |
 | `pfad_zeile` | Pfadzeile: Vorfahren eines Ordners als Links |

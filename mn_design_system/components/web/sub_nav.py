@@ -46,6 +46,7 @@ from __future__ import annotations
 from html import escape
 
 from mn_design_system.components._patterns.contracts import (
+    SUBNAV_MAX_JE_GRUPPE,
     SubNavInput,
     SubNavTab,
     WebTier,
@@ -75,6 +76,20 @@ _TIER_FALLBACK: dict[WebTier, tuple[str, str, str]] = {
     WebTier.MAGAZIN: ("#f5f5f5", "#e5e7eb", "#374151"),
     WebTier.ARCHIV: ("#f5f5f5", "#e5e7eb", "#374151"),
 }
+
+
+# So viele Zeichen haben sieben Reiter zusammen, die mit engem Abstand noch in ein Telefon ab
+# `_ENG_AB` passen (Geist, 12 px). Laengere stehen weiter auseinander und lassen sich schieben:
+# eng und abgeschnitten waeren die Namen nicht mehr zu trennen.
+_ENG_ZEICHEN = 56
+_ENG_AB = "390px"
+
+# Zwei mitrollende Deckflaechen ueber zwei festen Schatten (siehe Modulkopf).
+_RANDHINWEIS = """
+      linear-gradient(to right, var(--color-light-surface, #ffffff) 50%, transparent),
+      linear-gradient(to left, var(--color-light-surface, #ffffff) 50%, transparent),
+      linear-gradient(to right, var(--web-color-separator, #b4bcc8), transparent),
+      linear-gradient(to left, var(--web-color-separator, #b4bcc8), transparent)"""
 
 
 def render_sub_nav_html(input: SubNavInput, *, inline_css: bool = False) -> str:
@@ -147,8 +162,14 @@ def _render_kompakt_html(input: SubNavInput, *, inline_css: bool) -> str:
     if inline_css:
         parts.append(f"<style>{render_sub_nav_css(kompakt=True)}</style>")
     aria_label = escape(input.aria_label, quote=True)
+    # Nur ohne Gruppen gibt es mehr als fuenf Reiter vor ihnen (Vertrag).
+    lang = ""
+    if len(input.tabs) > SUBNAV_MAX_JE_GRUPPE:
+        lang = " mn-sub-nav--lang"
+        if sum(len(t.label) for t in input.tabs) <= _ENG_ZEICHEN:
+            lang += " mn-sub-nav--eng"
     parts.append(
-        f'<nav class="mn-sub-nav mn-sub-nav--{input.tier.value} mn-sub-nav--kompakt" '
+        f'<nav class="mn-sub-nav mn-sub-nav--{input.tier.value} mn-sub-nav--kompakt{lang}" '
         f'aria-label="{aria_label}">'
     )
     if gruppen:
@@ -224,11 +245,7 @@ def render_sub_nav_css(*, kompakt: bool = False) -> str:
     scrollbar-color: var(--web-color-separator, #b4bcc8) transparent;
     background-color: var(--color-light-surface, #ffffff);
     background-repeat: no-repeat;
-    background-image:
-      linear-gradient(to right, var(--color-light-surface, #ffffff) 50%%, transparent),
-      linear-gradient(to left, var(--color-light-surface, #ffffff) 50%%, transparent),
-      linear-gradient(to right, var(--web-color-separator, #b4bcc8), transparent),
-      linear-gradient(to left, var(--web-color-separator, #b4bcc8), transparent);
+    background-image:%s;
     background-position: left center, right center, left center, right center;
     background-size:
       var(--space-8, 32px) 100%%,
@@ -247,7 +264,7 @@ def render_sub_nav_css(*, kompakt: bool = False) -> str:
   }
 }
 """.strip()
-        % media_max_width_below("web.layout.bp-tablet")
+        % (media_max_width_below("web.layout.bp-tablet"), _RANDHINWEIS)
     ]
     for tier in _TIERS:
         t = tier.value
@@ -272,7 +289,10 @@ def render_sub_nav_css(*, kompakt: bool = False) -> str:
 
 def _kompakt_css() -> str:
     """Regeln der kompakten Form (0.24.0); kommen NACH dem Basis-CSS und gewinnen bei
-    gleicher Spezifitaet. Am Handy (bis `web.layout.bp-mobile`) EINE Zeile ohne Scrollen."""
+    gleicher Spezifitaet. Am Handy (bis `web.layout.bp-mobile`) EINE Zeile; passt sie nicht,
+    laesst sie sich schieben, mit Randhinweis (0.44.0). Sechs und sieben Reiter
+    (`mn-sub-nav--lang`) bleiben auch am Tablet in einer Zeile; sind ihre Namen kurz
+    (`mn-sub-nav--eng`), stehen sie am Handy so eng, dass sie ganz hineinpassen."""
     bp_mobile = get("web.layout.bp-mobile")
     regeln = [
         """
@@ -335,6 +355,11 @@ def _kompakt_css() -> str:
     overflow-x: visible;
     background-image: none;
   }}
+  .mn-sub-nav--kompakt.mn-sub-nav--lang .mn-sub-nav__inner {{
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    background-image:{_RANDHINWEIS};
+  }}
 }}
 @media (max-width: {bp_mobile}) {{
   .mn-sub-nav--kompakt .mn-sub-nav__schalter {{
@@ -365,6 +390,7 @@ def _kompakt_css() -> str:
     overflow-x: auto;
     scrollbar-width: thin;
     padding-inline: var(--web-layout-page-inset, 16px);
+    background-image:{_RANDHINWEIS};
   }}
   .mn-sub-nav--kompakt .mn-sub-nav__tab {{
     flex: 1 1 auto;
@@ -373,9 +399,20 @@ def _kompakt_css() -> str:
     font-size: var(--web-text-caption, 12px);
     line-height: var(--web-leading-caption, 1.4);
   }}
+  .mn-sub-nav--kompakt.mn-sub-nav--lang .mn-sub-nav__inner {{
+    padding-inline: var(--space-1, 4px);
+  }}
+  .mn-sub-nav--kompakt.mn-sub-nav--lang .mn-sub-nav__tab {{
+    padding-inline: var(--space-2, 8px);
+  }}
   .mn-sub-nav--kompakt .mn-sub-nav__gruppe,
   .mn-sub-nav--kompakt [data-gruppe-aktiv="false"] {{
     display: none;
+  }}
+}}
+@media ({_ENG_AB} <= width <= {bp_mobile}) {{
+  .mn-sub-nav--kompakt.mn-sub-nav--eng .mn-sub-nav__tab {{
+    padding-inline: calc(var(--space-1, 4px) / 2);
   }}
 }}""".strip()
     )
