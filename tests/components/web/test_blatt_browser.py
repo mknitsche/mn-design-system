@@ -147,7 +147,7 @@ def test_lage_am_finger_bleibt_ueber_der_tastatur(seite, breite, hoehe, ort):
 
 
 def test_ohne_not_rollt_nichts(seite):
-    page = seite(820, 1180, finger=True)
+    page = seite(1024, 1366, finger=True)
     page.locator(".links").tap()
     assert page.evaluate("scrollY") == 0
 
@@ -173,6 +173,61 @@ def test_langer_text_laesst_kopf_und_fuss_stehen(seite, breite, hoehe):
         expect(page.get_by_role("button", name=knopf)).to_be_in_viewport(ratio=1)
 
 
+def _tippen(page, zeilen=12):
+    """Oberkante und Unterkante des offenen Dialogs nach jeder getippten Zeile."""
+    feld = page.locator("dialog[open] textarea")
+    feld.tap()
+    lagen = []
+    for _ in range(zeilen):
+        feld.press_sequentially("Wort")
+        feld.press("Enter")
+        # Zwei Bilder: Der ResizeObserver meldet sich erst nach dem Umbruch.
+        page.evaluate(
+            "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+        )
+        b = page.get_by_role("dialog").bounding_box()
+        lagen.append((b["y"], b["y"] + b["height"]))
+    return lagen
+
+
+@pytest.mark.parametrize("breite,hoehe", [(820, 1180), (1180, 820)])
+@pytest.mark.parametrize("ort", ["links", "unten", "ende"])
+def test_blatt_steht_am_finger_beim_tippen_still(seite, breite, hoehe, ort):
+    page = seite(breite, hoehe, finger=True)
+    page.locator(f".{ort}").scroll_into_view_if_needed()
+    page.locator(f".{ort}").tap()
+    anfang = page.get_by_role("dialog").bounding_box()
+    lagen = _tippen(page)
+    assert {oben for oben, _ in lagen} == {anfang["y"]}
+    assert max(unten for _, unten in lagen) <= hoehe * 0.4
+    # Es wächst zuerst, im Querformat bis der obere Teil voll ist, dann rollt der Text im Feld.
+    ende = anfang["y"] + anfang["height"] + 40
+    assert lagen[-1][1] > min(ende, hoehe * 0.4 - 18)
+    assert page.evaluate(
+        "() => { const t = document.querySelector('dialog[open] textarea'); return t.scrollHeight > t.clientHeight; }"
+    )
+
+
+@pytest.mark.parametrize("br", [0, 12, 40])
+@pytest.mark.parametrize("breite,hoehe", [(820, 1180), (1180, 820)])
+def test_sags_claude_bleibt_beim_tippen_ueber_der_tastatur(seite, breite, hoehe, br):
+    ki = w.render_ki_knopf_html(c.KiKnopfInput(bezug="p", art="seite"))
+    page = seite(
+        breite,
+        hoehe,
+        finger=True,
+        koerper=f'<main><div class="zeile">{"<br>" * br}{ki}</div></main>',
+    )
+    auf = page.locator(".mn-ki__auf")
+    auf.scroll_into_view_if_needed()
+    auf.tap()
+    oben = page.get_by_role("dialog").bounding_box()["y"]
+    lagen = _tippen(page)
+    assert {o for o, _ in lagen} == {oben}
+    assert max(unten for _, unten in lagen) <= hoehe * 0.4
+    expect(page.locator("dialog[open] [data-senden]")).to_be_in_viewport(ratio=1)
+
+
 def test_waechst_nicht_aus_dem_fenster(seite):
     page = seite(1440)
     page.locator(".mitte").click()
@@ -181,6 +236,19 @@ def test_waechst_nicht_aus_dem_fenster(seite):
         "() => document.querySelector('dialog[open]').getBoundingClientRect().bottom <= innerHeight"
     )
     assert page.get_by_role("dialog").bounding_box()["y"] >= 0
+
+
+def test_drehen_gibt_dem_text_den_neuen_platz(seite):
+    page = seite(1180, 820, finger=True)
+    page.locator(".links").tap()
+    vorher = _tippen(page)[-1]
+    page.set_viewport_size({"width": 820, "height": 1180})
+    page.wait_for_function(
+        "vorher => document.querySelector('dialog[open]').getBoundingClientRect().bottom > vorher",
+        arg=vorher[1] + 40,
+    )
+    b = page.get_by_role("dialog").bounding_box()
+    assert b["y"] + b["height"] <= 1180 * 0.4
 
 
 def test_drehen_platziert_neu(seite):

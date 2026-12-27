@@ -10,6 +10,16 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.45.1] — 2026-12-27
+
+### Behoben
+
+- Am Finger stehen Blatt und „Sag’s Claude“ beim Schreiben und Diktieren still.
+  Bisher rutschte das Blatt mit jeder Zeile nach oben, und „Sag’s Claude“ wuchs
+  hinter die Bildschirmtastatur. Beim Öffnen ist jetzt Platz für sechs Zeilen
+  eingeplant, danach rollt der Text im Feld.
+- „Sag’s Claude“ liegt nach dem Drehen des Geräts wieder ganz im Fenster.
+
 ## [0.45.0] — 2026-12-26
 
 ### Neu

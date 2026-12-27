@@ -48,12 +48,34 @@ _KERN = """
   // Am Finger öffnet ein Fokus im Feld die Bildschirmtastatur. Sie kommt erst, wenn jemand ins Feld tippt.
   const finger = matchMedia('(pointer: coarse)');
 
-  // Öffnen, Lage, Schließen eines Dialogs. links: linksbündig am Knopf, rollt am Finger vor und folgt seiner Größe.
+  // Öffnen, Lage, Schließen eines Dialogs. links: linksbündig am Knopf, rollt am Finger vor.
+  // Am Finger steht er beim Schreiben still: Beim Öffnen ist Platz für sechs Zeilen eingeplant, danach rollt der Text.
   function binden(feld, {links = false, haelt = () => false} = {}) {
-    let auf = null, ueber = false, breite = 0;
+    const text = feld.querySelector('textarea');
+    let auf = null, ueber = false, breite = 0, grenze = 0;
+
+    const amRand = () => getComputedStyle(feld).getPropertyValue('--blatt').trim() === '1';
+    // So viel wächst das Textfeld noch, bis sechs Zeilen zu sehen sind, höchstens bis das Blatt den oberen Teil füllt.
+    function luft(rand) {
+      if (!finger.matches || !text) return 0;
+      const stil = getComputedStyle(text);
+      const zeile = parseFloat(stil.lineHeight) || parseFloat(stil.fontSize) * 1.5;
+      const ziel = 6 * zeile + 2 * parseFloat(stil.paddingTop);
+      const frei = innerHeight * .4 - 2 * rand - feld.offsetHeight;
+      return Math.max(0, Math.min(ziel - text.offsetHeight, frei));
+    }
+    // Das Textfeld bekommt, was zwischen Oberkante und Tastatur neben dem übrigen Inhalt frei ist.
+    function begrenzen() {
+      if (!text || !feld.open || amRand()) return;
+      const rand = parseFloat(getComputedStyle(feld).paddingLeft);
+      const rest = feld.offsetHeight - text.offsetHeight;
+      const platz = grenze - rand - parseFloat(feld.style.getPropertyValue('--y')) - rest;
+      text.style.setProperty('--text-hoehe', Math.max(0, Math.floor(platz)) + 'px');
+    }
 
     function lage(neu) {
-      if (!feld.open || getComputedStyle(feld).getPropertyValue('--blatt').trim() === '1') return;
+      if (neu) text?.style.removeProperty('--text-hoehe');
+      if (!feld.open || amRand()) return;
       const r = auf.getBoundingClientRect(), b = feld.offsetWidth, h = feld.offsetHeight;
       const rand = parseFloat(getComputedStyle(feld).paddingLeft);
       const abstand = links ? rand / 2 : rand;
@@ -65,16 +87,19 @@ _KERN = """
       const hoehe = finger.matches ? innerHeight * .4 : innerHeight;
       if (neu) ueber = !finger.matches && unten + h + rand > hoehe && oben >= rand;
       feld.style.setProperty('--x', Math.max(rand, x) + 'px');
-      feld.style.setProperty('--y', Math.max(rand, Math.min(ueber ? oben : unten, hoehe - h - rand)) + 'px');
+      feld.style.setProperty('--y', Math.max(rand, Math.min(ueber ? oben : unten, hoehe - h - luft(rand) - rand)) + 'px');
+      if (!finger.matches) return;
+      grenze = hoehe;
+      begrenzen();
     }
     const platzieren = () => lage(true);
 
     // Nur so weit, dass das Blatt unter dem Knopf Platz hat, und nie so weit, dass der Knopf oben verschwindet.
     function vorrollen() {
-      if (getComputedStyle(feld).getPropertyValue('--blatt').trim() === '1') return;
+      if (amRand()) return;
       const r = auf.getBoundingClientRect(), rand = parseFloat(getComputedStyle(feld).paddingLeft);
       const kopf = Math.max(rand, parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
-      const zuTief = r.bottom + rand / 2 + feld.offsetHeight + rand - innerHeight * .4;
+      const zuTief = r.bottom + rand / 2 + feld.offsetHeight + luft(rand) + rand - innerHeight * .4;
       const weg = Math.min(zuTief, r.top - kopf);
       if (weg > 0) scrollBy({top: Math.ceil(weg), behavior: 'instant'});
     }
@@ -87,7 +112,10 @@ _KERN = """
       lage(true);
     }
 
-    if (links) new ResizeObserver(() => lage(false)).observe(feld);
+    new ResizeObserver(() => {
+      if (finger.matches) begrenzen();
+      else if (links) lage(false);
+    }).observe(feld);
     feld.querySelector('[data-zu]').addEventListener('click', () => feld.close());
     feld.addEventListener('click', event => {
       if (event.target !== feld || haelt()) return;
@@ -111,7 +139,7 @@ _KERN = """
         lage(true);
         breite = innerWidth;
         if (finger.matches) {
-          if (links) addEventListener('resize', gedreht);
+          addEventListener('resize', gedreht);
           return;
         }
         addEventListener('resize', platzieren);
