@@ -67,7 +67,8 @@ der Konsumenten:
 | `font.family.italic-editorial-bold` | SourceSerif4-BoldItalic | PDF: der Schnitt, den `<b>` in der Zitat-Kursive ergibt |
 | `web.text.display`, `web.leading.display` | 40px, 1.1 | Web: Hero-Titel; mobil der Desktop-Wert von `web.text.h1` (33px) |
 | `web.font.mono` | JetBrains Mono | Web-Mono; keine Web-Datei im Paket (lokal installiert oder Rueckfallkette) |
-| `web.font.stack.sans`, `serif-editorial`, `mono` | Rueckfallketten | Web: `css_font_stack(art)` setzt die Familie in Anfuehrungszeichen davor |
+| `web.font.lesen` | Literata | Web: Leseschrift fuer lange Texte (Buecher), Ueberschriften eingeschlossen |
+| `web.font.stack.sans`, `serif-editorial`, `lesen`, `mono` | Rueckfallketten | Web: `css_font_stack(art)` setzt die Familie in Anfuehrungszeichen davor |
 
 ```python
 from mn_design_system.components.web import css_font_stack
@@ -130,7 +131,7 @@ gewollt.
 
 - **Design-System (Tokens, Komponenten, Doku, Build-Skripte)**:
   PolyForm Strict 1.0.0 — siehe `LICENSE`
-- **Schriften**: SIL OFL 1.1 (Geist, Source Serif 4, JetBrains Mono, Noto Sans Symbols 2,
+- **Schriften**: SIL OFL 1.1 (Geist, Source Serif 4, Literata, JetBrains Mono, Noto Sans Symbols 2,
   STIX Two Text und STIX Two Math; Ausnahme: Phosphor unter MIT) — **behalten ihre eigenen, offenen Lizenzen**; `LICENSE`
   schraenkt sie nicht ein. Der Lizenztext jeder Familie liegt neben den Schriftdateien
   (`mn_design_system/fonts/<familie>/OFL.txt`)
@@ -306,7 +307,7 @@ vier Schriftstufen, Radien und Abstaende. `npm run build` erzeugt daraus
 das Repo zum Swift-Paket:
 
 ```swift
-.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.45.1")
+.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.46.0")
 // Ziel: .product(name: "MKNDesignTokens", package: "mn-design-system")
 ```
 

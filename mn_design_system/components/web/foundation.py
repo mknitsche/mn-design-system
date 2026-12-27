@@ -35,6 +35,13 @@ WEB_SCHRIFTEN: tuple[tuple[str, str, str, str], ...] = (
     ("Source Serif 4", "400 600", "italic", "SourceSerif4-Italic.woff2"),
 )
 
+#: Die Leseschrift fuer lange Texte (0.46.0, `web.font.lesen`), variabel (Gewicht 400 bis 700, optische Groesse 12 bis
+#: 36). Nur wer sie in ``nur`` nennt, bekommt sie: ohne Argumente bleibt :func:`render_font_face` bei `WEB_SCHRIFTEN`.
+LESE_SCHRIFTEN: tuple[tuple[str, str, str, str], ...] = (
+    ("Literata", "400 700", "normal", "Literata.woff2"),
+    ("Literata", "400 700", "italic", "Literata-Italic.woff2"),
+)
+
 
 def web_font_dir() -> Path:
     """Verzeichnis der woff2-Dateien im installierten Paket — der Konsument kopiert von hier."""
@@ -57,7 +64,8 @@ def render_font_face(
       (``"Geist-Regular.1a2b3c4d.woff2"``). Fuer jede gewaehlte Schrift muss ein Eintrag
       da sein.
     - ``nur`` beschraenkt auf die genannten Klarnamen; die Reihenfolge bleibt die der
-      Liste ``WEB_SCHRIFTEN``. Eine leere Auswahl liefert ``""``.
+      Listen ``WEB_SCHRIFTEN`` und ``LESE_SCHRIFTEN``. Die Leseschrift kommt nur, wenn sie hier steht. Eine
+      leere Auswahl liefert ``""``.
 
     Raises:
         KeyError: ein Name in ``nur`` oder ``dateien`` ist keine Web-Schrift, oder fuer eine
@@ -67,13 +75,18 @@ def render_font_face(
     praefix = (
         url_prefix if not url_prefix or url_prefix.endswith("/") else url_prefix + "/"
     )
-    bekannt = {datei for *_, datei in WEB_SCHRIFTEN}
+    alle = (*WEB_SCHRIFTEN, *LESE_SCHRIFTEN)
+    bekannt = {datei for *_, datei in alle}
     for name in (*(nur or ()), *(dateien or ())):
         if name not in bekannt:
             raise KeyError(
                 f"Unbekannte Web-Schrift {name!r} (erlaubt: {sorted(bekannt)})"
             )
-    auswahl = [eintrag for eintrag in WEB_SCHRIFTEN if nur is None or eintrag[3] in nur]
+    auswahl = [
+        e
+        for e in (WEB_SCHRIFTEN if nur is None else alle)
+        if nur is None or e[3] in nur
+    ]
     if dateien is not None:
         fehlt = [datei for *_, datei in auswahl if datei not in dateien]
         if fehlt:
@@ -129,14 +142,14 @@ ECHARTS_VERSION: str = _vendor_echarts()["version"]
 
 #: Die Schluessel von :func:`css_font_stack` — zugleich die Namen der Tokens
 #: ``web.font.<art>`` (Familie) und ``web.font.stack.<art>`` (Rueckfallkette).
-_CSS_FONT_ARTEN: tuple[str, ...] = ("sans", "serif-editorial", "mono")
+_CSS_FONT_ARTEN: tuple[str, ...] = ("sans", "serif-editorial", "lesen", "mono")
 
 
 def css_font_stack(art: str) -> str:
     """Vollstaendiger CSS-Wert fuer ``font-family`` (v0.16.0): die Web-Familie in
     Anfuehrungszeichen, dahinter die Rueckfallkette — beides aus den Tokens.
 
-    ``art`` ist ``"sans"``, ``"serif-editorial"`` oder ``"mono"``. Beispiel::
+    ``art`` ist ``"sans"``, ``"serif-editorial"``, ``"lesen"`` oder ``"mono"``. Beispiel::
 
         css_font_stack("mono")
         # '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace'
@@ -148,7 +161,7 @@ def css_font_stack(art: str) -> str:
     Literals (``font-family: Georgia, serif`` und aehnlich).
 
     Raises:
-        KeyError: ``art`` ist keine der drei Arten (kein stilles Fallback).
+        KeyError: ``art`` ist keine der vier Arten (kein stilles Fallback).
     """
     if art not in _CSS_FONT_ARTEN:
         raise KeyError(

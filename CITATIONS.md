@@ -17,6 +17,12 @@ Lizenzen + Quellenangaben aller verwendeten Schriften, Symbole und Inspirationsq
 - **URL:** https://github.com/adobe-fonts/source-serif
 - **Verwendung:** Editorial Italic, Drop-Caps, Bibel-Zitate
 
+### Literata
+- **Designer:** TypeTogether (Veronika Burian, José Scaglione)
+- **Lizenz:** SIL Open Font License 1.1 (Version 3.103; Text in `mn_design_system/fonts/web/OFL.txt`)
+- **URL:** https://github.com/googlefonts/literata
+- **Verwendung:** Leseschrift im Web für lange Texte
+
 ### JetBrains Mono
 - **Designer:** JetBrains s.r.o.
 - **Lizenz:** SIL Open Font License 1.1 (laut Schriftdatei, Version 2.211; Text in `mn_design_system/fonts/jetbrains-mono/OFL.txt`)
