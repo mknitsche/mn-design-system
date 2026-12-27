@@ -113,13 +113,17 @@ def test_css_font_stack_serif_editorial():
     assert css_font_stack("serif-editorial") == '"Source Serif 4", Georgia, serif'
 
 
+def test_css_font_stack_lesen():
+    assert css_font_stack("lesen") == '"Literata", Charter, Georgia, serif'
+
+
 def test_css_font_stack_mono():
     assert css_font_stack("mono") == (
         '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace'
     )
 
 
-@pytest.mark.parametrize("art", ["sans", "serif-editorial", "mono"])
+@pytest.mark.parametrize("art", ["sans", "serif-editorial", "lesen", "mono"])
 def test_css_font_stack_folgt_den_tokens(art):
     """Familie und Rueckfallkette kommen aus den Tokens, nicht aus dem Helfer."""
     assert css_font_stack(art) == (

@@ -10,6 +10,17 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.46.0] — 2026-12-27
+
+### Neu
+
+- Leseschrift für lange Texte: Literata, aufrecht und kursiv, als Webschrift
+  (`Literata.woff2`, `Literata-Italic.woff2`, je rund 90 KB, Gewicht 400 bis 700).
+  Tokens `web.font.lesen` und `web.font.stack.lesen`, in CSS über
+  `css_font_stack("lesen")`; `render_font_face` liefert sie nur, wenn `nur` sie nennt
+  (`LESE_SCHRIFTEN`). Überschrift, Unterüberschrift und Text eines Buchs
+  stehen damit in einer Familie. Alle übrigen Seiten bleiben bei Geist.
+
 ## [0.45.1] — 2026-12-27
 
 ### Behoben

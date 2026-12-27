@@ -26,13 +26,15 @@
     "font": {
       "sans":            { "value": "Geist", "comment": "Web-Sans — Fliesstext, UI, Navigation" },
       "serif-editorial": { "value": "Source Serif 4", "comment": "Editorialer Serif (Wortmarke, Initiale, Zitate). Web-Pendant zu font.family.italic-editorial (print)." },
+      "lesen":           { "value": "Literata", "comment": "v0.46.0: Leseschrift fuer lange Texte (Buecher). Ueberschrift, Unterueberschrift und Text stehen in dieser einen Familie, aufrecht." },
       "mono":            { "value": "JetBrains Mono", "comment": "v0.16.0: Web-Mono (Code, Transkripte, Zahlenkolonnen). Web-Pendant zu font.family.mono (print). Es wird KEINE Web-Datei mitgeliefert (WEB_SCHRIFTEN): die Schrift muss lokal installiert sein, sonst greift die Rueckfallkette web.font.stack.mono." },
       "stack": {
         "_meta": {
-          "comment": "v0.16.0: Rueckfallketten hinter der Web-Familie. Heissen wie die Schluessel von css_font_stack(art): sans | serif-editorial | mono. Die vollstaendige font-family-Angabe baut css_font_stack() (components/web/foundation.py): Familie in Anfuehrungszeichen + diese Kette."
+          "comment": "v0.16.0: Rueckfallketten hinter der Web-Familie. Heissen wie die Schluessel von css_font_stack(art): sans | serif-editorial | lesen | mono. Die vollstaendige font-family-Angabe baut css_font_stack() (components/web/foundation.py): Familie in Anfuehrungszeichen + diese Kette."
         },
         "sans":            { "value": "system-ui, -apple-system, BlinkMacSystemFont, sans-serif", "comment": "Rueckfall hinter web.font.sans" },
         "serif-editorial": { "value": "Georgia, serif", "comment": "Rueckfall hinter web.font.serif-editorial" },
+        "lesen":           { "value": "Charter, Georgia, serif", "comment": "Rueckfall hinter web.font.lesen; Charter liegt auf iPhone, iPad und Mac" },
         "mono":            { "value": "ui-monospace, \"SF Mono\", Menlo, monospace", "comment": "Rueckfall hinter web.font.mono" }
       }
     },

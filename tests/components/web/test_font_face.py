@@ -7,7 +7,12 @@ import re
 import pytest
 from golden.faelle import pruefe_praefix
 
-from mn_design_system.components.web import WEB_SCHRIFTEN, render_font_face
+from mn_design_system.components.web import (
+    LESE_SCHRIFTEN,
+    WEB_SCHRIFTEN,
+    render_font_face,
+    web_font_dir,
+)
 
 REGULAR = "Geist-Regular.woff2"
 ITALIC = "SourceSerif4-Italic.woff2"
@@ -65,3 +70,12 @@ def test_font_face_praefix_regeln_bleiben():
     assert _urls(render_font_face("/assets/fonts", nur=[REGULAR])) == [
         f"/assets/fonts/{REGULAR}"
     ]
+
+
+def test_leseschrift_kommt_nur_auf_wunsch_und_liegt_im_paket():
+    dateien = [datei for *_, datei in LESE_SCHRIFTEN]
+    assert "Literata" not in render_font_face("/assets/fonts/")
+    css = render_font_face("/assets/fonts/", nur=[ITALIC, *dateien])
+    assert _urls(css) == [f"/assets/fonts/{d}" for d in (ITALIC, *dateien)]
+    assert css.count("font-weight: 400 700;") == len(dateien) == 2
+    assert all((web_font_dir() / d).is_file() for d in dateien)
