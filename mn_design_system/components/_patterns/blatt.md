@@ -78,6 +78,8 @@ einem Fehler; bis dahin ist die Eingabe gesperrt. Ohne Empfänger bleibt die Ein
 - Am Finger endet das Blatt bei 40 % der Höhe, darunter liegt die Tastatur. Die Seite rollt dafür so weit vor wie nötig.
   Reicht die Höhe nicht, im Querformat etwa, liegt das Blatt auf seinem Knopf. Längerer Inhalt rollt, Kopf und Fuß stehen.
   In sehr niedrigen Fenstern bleibt es mindestens 12 rem hoch.
+- Beim Schreiben am Finger steht die Oberkante still. Schon beim Öffnen ist Platz für sechs Zeilen eingeplant, soweit
+  die Höhe reicht; danach rollt der Text im Feld (`--text-hoehe` setzt das Skript). „Sag’s Claude“ macht es genauso.
 - Bis `web.layout.bp-mobile` hängt es oben über die ganze Breite.
 - Mit Maus und Tastatur steht der Fokus im ersten Feld (`autofocus` geht vor). Am Finger öffnet erst ein Tipp ins Feld
   die Tastatur.

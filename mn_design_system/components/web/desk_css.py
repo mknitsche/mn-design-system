@@ -168,7 +168,7 @@ _BLATT = """
   margin: calc(-1 * var(--space-1, 4px));
 }
 .mn-blatt__inhalt > .mn-feld { width: 100%; }
-.mn-blatt textarea.mn-feld { field-sizing: content; min-height: calc(2lh + 2 * var(--space-2, 8px)); max-height: 40dvh; resize: vertical; }
+.mn-blatt textarea.mn-feld { field-sizing: content; min-height: calc(2lh + 2 * var(--space-2, 8px)); max-height: var(--text-hoehe, 40dvh); resize: vertical; }
 @supports (field-sizing: content) { .mn-blatt textarea.mn-feld { resize: none; } }
 .mn-blatt__reihe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1, 4px) var(--space-3, 12px); color: var(--d-meta); }
 .mn-blatt__wahl { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); min-width: 0; }
@@ -256,7 +256,7 @@ _KI = """
   resize: vertical;
 }
 /* Faengt mit einer Zeile an und waechst beim Schreiben und Diktieren, bis die Knoepfe darunter noch im Bild bleiben; dann rollt es. */
-.mn-ki__feld textarea.mn-feld { field-sizing: content; max-height: 40dvh; }
+.mn-ki__feld textarea.mn-feld { field-sizing: content; min-height: calc(1lh + 2 * var(--space-1, 4px)); max-height: var(--text-hoehe, 40dvh); }
 @supports (field-sizing: content) { .mn-ki__feld textarea.mn-feld { resize: none; } }
 .mn-ki__feld [role="status"] { color: var(--d-meta); }
 @media (pointer: coarse) { .mn-ki__feld { --blatt-breite: 30rem; } }
