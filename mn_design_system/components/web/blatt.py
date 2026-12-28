@@ -104,7 +104,7 @@ _KERN = """
       if (weg > 0) scrollBy({top: Math.ceil(weg), behavior: 'instant'});
     }
     function gerollt(event) {
-      if (!links || !feld.contains(event.target)) lage(true);
+      if (!feld.contains(event.target)) lage(true);
     }
     function gedreht() {
       if (innerWidth === breite) return;
@@ -112,9 +112,10 @@ _KERN = """
       lage(true);
     }
 
+    // Am Mac wächst das Feld mit dem Text: Es rückt so weit nach oben, dass die Knöpfe darunter im Fenster bleiben.
     new ResizeObserver(() => {
       if (finger.matches) begrenzen();
-      else if (links) lage(false);
+      else lage(false);
     }).observe(feld);
     feld.querySelector('[data-zu]').addEventListener('click', () => feld.close());
     feld.addEventListener('click', event => {

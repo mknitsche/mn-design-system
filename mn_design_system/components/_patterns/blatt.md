@@ -88,7 +88,8 @@ einem Fehler; bis dahin ist die Eingabe gesperrt. Ohne Empfänger bleibt die Ein
 - Schlägt das Festhalten fehl, nachdem das Blatt geschlossen wurde, geht es mit dem Satz wieder auf.
 - Ein unbekannter Name in `data-blatt-auf` oder `data-blatt-wahl` wirft einen Fehler.
 
-„Sag’s Claude“ benutzt denselben Kern, bleibt aber rechtsbündig und rollt nicht vor. Ein eigener Dialog in seinem Aufbau
+„Sag’s Claude“ benutzt denselben Kern, bleibt aber rechtsbündig und rollt nicht vor. Am Mac rücken beide mit dem
+wachsenden Text nach oben, damit die Knöpfe im Fenster bleiben. Ein eigener Dialog in seinem Aufbau
 (`.mn-ki__feld`) liegt mit dem Attribut `data-links` wie ein Blatt.
 
 ## Rückmeldezeile

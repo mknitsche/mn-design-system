@@ -10,6 +10,14 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.46.1] — 2026-12-28
+
+### Behoben
+
+- „Sag’s Claude“ bleibt am Mac mit langem Text ganz im Fenster. Bisher wuchs das
+  Feld beim Schreiben unten hinaus, und „Senden“ war nicht mehr zu erreichen.
+  Jetzt rückt es mit dem Text nach oben. Rollt der Text im Feld, bleibt es stehen.
+
 ## [0.46.0] — 2026-12-27
 
 ### Neu

@@ -307,7 +307,7 @@ vier Schriftstufen, Radien und Abstaende. `npm run build` erzeugt daraus
 das Repo zum Swift-Paket:
 
 ```swift
-.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.46.0")
+.package(url: "https://github.com/mknitsche/mn-design-system", exact: "0.46.1")
 // Ziel: .product(name: "MKNDesignTokens", package: "mn-design-system")
 ```
 

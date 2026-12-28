@@ -441,6 +441,30 @@ def test_dialog_im_aufbau_von_sags_claude_liegt_mit_data_links_wie_ein_blatt(
         assert k["y"] == vorher["y"]
 
 
+@pytest.mark.parametrize("zeilen", [12, 60])
+@pytest.mark.parametrize("oben", [60, 520, 740])
+def test_sags_claude_bleibt_mit_langem_text_im_fenster(seite, oben, zeilen):
+    """Am Mac wuchs das Feld mit dem Text unten aus dem Fenster, „Senden“ war nicht mehr zu erreichen. Zwölf Zeilen passen noch
+    ins Textfeld, bei sechzig rollt es."""
+    ki = w.render_ki_knopf_html(c.KiKnopfInput(bezug="p", art="seite"))
+    page = seite(koerper=f"<main>{ki}</main>")
+    page.evaluate(
+        "o => { document.querySelector('.mn-ki').style.cssText = `position:absolute;right:12px;top:${o}px`; }",
+        oben,
+    )
+    page.locator(".mn-ki__auf").click()
+    feld, text = page.get_by_role("dialog"), page.get_by_role("textbox")
+    text.fill("Zeile\n" * zeilen)
+    page.wait_for_timeout(50)
+    b = feld.bounding_box()
+    assert 0 <= b["y"] and b["y"] + b["height"] <= 800
+    expect(page.get_by_role("button", name="Senden")).to_be_in_viewport(ratio=1)
+    # Rollt der Text im Feld, bleibt das Feld stehen.
+    text.evaluate("e => { e.scrollTop = 0; }")
+    page.wait_for_timeout(50)
+    assert feld.bounding_box() == b
+
+
 def test_rueckmeldung_zurueck_und_hervorhebung(seite):
     page = seite()
     page.clock.install()
