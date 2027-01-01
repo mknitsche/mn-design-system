@@ -10,6 +10,14 @@ oder Doku.
 
 ## [Unreleased]
 
+## [0.47.0] — 2027-01-01
+
+### Neu
+
+- Dezente Hervorhebung für mkn-fotografie.de: `foto.seite.betont-schrift`, `betont-stil` und
+  `betont-groesse`. Ein kurzer Satzteil steht in der Kursive der Seite, so groß wie der Text
+  daneben. Gedacht für seltene Fälle, höchstens einmal je Beitrag.
+
 ## [0.46.1] — 2026-12-28
 
 ### Behoben
