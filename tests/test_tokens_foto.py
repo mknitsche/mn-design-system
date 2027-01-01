@@ -25,7 +25,7 @@ def test_beide_gruppen_vorhanden():
 def test_jeder_wert_ist_farbe_groesse_oder_schriftfolge():
     for gruppe in ("seite", "alben"):
         for name, wert in _gruppe(gruppe).items():
-            if name in ("sans", "serif"):
+            if name in ("sans", "serif", "betont-schrift"):
                 assert wert.endswith(("sans-serif", "serif")), (gruppe, name, wert)
             elif name.startswith("t-") or name in (
                 "w",
@@ -37,6 +37,12 @@ def test_jeder_wert_ist_farbe_groesse_oder_schriftfolge():
                 "rand",
             ):
                 assert _GROESSE.match(wert), (gruppe, name, wert)
+            elif name.startswith("betont-"):
+                assert wert == "italic" or re.fullmatch(r"\d(?:\.\d+)?em", wert), (
+                    gruppe,
+                    name,
+                    wert,
+                )
             else:
                 assert _HEX.match(wert), (gruppe, name, wert)
 
